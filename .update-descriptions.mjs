@@ -67,7 +67,7 @@ const mrRequired = [
   "e4versions and e4all users can join each other",
   "Guests with e4versions or e4all",
   "**NeoForge** | 1.21.1",
-  "1.8.8, 1.9, 1.9.4",
+  "1.8.8, 1.8.9, 1.9, 1.9.4",
   "1.14.2 (Fabric only), 1.14.4, 1.15.2 and 1.16.5",
   "If Bore fails, e4versions runs",
   "https://github.com/Nozen19/e4versions",
