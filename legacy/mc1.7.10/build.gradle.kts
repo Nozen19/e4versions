@@ -118,7 +118,7 @@ publishMods {
 
     val mrOptions = modrinthOptions {
         accessToken.set(modrinthToken)
-        projectId.set("fB1gJLGX")
+        projectId.set("AxShUC46")
         minecraftVersions.addAll(versions)
     }
 

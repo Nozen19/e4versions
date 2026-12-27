@@ -169,7 +169,7 @@ Add these repository secrets in GitHub under **Settings -> Secrets and variables
 | Secret | Where to get it |
 | :--- | :--- |
 | `MODRINTH_TOKEN` | A Modrinth personal access token with permission to create versions for the project: https://modrinth.com/settings/pats |
-| `CURSEFORGE_TOKEN` | A CurseForge API token from the project owner account: https://legacy.curseforge.com/account/api-tokens |
+| `CURSEFORGE_TOKEN` | A CurseForge API token from the project owner account: https://authors.curseforge.com/#/settings/api-tokens |
 
 To release an update:
 

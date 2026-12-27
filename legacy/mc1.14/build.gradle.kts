@@ -122,7 +122,7 @@ publishMods {
 
     val cfOptions = curseforgeOptions {
         accessToken.set(curseforgeToken)
-        projectId.set("1769364")
+        projectId.set("1907231")
         minecraftVersions.addAll(versions)
         clientRequired.set(true)
         serverRequired.set(true)
@@ -130,7 +130,7 @@ publishMods {
 
     val mrOptions = modrinthOptions {
         accessToken.set(modrinthToken)
-        projectId.set("fB1gJLGX")
+        projectId.set("AxShUC46")
         minecraftVersions.addAll(versions)
     }
 
