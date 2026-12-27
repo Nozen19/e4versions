@@ -57,7 +57,7 @@ const cfForbidden = [
   "Pinggy TCP tunnel (fallback)",
   "(direct router mapping or Pinggy tunnel)",
   "Direct router port mapping (UPnP/NAT-PMP/PCP) or Pinggy TCP tunnel fallback.",
-  "1.14.4, 1.15.2 and 1.16.5, with ViaProxy",
+  "1.7.10, 1.8.9, 1.12.2, 1.14.4",
 ];
 const mrRequired = [
   "Bore TCP tunnel (second choice)",
@@ -77,7 +77,7 @@ const mrForbidden = [
   "NeoForge is not supported",
   "workers are disabled by default",
   "(direct router mapping or Pinggy tunnel)",
-  "1.14.4, 1.15.2 and 1.16.5, with ViaProxy",
+  "1.7.10, 1.8.9, 1.12.2, 1.14.4",
 ];
 
 async function readJson(response, label) {
@@ -215,7 +215,11 @@ async function updateModrinth() {
   ok("Modrinth body saved and verified through GET; other fields unchanged");
 }
 
-if (mode === "cf") {
+if (mode === "source") {
+  checkText("source CF HTML", fs.readFileSync(".cf-desc-update.html", "utf8"), cfRequired, cfForbidden);
+  checkText("source Modrinth body", fs.readFileSync(".modrinth-desc-update.md", "utf8"), mrRequired, mrForbidden);
+  console.log("Source checks OK");
+} else if (mode === "cf") {
   await updateCurseForge();
 } else if (mode === "modrinth") {
   await updateModrinth();
