@@ -7,26 +7,18 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     steps:
-      - name: Check Modrinth token and project candidates
-        env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-        run: |
-          set +e
-          for slug in e4versions e4versions-fork e4versions-mod e4versions-crossversion; do
-            echo "== /v2/project/$slug with token =="
-            curl -sS -w "\nHTTP %{http_code}\n" -H "Authorization: Bearer $MODRINTH_TOKEN" "https://api.modrinth.com/v2/project/$slug" | head -c 600
-            echo
-          done
-          echo "== /v2/user/q2Iy0yZZ/projects with token =="
-          curl -sS -w "\nHTTP %{http_code}\n" -H "Authorization: Bearer $MODRINTH_TOKEN" "https://api.modrinth.com/v2/user/q2Iy0yZZ/projects" | head -c 1000
-          echo
-      - name: Check CurseForge author API token and project candidates
+      - name: Probe CurseForge author API endpoints
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: |
           set +e
-          for path in "/api/game/version-types" "/api/game/versions" "/api/projects/e4versions" "/api/projects/1769364"; do
-            echo "== $path =="
-            curl -sS -w "\nHTTP %{http_code}\n" -H "X-Api-Token: $CURSEFORGE_TOKEN" -H "Accept: application/json" "https://minecraft.curseforge.com$path" | head -c 1000
+          for path in "/api/projects" "/api/projects/e4versions/upload-file" "/api/projects/1769364/upload-file" "/api/projects/e4versions/update-file"; do
+            echo "== GET $path =="
+            curl -sS -w "\nHTTP %{http_code}\n" -H "X-Api-Token: $CURSEFORGE_TOKEN" -H "Accept: application/json" "https://minecraft.curseforge.com$path" | head -c 600
             echo
           done
+          echo "== POST empty metadata to e4versions upload-file =="
+          curl -sS -w "\nHTTP %{http_code}\n" -X POST -H "X-Api-Token: $CURSEFORGE_TOKEN" -H "Accept: application/json" -F "metadata={}" "https://minecraft.curseforge.com/api/projects/e4versions/upload-file" | head -c 600
+          echo
+          echo "== POST empty metadata to e4all upload-file (control) =="
+          curl -sS -w "\nHTTP %{http_code}\n" -X POST -H "X-Api-Token: $CURSEFORGE_TOKEN" -H "Accept: application/json" -F "metadata={}" "https://minecraft.curseforge.com/api/projects/1769364/upload-file" | head -c 600
