@@ -19,7 +19,7 @@
 
 ### e4versions fork (this repository)
 
-e4versions is a fork of [Synquox/e4all](https://github.com/Synquox/e4all), made with the permission of the e4all creator. It keeps built-in cross-version support and vanilla-client join, but it does **not** use any e4mc/e4all relay servers (no `e4mc.link` broker, no `test.e4mc.link` relay, no e4mc QUIC relay). All relay code was removed or disabled to follow the e4mc compliance update.
+e4versions is a fork of [Synquox/e4all](https://github.com/Synquox/e4all) that keeps built-in cross-version support and vanilla-client join, but it does **not** use any e4mc/e4all relay servers (no `e4mc.link` broker, no `test.e4mc.link` relay, no e4mc QUIC relay). All relay code was removed or disabled to follow the e4mc compliance update.
 
 - **Cross-version translation:** When the host opens a LAN world, e4versions starts a local **ViaProxy** process that bundles **ViaVersion**, **ViaBackwards**, **ViaRewind**, **ViaLegacy** and the other ViaVersion add-ons. Tunnel connections go through ViaProxy, so guests on older or newer Minecraft versions can join the same address.
 - **Vanilla join without e4mc relays:** e4versions forwards a local TCP port to ViaProxy (when translation is on) or directly to the LAN world (when it is off), and publishes that port in one of two ways:
