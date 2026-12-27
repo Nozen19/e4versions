@@ -1,0 +1,50 @@
+name: Check CurseForge description
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check CurseForge description API
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          set -u
+          BASE="https://authors.curseforge.com/_api"
+          echo "== current description =="
+          code=$(curl -sS -o current.json -w "%{http_code}" -H "X-Api-Token: $CURSEFORGE_TOKEN" -H "Accept: application/json" "$BASE/projects/description/1907231")
+          echo "HTTP $code"
+          node -e '
+            const fs=require("fs");
+            let c; try { c=JSON.parse(fs.readFileSync("current.json","utf8")); } catch(e) { console.log(fs.readFileSync("current.json","utf8").slice(0,500)); process.exit(0); }
+            const d = c.Description ?? c.description ?? "";
+            console.log("keys="+Object.keys(c).join(","));
+            console.log("type="+(c.DescriptionType ?? c.descriptionType)+" len="+d.length);
+            console.log("counts: div="+(d.match(/<div/g)||[]).length+" table="+(d.match(/<table/g)||[]).length+" img="+(d.match(/<img/g)||[]).length+" h1="+(d.match(/<h1/g)||[]).length+" h3="+(d.match(/<h3/g)||[]).length+" escaped_lt="+(d.match(/&lt;/g)||[]).length+" md_hashes="+(d.match(/(^|\n)#{1,6} /g)||[]).length+" md_pipes="+(d.match(/(^|\n)\|/g)||[]).length+" md_bold="+(d.match(/\*\*/g)||[]).length+" backticks="+(d.match(/`/g)||[]).length);
+            console.log("--- HEAD ---");
+            console.log(d.slice(0,1500));
+            console.log("--- TAIL ---");
+            console.log(d.slice(-500));
+          '
+          echo "== preview new html =="
+          node -e 'const fs=require("fs"); const html=fs.readFileSync(".cf-desc-preview.html","utf8"); fs.writeFileSync("payload.json", JSON.stringify({description: html, descriptionType: 1}));'
+          code=$(curl -sS -o preview.json -w "%{http_code}" -X POST -H "X-Api-Token: $CURSEFORGE_TOKEN" -H "Content-Type: application/json" -H "Accept: application/json" --data-binary @payload.json "$BASE/projects/description/preview")
+          echo "HTTP $code"
+          node -e '
+            const fs=require("fs");
+            let p; try { p=JSON.parse(fs.readFileSync("preview.json","utf8")); } catch(e) { console.log(fs.readFileSync("preview.json","utf8").slice(0,1000)); process.exit(0); }
+            const s = p.Description ?? p.description ?? "";
+            console.log("keys="+Object.keys(p).join(",")+" len="+s.length);
+            const count=(re)=>(s.match(re)||[]).length;
+            console.log("out: div="+count(/<div/g)+" p="+count(/<p[ >]/g)+" h1="+count(/<h1/g)+" h3="+count(/<h3/g)+" h4="+count(/<h4/g)+" table="+count(/<table/g)+" tr="+count(/<tr/g)+" img="+count(/<img/g)+" a="+count(/<a /g)+" code="+count(/<code>/g)+" ul="+count(/<ul/g)+" ol="+count(/<ol/g)+" li="+count(/<li>/g)+" blockquote="+count(/<blockquote/g)+" hr="+count(/<hr/g));
+            console.log("attrs/styles: style="+count(/style="/g)+" text-align="+count(/text-align/g)+" border="+count(/border:/g)+" target_blank="+count(/target="_blank"/g)+" shields="+count(/img\.shields\.io/g)+" alt="+count(/ alt="/g)+" curseforge_badge="+count(/CurseForge-Download-F16436/g)+" amp="+count(/&amp;/g));
+            console.log("contains_center_style="+s.includes("style=\"text-align: center;\"")+" contains_border_style="+s.includes("border: 1px solid #888888;"));
+            console.log("bad: script="+count(/<script/g)+" markdown_pipes="+count(/(^|\n)\|/g)+" escaped_lt="+count(/&lt;/g)+" raw_amp_img="+count(/src="[^"]*[^;]&(?!amp;)[^"]*"/g));
+            console.log("--- HEAD ---");
+            console.log(s.slice(0,1800));
+            console.log("--- TAIL ---");
+            console.log(s.slice(-700));
+          '

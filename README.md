@@ -6,6 +6,9 @@
     <a href="https://modrinth.com/mod/e4versions">
       <img src="https://img.shields.io/badge/Modrinth-Download-00AD5C?style=for-the-badge&logo=modrinth&logoColor=white" alt="Modrinth Download" />
     </a>
+    <a href="https://www.curseforge.com/minecraft/mc-mods/e4versions">
+      <img src="https://img.shields.io/badge/CurseForge-Download-F16436?style=for-the-badge&logo=curseforge&logoColor=white" alt="CurseForge Download" />
+    </a>
     <a href="https://github.com/Nozen19/e4versions">
       <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
     </a>
@@ -190,3 +193,4 @@ e4all is licensed under the GNU Lesser General Public License v3.0 or later (`LG
 * **GitHub Repository (e4versions):** [https://github.com/Nozen19/e4versions](https://github.com/Nozen19/e4versions)
 * **Upstream GitHub Repository (e4all):** [https://github.com/Synquox/e4all](https://github.com/Synquox/e4all)
 * **Modrinth Page:** [https://modrinth.com/mod/e4versions](https://modrinth.com/mod/e4versions)
+* **CurseForge Page:** [https://www.curseforge.com/minecraft/mc-mods/e4versions](https://www.curseforge.com/minecraft/mc-mods/e4versions)
