@@ -354,12 +354,15 @@ public class QuiclimeSession {
         if (longCodeCreatedAtMs <= 0L) {
             longCodeCreatedAtMs = System.currentTimeMillis();
         }
-        return ConnectionCode.encodeLongCode(
+        String shareCode = ConnectionCode.encodeLongCode(
                 ticket,
                 discoveredCandidates,
                 longCodeCreatedAtMs,
-                passwordAuthGate != null
+                passwordAuthGate != null,
+                link.e4all.translate.ViaTranslationServer.isEnabled()
         );
+        LOGGER.debug("e4all: Long Connection Code for diagnostics: {}", shareCode);
+        return shareCode;
     }
 
     private void onDirectTicket(String rawTicket) {
@@ -393,6 +396,10 @@ public class QuiclimeSession {
             LOGGER.info("e4all: direct P2P session started; Long Connection Code issued (length={}, candidates={})",
                     shareCode.length(), discoveredCandidates.size());
             notifyShareCode(shareCode);
+            if (link.e4all.translate.ViaTranslationServer.isEnabled()) {
+                // Legacy clients have short address fields (1.12.2 allows 128 chars), so create a short code automatically.
+                requestShortInviteAsync();
+            }
         } else {
             LOGGER.info("e4all: direct P2P Long Connection Code updated (length={}, candidates={})",
                     shareCode.length(), discoveredCandidates.size());

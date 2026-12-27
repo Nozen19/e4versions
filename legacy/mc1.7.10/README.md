@@ -1,6 +1,6 @@
 # e4all for Minecraft 1.7.10
 
-This legacy build targets **Minecraft 1.7.10 only** and provides Forge, Legacy Fabric, and Ornithe artifacts.
+This legacy build targets **Minecraft 1.7.10 only** and provides an **Ornithe** artifact. Forge is not supported below 1.12.2.
 
 Install the jar for your loader in the Minecraft `mods` folder, then open a singleplayer world to LAN. The Online Mode button on the LAN screen controls whether joining players need authenticated accounts. Use `/e4all offline` as a chat command; `/e4mc offline` remains as a compatibility alias.
 

@@ -31,8 +31,8 @@ dependencies {
     shadowBundle("org.tinylog:tinylog-api:2.7.0")
     shadowBundle("org.tinylog:tinylog-impl:2.7.0")
 
-    implementation(project(":neth", configuration = "archives"))
-    shadowBundle(project(":neth", configuration = "archives"))
+    implementation(project(":neth", configuration = "shadedElements"))
+    shadowBundle(project(":neth", configuration = "shadedElements"))
 
     api(project(":shared"))
     shadowBundle(project(":shared"))

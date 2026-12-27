@@ -19,6 +19,10 @@ loom {
     }
 }
 
+ploceus {
+    setGeneration(2)
+}
+
 dependencies {
     minecraft("com.mojang:minecraft:${minecraftVersion}")
     mappings(ploceus.mcpMappings("stable", "1.8.9", "22"))

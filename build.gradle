@@ -29,7 +29,6 @@ ext {
         "26.4-snapshot-1", "26.4-snapshot-2", "26.4-snapshot-3", "26.4-snapshot-4", "26.4-snapshot-5",
         "26.4-pre-1", "26.4-pre-2", "26.4-pre-3", "26.4-rc-1", "26.4-rc-2", "26.4", "26.4.1"
     ]
-    neoforgeMcVersions = legacyMcVersions + modernForgeMcVersions + ["26.4-snapshot-1", "26.4-snapshot-2", "26.4-snapshot-3", "26.4-snapshot-4", "26.4-snapshot-5", "26.4-pre-1", "26.4-pre-2", "26.4-pre-3", "26.4-rc-1", "26.4-rc-2"]
     forgeLegacyMcVersions = legacyMcVersions
     forgeMcVersions = legacyMcVersions + modernForgeMcVersions
 }
@@ -92,7 +91,6 @@ allprojects {
         flatDir {
             dirs("../libs")
         }
-        maven { url = "https://maven.neoforged.net/releases/" }
         maven { url = 'https://repo.sleeping.town/' }
         maven { url = 'https://maven.is-quite.gay/' }
         maven { url = "https://maven.maxhenkel.de/repository/public" }
@@ -135,21 +133,19 @@ tasks.register("viewLatestChangelog") {
 }
 
 gradle.projectsEvaluated {
-    def t1 = project(":neoforge").tasks.findByName("publishModrinthNeoForge")
     def t2 = project.findProject(":forge-legacy")?.tasks?.findByName("publishModrinthForgeLegacy")
     def t3 = project.findProject(":forge-modern")?.tasks?.findByName("publishModrinthForgeModern")
-    def t4 = project(":fabric").tasks.findByName("publishModrinthFabric")
-    def t5 = project(":fabric").tasks.findByName("publishModrinthFabricModern")
+    def t4 = project.findProject(":fabric")?.tasks?.findByName("publishModrinthFabric")
+    def t5 = project.findProject(":fabric")?.tasks?.findByName("publishModrinthFabricModern")
 
     def curseforgeOrder = [
-        project(":neoforge").tasks.findByName("publishCurseforge"),
         project.findProject(":forge-legacy")?.tasks?.findByName("publishCurseforge"),
         project.findProject(":forge-modern")?.tasks?.findByName("publishCurseforge"),
-        project(":fabric").tasks.findByName("publishCurseforge"),
-        project(":fabric").tasks.findByName("publishCurseforgeModern")
+        project.findProject(":fabric")?.tasks?.findByName("publishCurseforge"),
+        project.findProject(":fabric")?.tasks?.findByName("publishCurseforgeModern")
     ].findAll { it != null }
 
-    def publishOrder = [t1, t2, t3, t4, t5].findAll { it != null }
+    def publishOrder = [t2, t3, t4, t5].findAll { it != null }
 
     for (int i = 1; i < publishOrder.size(); i++) {
         publishOrder[i].mustRunAfter(publishOrder[i - 1])

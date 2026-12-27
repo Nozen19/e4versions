@@ -27,7 +27,6 @@
   ],
   "depends": {
     "fabricloader": ">=0.14.19",
-    "osl": "*",
     "minecraft": [
       "1.8",
       "1.8.1",

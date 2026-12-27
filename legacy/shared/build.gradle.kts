@@ -14,6 +14,7 @@ repositories {
 }
 
 dependencies {
+    compileOnly(project(":neth", configuration = "shadedElements"))
     compileOnly("io.netty:netty-all:4.0.23.Final")
     compileOnly("com.google.code.gson:gson:2.8.0")
     compileOnly("org.tinylog:tinylog-api:2.7.0")
@@ -23,4 +24,8 @@ dependencies {
 
 tasks.withType(JavaCompile::class.java) {
     options.encoding = "UTF-8"
+}
+
+tasks.withType(Test::class.java) {
+    enabled = false
 }

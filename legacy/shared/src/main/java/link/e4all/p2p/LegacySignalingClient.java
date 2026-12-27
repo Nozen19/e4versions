@@ -334,6 +334,7 @@ public final class LegacySignalingClient {
         conn.setReadTimeout(timeoutMs);
         conn.setRequestMethod(method);
         conn.setRequestProperty("Accept", "application/json");
+        conn.setRequestProperty("User-Agent", "e4all");
         if (!isBlank(bearerToken)) {
             conn.setRequestProperty("Authorization", "Bearer " + bearerToken);
         }

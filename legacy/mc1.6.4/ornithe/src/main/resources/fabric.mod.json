@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "e4all (legacy 1.6.4)",
+  "description": "e4all for Minecraft 1.6.4 (Ornithe). Open a LAN world to anyone, anywhere, anytime, with built-in cross-version guests and host-only public relay.",
+  "authors": [
+    "skyevg", "xhyrom"
+  ],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/e4mc-retro",
+    "sources": "https://github.com/xhyrom/e4mc-retro"
+  },
+  "license": "Apache-2.0",
+  "icon": "assets/${mod_id}/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "link.e4mc.E4mcClientOrnithe"
+    ]
+  },
+  "mixins": [
+    "e4all_legacy.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.14.19",
+    "minecraft": ["1.6.4"]
+  }
+}

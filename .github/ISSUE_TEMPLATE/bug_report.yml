@@ -20,7 +20,6 @@ body:
       description: Which mod loader are you running?
       options:
         - Fabric
-        - NeoForge
         - Forge
     validations:
       required: true

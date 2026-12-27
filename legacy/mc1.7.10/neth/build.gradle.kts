@@ -7,6 +7,11 @@ plugins {
 group = "dev.xhyrom.e4mc"
 version = "0.0.1"
 
+val shadedElements = configurations.create("shadedElements") {
+    isCanBeConsumed = true
+    isCanBeResolved = false
+}
+
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(8))
 }
@@ -59,6 +64,4 @@ tasks.shadowJar {
     relocate("META-INF/native/netty", "META-INF/native/dev_xhyrom_e4mc_shadow_netty")
 }
 
-artifacts {
-    archives(tasks.shadowJar)
-}
+artifacts.add(shadedElements.name, tasks.shadowJar)

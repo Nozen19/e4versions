@@ -52,6 +52,9 @@ public final class ScreenWidgetHelper {
             Config.INSTANCE.offlineMode.setValue(false, true);
             Config.INSTANCE.uuidFixer.setValue(false, true);
         }
+        try {
+            link.e4all.translate.ViaTranslationServer.get().restartIfRunning();
+        } catch (Throwable ignored) {}
     }
 
     public static Object updateOrCreateOnlineModeButton(Screen screen, Object currentButton, String screenName) {

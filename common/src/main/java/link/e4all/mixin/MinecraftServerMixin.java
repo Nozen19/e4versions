@@ -17,12 +17,12 @@ import java.util.function.BooleanSupplier;
 public class MinecraftServerMixin {
 
     // first tick means startup finished, see ServerStartupTracker
-    @Inject(method = {"tickServer", "m_5703_"}, at = @At("HEAD"), require = 0)
+    @Inject(method = "tickServer", at = @At("HEAD"), require = 0)
     private void e4all$observeTick(BooleanSupplier haveTime, CallbackInfo ci) {
         ServerStartupTracker.observeTick((MinecraftServer) (Object) this);
     }
 
-    @Inject(method = {"stopServer", "m_7570_"}, at = @At("HEAD"), require = 0)
+    @Inject(method = "stopServer", at = @At("HEAD"), require = 0)
     private void e4all$onServerStopping(CallbackInfo ci) {
         MinecraftServer self = (MinecraftServer) (Object) this;
         ServerStartupTracker.onServerStopping(self);
@@ -37,21 +37,21 @@ public class MinecraftServerMixin {
         }
     }
 
-    @Inject(method = {"enforceSecureProfile", "m_214005_", "method_43500"}, at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "enforceSecureProfile", at = @At("HEAD"), cancellable = true, require = 0)
     private void e4all$enforceSecureProfile(CallbackInfoReturnable<Boolean> cir) {
         if (Config.INSTANCE.offlineMode.value()) {
             cir.setReturnValue(false);
         }
     }
 
-    @Inject(method = {"usesAuthentication", "m_129797_", "method_3828"}, at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "usesAuthentication", at = @At("HEAD"), cancellable = true, require = 0)
     private void e4all$usesAuthentication(CallbackInfoReturnable<Boolean> cir) {
         if (Config.INSTANCE.offlineMode.value()) {
             cir.setReturnValue(false);
         }
     }
 
-    @Inject(method = {"setUsingWhitelist", "method_73589", "m_417823_"}, at = @At("TAIL"), require = 0)
+    @Inject(method = "setEnforceWhitelist", at = @At("TAIL"), require = 0)
     private void e4all$persistWhitelistState(boolean enabled, CallbackInfo ci) {
         MinecraftServer self = (MinecraftServer) (Object) this;
         if (!self.isDedicatedServer() && Config.INSTANCE.restoreDedicatedCommands.value()) {

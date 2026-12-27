@@ -21,17 +21,17 @@ import java.security.PublicKey;
 public class ClientHandshakePacketListenerImplMixin {
     @Shadow(aliases = {"f_104522_", "field_11788"}, remap = false) @Final private Connection connection;
 
-    @Redirect(method = {"handleHello", "m_7318_"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/login/ClientboundHelloPacket;getPublicKey()Ljava/security/PublicKey;"), require = 0)
+    @Redirect(method = "handleHello", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/login/ClientboundHelloPacket;getPublicKey()Ljava/security/PublicKey;"), require = 0)
     private PublicKey publicKey(ClientboundHelloPacket instance) throws CryptException {
-        if (connection.getRemoteAddress() instanceof DialtoneAddress) {
+        if (connection.getRemoteAddress() instanceof DialtoneAddress address && !address.modernHandshake) {
             return null;
         }
         return instance.getPublicKey();
     }
 
-    @Redirect(method = {"handleHello", "m_7318_"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Crypt;digestData(Ljava/lang/String;Ljava/security/PublicKey;Ljavax/crypto/SecretKey;)[B"), require = 0)
+    @Redirect(method = "handleHello", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Crypt;digestData(Ljava/lang/String;Ljava/security/PublicKey;Ljavax/crypto/SecretKey;)[B"), require = 0)
     private byte[] digestData(String string, PublicKey publicKey, SecretKey secretKey) throws CryptException {
-        if (connection.getRemoteAddress() instanceof DialtoneAddress) {
+        if (connection.getRemoteAddress() instanceof DialtoneAddress address && !address.modernHandshake) {
             return ((DialtoneConnectionExtensions) connection).e4mc$exportKeyingMaterial("EXPERIMENTAL mojang authentication".getBytes(StandardCharsets.UTF_8), new byte[0], 20);
         }
         return Crypt.digestData(string, publicKey, secretKey);

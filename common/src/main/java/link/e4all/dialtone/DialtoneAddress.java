@@ -9,6 +9,8 @@ public class DialtoneAddress extends InetSocketAddress {
 
     public final String actualAddress;
     public final String alpn;
+    /** True when the host announced cross-version support and the guest should use normal login crypto. */
+    public final boolean modernHandshake;
     /** Memory-only guest password for an upcoming pre-login auth handshake (never persisted). */
     public char[] authPassword;
 
@@ -20,17 +22,22 @@ public class DialtoneAddress extends InetSocketAddress {
     }
 
     public DialtoneAddress(String ticket) {
-        this(ticket, GAME_ALPN, null);
+        this(ticket, GAME_ALPN, null, false);
     }
 
     public DialtoneAddress(String ticket, String alpn) {
-        this(ticket, alpn, null);
+        this(ticket, alpn, null, false);
     }
 
     public DialtoneAddress(String ticket, String alpn, char[] authPassword) {
+        this(ticket, alpn, authPassword, false);
+    }
+
+    public DialtoneAddress(String ticket, String alpn, char[] authPassword, boolean modernHandshake) {
         super(InetAddress.getLoopbackAddress(), 0);
         actualAddress = ticket;
         this.alpn = alpn;
+        this.modernHandshake = modernHandshake;
         this.authPassword = authPassword == null ? null : authPassword.clone();
     }
 

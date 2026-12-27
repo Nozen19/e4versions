@@ -25,7 +25,7 @@ public class ServerAddressMixin implements TicketSmuggler {
     }
 
     // capture raw host before IDN.toASCII chokes on long v1_ tickets
-    @Inject(method = {"parseString", "m_171864_"}, at = @At("RETURN"), require = 0)
+    @Inject(method = "parseString", at = @At("RETURN"), require = 0)
     private static void e4all$captureTicketOnParse(String input, CallbackInfoReturnable<ServerAddress> cir) {
         ServerAddress address = cir.getReturnValue();
         if (address == null || input == null || input.isEmpty()) {

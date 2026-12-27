@@ -145,7 +145,7 @@ public abstract class PlayerListMixin {
         } catch (Throwable ignored) {}
     }
 
-    @Inject(method = {"remove", "m_11286_"}, at = @At("HEAD"), require = 0)
+    @Inject(method = "remove", at = @At("HEAD"), require = 0)
     public void e4all$clearVoiceNegotiationOnLeave(@Coerce Object player, CallbackInfo ci) {
         try {
             if (player instanceof net.minecraft.server.level.ServerPlayer sp) {

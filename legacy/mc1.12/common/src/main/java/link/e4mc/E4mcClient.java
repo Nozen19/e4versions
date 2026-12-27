@@ -46,6 +46,20 @@ public class E4mcClient {
 
     public static void init() {
         Config.INSTANCE.id();
+        link.e4all.translate.LegacyTranslate.configure(Services.AGNOS.configDir(),
+                new link.e4all.translate.LegacyTranslate.OptionsProvider() {
+                    @Override
+                    public link.e4all.translate.LegacyTranslate.Options get() {
+                        return Config.translateOptions();
+                    }
+                },
+                new java.util.function.Consumer<String>() {
+                    @Override
+                    public void accept(String domain) {
+                        sendClientMessage(new TextComponentString("[e4all] No mod needed for guests. Vanilla Minecraft can join at " + domain + " (port 25565)."));
+                    }
+                });
+        link.e4all.translate.ViaProxyServer.get().prefetchAsync();
         link.e4all.UuidFixer.configure(Services.AGNOS.configDir(), null);
         DesktopNatives.prepare(Services.AGNOS.configDir(), msg -> {
             if (Services.AGNOS.isClient()) {

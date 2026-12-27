@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -611,7 +612,7 @@ public final class LegacyHolePunchCoordinator {
                 webSocket = ws;
                 wsOpen = true;
                 reconnectAttempts = 0;
-                scheduler.execute(() -> {
+                submit(() -> {
                     if (closed.get() || webSocket != ws) {
                         return;
                     }
@@ -622,17 +623,28 @@ public final class LegacyHolePunchCoordinator {
 
             @Override
             public void onText(LegacyWebSocketClient ws, String text) {
-                scheduler.execute(() -> handleServerMessage(ws, text));
+                submit(() -> handleServerMessage(ws, text));
             }
 
             @Override
             public void onClose(LegacyWebSocketClient ws, int statusCode, String reason) {
-                scheduler.execute(() -> handleDisconnected(ws, "closed " + statusCode));
+                submit(() -> handleDisconnected(ws, "closed " + statusCode));
             }
 
             @Override
             public void onError(LegacyWebSocketClient ws, Throwable error) {
-                scheduler.execute(() -> handleDisconnected(ws, "error " + (error == null ? "unknown" : error.getMessage())));
+                submit(() -> handleDisconnected(ws, "error " + (error == null ? "unknown" : error.getMessage())));
+            }
+
+            private void submit(Runnable task) {
+                if (closed.get()) {
+                    return;
+                }
+                try {
+                    scheduler.execute(task);
+                } catch (RejectedExecutionException ignored) {
+                    // The host session is closing, so queued WebSocket callbacks are no longer run.
+                }
             }
         }
 

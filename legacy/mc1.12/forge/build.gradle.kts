@@ -1,4 +1,7 @@
 import org.apache.commons.lang3.SystemUtils
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 
 plugins {
     idea
@@ -49,10 +52,10 @@ dependencies {
 
     compileOnly("de.maxhenkel.voicechat:voicechat-api:2.5.31")
 
-    implementation("org.spongepowered:mixin:0.8.5-SNAPSHOT") {
+    implementation("org.spongepowered:mixin:0.7.11-SNAPSHOT") {
         isTransitive = false
     }
-    shadowBundle("org.spongepowered:mixin:0.8.5-SNAPSHOT") {
+    shadowBundle("org.spongepowered:mixin:0.7.11-SNAPSHOT") {
         isTransitive = false
     }
 
@@ -76,6 +79,43 @@ tasks.remapJar {
     inputFile.set(tasks.shadowJar.get().archiveFile)
 
     archiveFileName = "${base.archivesName.get()}.jar"
+
+    // Essential Loom merges its Mixin 0.8.5 annotation-processor jar into the
+    // remapped jar. Forge 1.12.2 reads every class with ASM 5.2 and cannot
+    // parse the Java 16 bytecode from Mixin 0.8.5, so restore the shaded Java 8
+    // Mixin 0.7.11 classes from the shadow jar afterwards.
+    doLast {
+        val outJar = tasks.remapJar.get().outputs.files.singleFile
+        val shadowJarFile = tasks.shadowJar.get().archiveFile.get().asFile
+        val fixedJar = File(outJar.parentFile, outJar.name + ".fixed")
+        val seen = HashSet<String>()
+        ZipOutputStream(fixedJar.outputStream().buffered()).use { zos ->
+            ZipFile(outJar).use { zf ->
+                for (entry in zf.entries()) {
+                    if (entry.isDirectory || entry.name.startsWith("org/spongepowered/")) continue
+                    if (!seen.add(entry.name)) continue
+                    val newEntry = ZipEntry(entry.name)
+                    newEntry.time = entry.time
+                    zos.putNextEntry(newEntry)
+                    zf.getInputStream(entry).use { it.copyTo(zos) }
+                    zos.closeEntry()
+                }
+            }
+            ZipFile(shadowJarFile).use { zf ->
+                for (entry in zf.entries()) {
+                    if (entry.isDirectory || !entry.name.startsWith("org/spongepowered/")) continue
+                    if (!seen.add(entry.name)) continue
+                    val newEntry = ZipEntry(entry.name)
+                    newEntry.time = entry.time
+                    zos.putNextEntry(newEntry)
+                    zf.getInputStream(entry).use { it.copyTo(zos) }
+                    zos.closeEntry()
+                }
+            }
+        }
+        fixedJar.copyTo(outJar, overwrite = true)
+        fixedJar.delete()
+    }
 }
 
 tasks.build {

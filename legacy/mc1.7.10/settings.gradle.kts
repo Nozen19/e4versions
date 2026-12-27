@@ -25,8 +25,6 @@ sequenceOf(
     "shared",
     "neth",
     "common",
-    "fabric",
-    "forge",
     "ornithe"
 ).forEach {
     include(it)

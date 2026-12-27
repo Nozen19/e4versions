@@ -16,6 +16,7 @@ import link.e4all.dialtone.DialtoneAddress;
 import link.e4all.dialtone.DialtoneAmbientSession;
 import link.e4all.dialtone.DialtoneChannel;
 import net.minecraft.network.Connection;
+import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 
@@ -101,7 +102,8 @@ public abstract class ConnectionMixin implements DialtoneConnectionExtensions {
             pendingPassword = link.e4all.auth.PendingPasswordAuth.consume(ticket);
             shouldWipe = pendingPassword != null;
         }
-        DialtoneAddress address = new DialtoneAddress(ticket, DialtoneAddress.GAME_ALPN, pendingPassword);
+        DialtoneAddress address = new DialtoneAddress(ticket, DialtoneAddress.GAME_ALPN, pendingPassword,
+                link.e4all.translate.CrossVersion.isModernHost(ticket));
         if (shouldWipe) {
             java.util.Arrays.fill(pendingPassword, '\0');
         }
@@ -123,7 +125,7 @@ public abstract class ConnectionMixin implements DialtoneConnectionExtensions {
         e4mc$originalHandler.remove();
     }
 
-    @Inject(method = {"connect", "m_290025_"}, at = @At("HEAD"), require = 0)
+    @Inject(method = "connect", at = @At("HEAD"), require = 0)
     private static void hijackStart(InetSocketAddress inetSocketAddress, @Coerce Object obj, Connection connection, CallbackInfoReturnable<ChannelFuture> cir) {
         e4all$onConnectHead(inetSocketAddress, connection);
     }
@@ -143,7 +145,7 @@ public abstract class ConnectionMixin implements DialtoneConnectionExtensions {
         e4all$onConnectHead(inetSocketAddress, connection);
     }
 
-    @Inject(method = {"connectToServer", "m_129493_"}, at = @At("HEAD"), require = 0)
+    @Inject(method = "connectToServer", at = @At("HEAD"), require = 0)
     private static void hijackStartAlt(CallbackInfoReturnable<Connection> cir,
                                        @Local(argsOnly = true, ordinal = 0) InetSocketAddress inetSocketAddress) {
         e4all$prepareConnectToServer(inetSocketAddress);
@@ -165,7 +167,7 @@ public abstract class ConnectionMixin implements DialtoneConnectionExtensions {
     }
 
     // install legacy payload sniffer (1.18 - 1.20.1) on connect
-    @Inject(method = {"connect", "m_290025_"}, at = @At("RETURN"), require = 0)
+    @Inject(method = "connect", at = @At("RETURN"), require = 0)
     private static void e4all$installLegacyPayloadSnifferOnConnect(InetSocketAddress inetSocketAddress, @Coerce Object obj, Connection connection, CallbackInfoReturnable<?> cir) {
         e4all$onConnectReturn(connection);
     }
@@ -185,7 +187,7 @@ public abstract class ConnectionMixin implements DialtoneConnectionExtensions {
         e4all$onConnectReturn(connection);
     }
 
-    @ModifyArg(method = {"connect", "connectToServer", "m_290025_", "m_129493_"}, at = @At(value = "INVOKE", target = "Lio/netty/bootstrap/Bootstrap;channel(Ljava/lang/Class;)Lio/netty/bootstrap/AbstractBootstrap;"), require = 0)
+    @ModifyArg(method = {"connect", "connectToServer"}, at = @At(value = "INVOKE", target = "Lio/netty/bootstrap/Bootstrap;channel(Ljava/lang/Class;)Lio/netty/bootstrap/AbstractBootstrap;"), require = 0)
     private static Class hijackChannel(Class clazz) {
         if (e4mc$smuggledDialtoneAddress.get() != null) {
             e4mc$originalChannelClass.set(clazz);
@@ -195,7 +197,7 @@ public abstract class ConnectionMixin implements DialtoneConnectionExtensions {
         }
     }
 
-    @ModifyArg(method = {"connect", "connectToServer", "m_290025_", "m_129493_"},
+    @ModifyArg(method = {"connect", "connectToServer"},
             at = @At(value = "INVOKE", target = "Lio/netty/bootstrap/Bootstrap;handler(Lio/netty/channel/ChannelHandler;)Lio/netty/bootstrap/AbstractBootstrap;"),
             require = 0)
     private static ChannelHandler captureOriginalHandler(ChannelHandler handler) {
@@ -205,7 +207,7 @@ public abstract class ConnectionMixin implements DialtoneConnectionExtensions {
         return handler;
     }
 
-    @ModifyArg(method = {"connect", "connectToServer", "m_290025_", "m_129493_"}, at = @At(value = "INVOKE", target = "Lio/netty/bootstrap/Bootstrap;group(Lio/netty/channel/EventLoopGroup;)Lio/netty/bootstrap/AbstractBootstrap;"), require = 0)
+    @ModifyArg(method = {"connect", "connectToServer"}, at = @At(value = "INVOKE", target = "Lio/netty/bootstrap/Bootstrap;group(Lio/netty/channel/EventLoopGroup;)Lio/netty/bootstrap/AbstractBootstrap;"), require = 0)
     private static EventLoopGroup hijackGroup(EventLoopGroup group) {
         if (e4mc$smuggledDialtoneAddress.get() != null) {
             e4mc$originalGroup.set(group);
@@ -215,7 +217,7 @@ public abstract class ConnectionMixin implements DialtoneConnectionExtensions {
         }
     }
 
-    @WrapOperation(method = {"connect", "connectToServer", "m_290025_", "m_129493_"}, at = @At(value = "INVOKE", target = "Lio/netty/bootstrap/Bootstrap;connect(Ljava/net/InetAddress;I)Lio/netty/channel/ChannelFuture;"), require = 0)
+    @WrapOperation(method = {"connect", "connectToServer"}, at = @At(value = "INVOKE", target = "Lio/netty/bootstrap/Bootstrap;connect(Ljava/net/InetAddress;I)Lio/netty/channel/ChannelFuture;"), require = 0)
     private static ChannelFuture hijackConnect(Bootstrap instance, InetAddress inetHost, int inetPort, Operation<ChannelFuture> operation) {
         DialtoneAddress dialtoneAddress = e4mc$smuggledDialtoneAddress.get();
         if (dialtoneAddress != null) {
@@ -227,7 +229,7 @@ public abstract class ConnectionMixin implements DialtoneConnectionExtensions {
         }
     }
 
-    @WrapOperation(method = {"connect", "connectToServer", "m_290025_", "m_129493_"}, at = @At(value = "INVOKE", target = "Lio/netty/bootstrap/Bootstrap;connect(Ljava/net/SocketAddress;)Lio/netty/channel/ChannelFuture;"), require = 0)
+    @WrapOperation(method = {"connect", "connectToServer"}, at = @At(value = "INVOKE", target = "Lio/netty/bootstrap/Bootstrap;connect(Ljava/net/SocketAddress;)Lio/netty/channel/ChannelFuture;"), require = 0)
     private static ChannelFuture hijackConnectSocketAddress(Bootstrap instance, SocketAddress remoteAddress, Operation<ChannelFuture> operation) {
         DialtoneAddress dialtoneAddress = e4mc$smuggledDialtoneAddress.get();
         if (dialtoneAddress != null) {
@@ -448,7 +450,7 @@ public abstract class ConnectionMixin implements DialtoneConnectionExtensions {
         return wrapped;
     }
 
-    @Inject(method = {"connect", "connectToServer", "m_290025_", "m_129493_"}, at = @At("RETURN"), require = 0)
+    @Inject(method = {"connect", "connectToServer"}, at = @At("RETURN"), require = 0)
     private static void e4all$cleanupSmuggledAddress(CallbackInfoReturnable<?> cir) {
         if (cir != null && cir.getReturnValue() instanceof Connection conn) {
             if (e4mc$smuggledDialtoneAddress.get() != null) {
@@ -464,67 +466,48 @@ public abstract class ConnectionMixin implements DialtoneConnectionExtensions {
         e4all$cleanupThreadLocals();
     }
 
-    @Inject(method = {"setEncryptionKey", "m_129495_"}, at = @At("HEAD"), cancellable = true, require = 0)
+    @Unique
+    private static boolean e4all$usesLegacyTunnelCrypto(Channel channel) {
+        if (!(channel instanceof DialtoneChannel)) {
+            return false;
+        }
+        try {
+            if (channel.remoteAddress() instanceof DialtoneAddress address && address.modernHandshake) {
+                return false;
+            }
+        } catch (Throwable ignored) {
+        }
+        return true;
+    }
+
+    @Inject(method = "setEncryptionKey", at = @At("HEAD"), cancellable = true, require = 0)
     private void killDoubleEncryption(Cipher cipher, Cipher cipher2, CallbackInfo ci) {
-        if (channel instanceof DialtoneChannel) {
+        if (e4all$usesLegacyTunnelCrypto(channel)) {
             ci.cancel();
         }
     }
 
-    @Inject(method = "setInboundEncryptionKey", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
-    private void e4all$killInboundDoubleEncryption(Cipher cipher, CallbackInfo ci) {
-        if (channel instanceof DialtoneChannel) {
-            ci.cancel();
-        }
-    }
 
-    @Inject(method = "setOutboundEncryptionKey", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
-    private void e4all$killOutboundDoubleEncryption(Cipher cipher, CallbackInfo ci) {
-        if (channel instanceof DialtoneChannel) {
-            ci.cancel();
-        }
-    }
 
-    @Inject(method = {"setupCompression", "m_129484_"}, at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "setupCompression", at = @At("HEAD"), cancellable = true, require = 0)
     private void e4all$disableDialtoneCompression(int threshold, boolean validate, CallbackInfo ci) {
-        if (channel instanceof DialtoneChannel) {
+        if (e4all$usesLegacyTunnelCrypto(channel)) {
             E4allClient.LOGGER.info("e4all: disabled Minecraft compression for Dialtone connection");
             ci.cancel();
         }
     }
 
-    @Surrogate
-    private void e4all$disableDialtoneCompression(int threshold, CallbackInfo ci) {
-        if (channel instanceof DialtoneChannel) {
-            E4allClient.LOGGER.info("e4all: disabled Minecraft compression for Dialtone connection");
-            ci.cancel();
-        }
-    }
 
-    @Inject(method = "setupInboundCompression", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
-    private void e4all$disableDialtoneInboundCompression(int threshold, boolean validate, CallbackInfo ci) {
-        if (channel instanceof DialtoneChannel) {
-            E4allClient.LOGGER.info("e4all: disabled inbound Minecraft compression for Dialtone connection");
-            ci.cancel();
-        }
-    }
 
-    @Inject(method = "setupOutboundCompression", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
-    private void e4all$disableDialtoneOutboundCompression(int threshold, CallbackInfo ci) {
-        if (channel instanceof DialtoneChannel) {
-            E4allClient.LOGGER.info("e4all: disabled outbound Minecraft compression for Dialtone connection");
-            ci.cancel();
-        }
-    }
 
     // 1.18 - 1.20.1 payloads are plain packets the payload mixins can't see, sniff them here
-    @Inject(method = {"send(Lnet/minecraft/network/protocol/Packet;)V", "m_129512_"},
+    @Inject(method = "send(Lnet/minecraft/network/protocol/Packet;)V",
             at = @At("HEAD"), require = 0)
     private void e4all$installLegacyPayloadSniffer(Packet<?> packet, CallbackInfo ci) {
         LegacyPayloadBridge.install((Connection) (Object) this);
     }
 
-    @Inject(method = {"send(Lnet/minecraft/network/protocol/Packet;)V", "m_129512_"},
+    @Inject(method = "send(Lnet/minecraft/network/protocol/Packet;)V",
             at = @At("HEAD"), cancellable = true, require = 0)
     private void e4all$suppressDialtoneCompressionPacket(Packet<?> packet, CallbackInfo ci) {
         if (e4all$shouldSuppressDialtoneCompressionPacket(packet)) {
@@ -532,10 +515,10 @@ public abstract class ConnectionMixin implements DialtoneConnectionExtensions {
         }
     }
 
-    @Inject(method = {"send(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;)V", "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V", "m_243124_", "m_129514_"},
+    @Inject(method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V",
             at = @At("HEAD"), cancellable = true, require = 0)
     private void e4all$suppressDialtoneCompressionPacketWithListener(Packet<?> packet,
-                                                                    @Coerce Object listener,
+                                                                    PacketSendListener listener,
                                                                     CallbackInfo ci) {
         LegacyPayloadBridge.install((Connection) (Object) this);
         if (e4all$shouldSuppressDialtoneCompressionPacket(packet)) {
@@ -543,19 +526,10 @@ public abstract class ConnectionMixin implements DialtoneConnectionExtensions {
         }
     }
 
-    @Surrogate
-    private void e4all$suppressDialtoneCompressionPacketWithListener(Packet<?> packet,
-                                                                    ChannelFutureListener listener,
-                                                                    CallbackInfo ci) {
-        LegacyPayloadBridge.install((Connection) (Object) this);
-        if (e4all$shouldSuppressDialtoneCompressionPacket(packet)) {
-            ci.cancel();
-        }
-    }
 
     @Unique
     private boolean e4all$shouldSuppressDialtoneCompressionPacket(Packet<?> packet) {
-        if (channel instanceof DialtoneChannel && e4all$isLoginCompressionPacket(packet)) {
+        if (e4all$usesLegacyTunnelCrypto(channel) && e4all$isLoginCompressionPacket(packet)) {
             E4allClient.LOGGER.info("e4all: suppressed login compression packet for Dialtone connection");
             return true;
         }
@@ -567,7 +541,7 @@ public abstract class ConnectionMixin implements DialtoneConnectionExtensions {
         return packet != null && packet.getClass().getSimpleName().contains("Compression");
     }
 
-    @Inject(method = {"disconnect", "m_129507_"}, at = @At("HEAD"), require = 0)
+    @Inject(method = "disconnect", at = @At("HEAD"), require = 0)
     private void e4all$onDisconnect(@Coerce Object reason, CallbackInfo ci) {
         if (channel instanceof DialtoneChannel && e4all$isConnectAborted(reason)) {
             try {

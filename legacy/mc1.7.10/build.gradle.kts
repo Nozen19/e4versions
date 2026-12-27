@@ -130,28 +130,10 @@ publishMods {
         minecraftVersions.addAll(versions)
     }
 
-    curseforge("curseforgeForge") {
-        from(cfOptions)
-
-        val proj = project(":forge")
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.asJar.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4all Legacy Forge ${modVersion}+1.7.10"
-
-        modLoaders.add("forge")
-
-        requires("unimixins")
-    }
-
     curseforge("curseforgeFabric") {
         from(cfOptions)
 
-        val proj = project(":fabric")
+        val proj = rootProject.findProject(":fabric") ?: return@curseforge
         val remapJarProvider = proj.provider {
             proj.tasks.named<RemapJarTask>("remapJar")
                 .flatMap { it.asJar.archiveFile }
@@ -167,7 +149,7 @@ publishMods {
     modrinth("modrinthFabric") {
         from(mrOptions)
 
-        val proj = project(":fabric")
+        val proj = rootProject.findProject(":fabric") ?: return@modrinth
         val remapJarProvider = proj.provider {
             proj.tasks.named<RemapJarTask>("remapJar")
                 .flatMap { it.asJar.archiveFile }
@@ -199,27 +181,9 @@ publishMods {
 
         modLoaders.add("ornithe")
     }
-
-    modrinth("modrinthForge") {
-        from(mrOptions)
-
-        val proj = project(":forge")
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.asJar.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4all Legacy Forge ${modVersion}+1.7.10"
-
-        modLoaders.add("forge")
-
-        requires("unimixins")
-    }
 }
 
-val orderedPublishTaskNames = listOf("publishCurseforgeForge", "publishCurseforgeFabric", "publishModrinthFabric", "publishModrinthOrnithe", "publishModrinthForge")
+val orderedPublishTaskNames = listOf("publishCurseforgeFabric", "publishModrinthFabric", "publishModrinthOrnithe")
 tasks.register("publishAllOrdered") {
     group = "publishing"
     description = "Publishes all Minecraft 1.7.10 files to CurseForge then Modrinth."

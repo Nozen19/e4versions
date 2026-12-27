@@ -1,0 +1,5 @@
+# Normalize text files so builds on every platform use the same line endings.
+* text=auto eol=lf
+*.jar binary
+*.png binary
+*.bat text eol=crlf

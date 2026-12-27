@@ -37,6 +37,7 @@ subprojects {
 
     repositories {
         mavenCentral()
+        maven("https://maven.legacyfabric.net/")
         maven("https://repo.spongepowered.org/maven/")
         maven("https://repo.sleeping.town/")
         maven("https://raw.githubusercontent.com/BleachDev/cursed-mappings/main/")
@@ -131,26 +132,10 @@ publishMods {
         minecraftVersions.addAll(versions)
     }
 
-    curseforge("curseforgeForge") {
-        from(cfOptions)
-
-        val proj = project(":forge")
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4all Legacy Forge ${modVersion}+1.12.2"
-
-        modLoaders.add("forge")
-    }
-
     curseforge("curseforgeFabric") {
         from(cfOptions)
 
-        val proj = project(":fabric")
+        val proj = rootProject.findProject(":fabric") ?: return@curseforge
         val remapJarProvider = proj.provider {
             proj.tasks.named<RemapJarTask>("remapJar")
                 .flatMap { it.archiveFile }
@@ -166,7 +151,7 @@ publishMods {
     modrinth("modrinthFabric") {
         from(mrOptions)
 
-        val proj = project(":fabric")
+        val proj = rootProject.findProject(":fabric") ?: return@modrinth
         val remapJarProvider = proj.provider {
             proj.tasks.named<RemapJarTask>("remapJar")
                 .flatMap { it.archiveFile }
@@ -194,25 +179,9 @@ publishMods {
 
         modLoaders.add("ornithe")
     }
-
-    modrinth("modrinthForge") {
-        from(mrOptions)
-
-        val proj = project(":forge")
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4all Legacy Forge ${modVersion}+1.12.2"
-
-        modLoaders.add("forge")
-    }
 }
 
-val orderedPublishTaskNames = listOf("publishCurseforgeForge", "publishCurseforgeFabric", "publishModrinthFabric", "publishModrinthOrnithe", "publishModrinthForge")
+val orderedPublishTaskNames = listOf("publishCurseforgeFabric", "publishModrinthFabric", "publishModrinthOrnithe")
 tasks.register("publishAllOrdered") {
     group = "publishing"
     description = "Publishes all Minecraft 1.12.2 files to CurseForge then Modrinth."

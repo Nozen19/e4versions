@@ -332,6 +332,9 @@ public class E4allClient {
             Mirror.sendSuccessToSource(source,
                     Mirror.translatable("text.e4all_minecraft.offlineModeWhitelistHint"));
         }
+        try {
+            link.e4all.translate.ViaTranslationServer.get().restartIfRunning();
+        } catch (Throwable ignored) {}
         return 1;
     }
 
@@ -417,6 +420,9 @@ public class E4allClient {
         String authDesc = !offline ? "Online Mode (Microsoft)" : (uuidFix ? "Offline Mode (UUID Fix)" : "Offline Mode");
         sb.append("  auth: ").append(authDesc)
                 .append(" | whitelist: ").append(isWhitelistEnabled(server) ? "ON" : "OFF").append('\n');
+        try {
+            sb.append("  cross-version: ").append(link.e4all.translate.ViaTranslationServer.get().status()).append('\n');
+        } catch (Throwable ignored) {}
         boolean nativeOk = link.e4all.natives.BundledNatives.isLoaded();
         sb.append("  natives: ").append(nativeOk ? "ready" : "unavailable")
                 .append(" | active voice P2P streams: ").append(VoiceConnectionManager.INSTANCE.activeStreamCount());

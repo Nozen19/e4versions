@@ -20,6 +20,13 @@ public class Config extends ReflectiveConfig {
     public final TrackedValue<Boolean> preventPauseWhileHosting = this.value(true);
     @Comment("Whether to enable Dialtone peer-to-peer connections as the host")
     public final TrackedValue<Boolean> dialtoneHostEnabled = this.value(true);
+    @Comment("Publish the LAN world through the public e4mc TCP relay so guests need no mod. Vanilla clients can connect with the shared domain.")
+    public final TrackedValue<Boolean> publicRelayEnabled = this.value(true);
+    @Comment("Whether to ask the broker for the nearest public relay. If false, publicRelayHost and publicRelayPort are used.")
+    public final TrackedValue<Boolean> publicRelayUseBroker = this.value(true);
+    public final TrackedValue<String> publicRelayBrokerUrl = this.value("https://broker.e4mc.link/getBestRelay");
+    public final TrackedValue<String> publicRelayHost = this.value("test.e4mc.link");
+    public final TrackedValue<Integer> publicRelayPort = this.value(25575);
     @Comment("Whether to enable Dialtone peer-to-peer connections as the player")
     public final TrackedValue<Boolean> dialtonePlayerEnabled = this.value(true);
     @Comment("Optional Mainline DHT lookup for short codes. OFF by default because enabling it publishes your host IP address.")
@@ -50,6 +57,12 @@ public class Config extends ReflectiveConfig {
     public final TrackedValue<Integer> directFirstSignalingThresholdMs = this.value(2000);
     @Comment("How long (in ms) a guest login may wait for a starting world to finish its first tick before being rejected. Heavy modpacks can stall a full server tick for several seconds; waiting avoids kicking everyone who joins in that window. Set to 0 to reject immediately instead of waiting.")
     public final TrackedValue<Integer> loginReadyTimeoutMs = this.value(15000);
+    @Comment("Allow guests on older or newer Minecraft versions to join by running ViaProxy (ViaVersion + ViaBackwards) in front of the LAN world.")
+    public final TrackedValue<Boolean> crossVersionTranslation = this.value(true);
+    @Comment("Allow e4all to download ViaProxy from GitHub on first use (SHA-256 verified). If disabled, put ViaProxy-3.5.1.jar into config/e4all/viaproxy manually.")
+    public final TrackedValue<Boolean> autoDownloadViaProxy = this.value(true);
+    @Comment("Maximum memory (in MB) for the ViaProxy translation process (128-4096).")
+    public final TrackedValue<Integer> viaProxyMemoryMb = this.value(512);
 
     @Comment("Whether to enable offline mode (disables Microsoft authentication for ALL LAN connections, including both tunneled and direct). Toggle via the 'Online Mode' button on the Open to LAN screen.")
     public final TrackedValue<Boolean> offlineMode = this.value(false);

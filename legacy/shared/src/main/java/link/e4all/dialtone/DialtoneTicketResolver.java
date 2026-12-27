@@ -190,6 +190,7 @@ public final class DialtoneTicketResolver {
         conn.setReadTimeout(5000);
         conn.setRequestMethod("GET");
         conn.setRequestProperty("Accept", "application/json");
+        conn.setRequestProperty("User-Agent", "e4all");
         try {
             int status = conn.getResponseCode();
             StringBuilder sb = new StringBuilder();

@@ -741,6 +741,7 @@ public final class BackendClients {
         conn.setConnectTimeout(Math.min(DEFAULT_CONNECT_TIMEOUT_MS, timeoutMs));
         conn.setReadTimeout(timeoutMs);
         conn.setRequestProperty("Accept", "application/json");
+        conn.setRequestProperty("User-Agent", "e4all");
         if (bearerToken != null && !bearerToken.isBlank()) {
             conn.setRequestProperty("Authorization", "Bearer " + bearerToken);
         }

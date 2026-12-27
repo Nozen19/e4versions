@@ -78,6 +78,7 @@ public class QuiclimeSession {
             if (stopInitiated.get()) {
                 return;
             }
+            link.e4all.translate.LegacyCrossVersion.startHost(E4mcClient.localRelayPort);
             if (!Config.INSTANCE.dialtoneHostEnabled.value()) {
                 throw new IllegalStateException("Direct P2P hosting is disabled in config (dialtoneHostEnabled=false).");
             }
@@ -230,6 +231,7 @@ public class QuiclimeSession {
             return;
         }
         state = State.STOPPING;
+        link.e4all.translate.LegacyCrossVersion.stopHost();
         cleanupChannels();
         state = State.STOPPED;
     }

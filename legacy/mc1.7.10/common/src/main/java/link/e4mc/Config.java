@@ -44,6 +44,20 @@ public class Config extends ReflectiveConfig {
     public final TrackedValue<String> relayHost = this.value("test.e4mc.link");
     public final TrackedValue<Integer> relayPort = this.value(25575);
 
+    @Comment("Publish the LAN world through the public e4mc TCP relay so guests need no mod. Vanilla clients can connect with the shared domain.")
+    public final TrackedValue<Boolean> publicRelayEnabled = this.value(true);
+    @Comment("Allow guests on older or newer Minecraft versions to join by running ViaProxy (ViaVersion + ViaBackwards) in front of the LAN world.")
+    public final TrackedValue<Boolean> crossVersionTranslation = this.value(true);
+    @Comment("Allow e4all to download ViaProxy from GitHub on first use (SHA-256 verified). If disabled, put ViaProxy-3.5.1.jar into config/e4all/viaproxy manually.")
+    public final TrackedValue<Boolean> autoDownloadViaProxy = this.value(true);
+    @Comment("Maximum memory (in MB) for the ViaProxy translation process (128-4096).")
+    public final TrackedValue<Integer> viaProxyMemoryMb = this.value(512);
+    @Comment("Optional full path to a Java 17+ executable used only to run ViaProxy. Leave empty to find one automatically.")
+    public final TrackedValue<String> viaProxyJavaPath = this.value("");
+    @Comment("Enable verbose debug logging (never logs tokens/secrets).")
+    public final TrackedValue<Boolean> debugLogging = this.value(false);
+
+
     @Comment("Whether to enable sharing LAN worlds with e4all")
     public final TrackedValue<Boolean> hostEnabled = this.value(true);
     @Comment("Whether to enable Dialtone peer-to-peer connections as the host")
@@ -94,6 +108,22 @@ public class Config extends ReflectiveConfig {
     public final TrackedValue<Boolean> uuidFixer = this.value(false);
     @Comment("Whether to use whitelists on LAN worlds")
     public final TrackedValue<Boolean> useWhiteList = this.value(false);
+
+    public static link.e4all.translate.LegacyTranslate.Options translateOptions() {
+        return new link.e4all.translate.LegacyTranslate.Options(
+                INSTANCE.publicRelayEnabled.value(),
+                INSTANCE.useBroker.value(),
+                INSTANCE.brokerUrl.value(),
+                INSTANCE.relayHost.value(),
+                INSTANCE.relayPort.value(),
+                INSTANCE.crossVersionTranslation.value(),
+                INSTANCE.autoDownloadViaProxy.value(),
+                INSTANCE.viaProxyMemoryMb.value(),
+                INSTANCE.viaProxyJavaPath.value(),
+                INSTANCE.offlineMode.value(),
+                INSTANCE.debugLogging.value()
+        );
+    }
 
     public static void cycleOnlineModeState() {
         boolean offline = INSTANCE.offlineMode.value();

@@ -19,7 +19,7 @@ public class IntegratedServerPauseMixin {
     @Unique
     private static boolean e4all$redirectBroken = false;
 
-    @Redirect(method = {"tickServer", "m_5703_"}, at = @At(value = "INVOKE",
+    @Redirect(method = "tickServer", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/Minecraft;isPaused()Z"), require = 0)
     private boolean e4all$keepHostedWorldTicking(Minecraft minecraft) {
         try {

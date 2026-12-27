@@ -153,7 +153,7 @@ public class E4allMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith("ClientHandshakePacketListenerImplMixin")
                 || mixinClassName.endsWith("ServerLoginPacketListenerImplMixin")
                 || mixinClassName.endsWith("ServerboundKeyPacketMixin")) {
-            // Preserve Fabric's intermediary-mapped mixin path; this guard targets Forge/NeoForge.
+            // Preserve Fabric's intermediary-mapped mixin path; this guard targets Forge.
             return IS_FABRIC_RUNTIME || (HAS_CLIENTBOUND_HELLO_PACKET && HAS_LEGACY_CRYPT);
         }
 

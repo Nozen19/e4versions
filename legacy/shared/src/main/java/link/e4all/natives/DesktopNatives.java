@@ -136,8 +136,9 @@ public final class DesktopNatives {
     }
 
     public static boolean usesUpstreamLoader() {
-        NativePlatform platform = platform();
-        return platform.isSupported() && "x86_64".equals(platform.arch());
+        // e4all patched the iroh Native class to disable its own runtime downloader.
+        // Use the verified NativeDownloader path on every architecture instead.
+        return false;
     }
 
     public static NativePlatform platform() {
