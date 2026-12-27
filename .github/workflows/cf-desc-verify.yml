@@ -1,0 +1,38 @@
+name: Verify live CurseForge description
+
+on:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify saved description and project fields
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          set -euo pipefail
+          BASE="https://authors.curseforge.com/_api"
+          TOKEN="$CURSEFORGE_TOKEN"
+          ok=0
+          for i in $(seq 1 18); do
+            ts=$(date +%s)
+            code=$(curl -sS -o live-desc.json -w "%{http_code}" -H "X-Api-Token: $TOKEN" -H "Accept: application/json" -H "Cache-Control: no-cache" "$BASE/projects/description/1907231?t=$ts")
+            echo "poll $i: description HTTP $code"
+            if [ "$code" = "200" ] && node .cf-verify-description.mjs saved live-desc.json "live description (poll $i)"; then
+              ok=1
+              break
+            fi
+            sleep 10
+          done
+          if [ "$ok" != "1" ]; then
+            echo "SAVED DESCRIPTION VERIFY FAILED"
+            exit 1
+          fi
+          echo "== project metadata =="
+          code=$(curl -sS -o live-project.json -w "%{http_code}" -H "X-Api-Token: $TOKEN" -H "Accept: application/json" "$BASE/projects/1907231")
+          echo "GET project HTTP $code"
+          [ "$code" = "200" ]
+          node .cf-verify-description.mjs project-current live-project.json
+          echo "ALL VERIFIED"

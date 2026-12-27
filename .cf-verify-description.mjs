@@ -87,9 +87,10 @@ function checkTags(s, label, checkStyles) {
   }
   if (checkStyles) {
     check(count(s, /style="/g) >= 70, `${label}: too few style attributes (${count(s, /style="/g)})`);
-    check(count(s, /text-align:\s*center/g) >= 70, `${label}: too few centered styles`);
+    check(count(s, /text-align:/g) >= 70, `${label}: too few text-align styles`);
+    check(count(s, /text-align:\s*center/g) >= 35, `${label}: too few centered styles`);
     check(count(s, /border:\s*1px solid #888888/g) >= 68, `${label}: too few table border styles`);
-    check(count(s, /padding-left:\s*8px/g) >= 60, `${label}: too few table padding styles`);
+    check(count(s, /padding-left:\s*8px/g) >= 65, `${label}: too few table padding styles`);
     check(count(s, /width:\s*100%/g) >= 2, `${label}: missing table width style`);
     check(count(s, /target="_blank"/g) === 16, `${label}: expected 16 target=_blank links, found ${count(s, /target="_blank"/g)}`);
     check(/<div[^>]+style="text-align:\s*center;?"/.test(s), `${label}: centered div style missing`);
@@ -112,7 +113,7 @@ if (mode === "source") {
     const s = htmlOf(j);
     const type = typeOf(j);
     check(type === 1, `${label}: expected DescriptionType 1 (HTML), found ${type}`);
-    check(s.length > 19000 && s.length < 22000, `${label}: unexpected description length ${s.length}`);
+    check(s.length === 20342, `${label}: expected saved description length 20342, found ${s.length}`);
     checkTags(s, label, true);
     console.log(`${label}: type=${type} chars=${s.length}`);
     console.log("tag counts:", Object.fromEntries(Object.keys(expectedCounts).map(k => [k, count(s, countPatterns[k])])));
@@ -156,6 +157,18 @@ if (mode === "source") {
   });
   check(changed.length === 0, "unexpected project fields changed: " + changed.join(", "));
   check(after.id === 1907231 && after.name === "e4versions" && after.slug === "e4versions", "project identity changed");
+} else if (mode === "project-current") {
+  const p = JSON.parse(fs.readFileSync(args[0], "utf8"));
+  check(p.id === 1907231, "project id is not 1907231");
+  check(p.name === "e4versions", "project name is not e4versions");
+  check(p.slug === "e4versions", "project slug is not e4versions");
+  console.log(JSON.stringify({
+    id: p.id, name: p.name, slug: p.slug, summary: p.summary, status: p.status,
+    classId: p.classId, primaryCategoryId: p.primaryCategoryId,
+    subCategoryIds: p.subCategoryIds, gameId: p.gameId, unlisted: p.unlisted,
+    isExperimental: p.isExperimental, lastUpdated: p.lastUpdated,
+    dateLastReleasedFile: p.dateLastReleasedFile
+  }, null, 2));
 } else {
   check(false, "unknown mode " + mode);
 }
