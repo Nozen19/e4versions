@@ -122,7 +122,7 @@ publishMods {
         projectId = rootProject.curseforgeId
         file = (tasks.findByName("remapJar") != null) ? remapJar.archiveFile : shadowJar.archiveFile
         additionalFiles.from(sourcesJar.archiveFile)
-        displayName = "e4all ${project.version} forge legacy"
+        displayName = "e4versions ${project.version} forge legacy"
         version = "${project.version}-forge-legacy"
         modLoaders.add("forge")
         minecraftVersions.addAll(rootProject.ext.legacyMcVersions)
@@ -135,7 +135,7 @@ publishMods {
         projectId = rootProject.modrinthId
         file = (tasks.findByName("remapJar") != null) ? remapJar.archiveFile : shadowJar.archiveFile
         additionalFiles.from(sourcesJar.archiveFile)
-        displayName = "e4all ${project.version} forge legacy"
+        displayName = "e4versions ${project.version} forge legacy"
         version = "${project.version}-forge-legacy"
         modLoaders.addAll("forge")
         minecraftVersions.addAll(rootProject.ext.legacyMcVersions)

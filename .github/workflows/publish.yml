@@ -1,11 +1,21 @@
-name: Release to Modrinth
+name: Publish to Modrinth and CurseForge
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-modrinth-curseforge
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -13,16 +23,45 @@ jobs:
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '21'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Publish all variants to Modrinth in order
+      - name: Check publish secrets
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-        run: ./gradlew publishModrinthOrdered --no-parallel --stacktrace
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          if [ -z "$MODRINTH_TOKEN" ]; then
+            echo "::error::Missing repository secret MODRINTH_TOKEN (Modrinth personal access token)."
+            exit 1
+          fi
+          if [ -z "$CURSEFORGE_TOKEN" ]; then
+            echo "::error::Missing repository secret CURSEFORGE_TOKEN (CurseForge API token)."
+            exit 1
+          fi
+
+      - name: Make Gradle wrappers executable
+        run: chmod +x gradlew legacy/*/gradlew
+
+      - name: Publish modern builds (Fabric and Forge) to Modrinth and CurseForge
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: ./gradlew publishAllOrdered --no-parallel --no-daemon --stacktrace
+
+      - name: Publish legacy builds
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          set -euo pipefail
+          # Ornithe builds (1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.12.2) go to Modrinth only.
+          # Forge 1.12.2 and every 1.14+ build go to both CurseForge and Modrinth.
+          for family in mc1.4.7 mc1.6.4 mc1.7.10 mc1.8 mc1.12 mc1.14 mc1.15 mc1.16; do
+            echo "::group::Publish $family"
+            (cd "legacy/$family" && ./gradlew publishAllOrdered --no-parallel --no-daemon --stacktrace)
+            echo "::endgroup::"
+          done

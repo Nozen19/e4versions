@@ -16,6 +16,7 @@ val baseName: String = property("archives_base_name") as String
 val supportedMinecraftVersions: String = property("supported_minecraft_versions") as String
 val modId: String = property("mod_id") as String
 val modVersion: String = property("mod_version") as String
+val minecraftVersion: String = property("minecraft_version") as String
 
 version = modVersion
 group = "link.e4mc"
@@ -106,64 +107,17 @@ subprojects {
 publishMods {
     type = if (modVersion.contains("-beta")) BETA else STABLE
     changelog = getLatestChangelog()
-    version = "${modVersion}+1.7.10"
+    version = "${modVersion}+${minecraftVersion}-ornithe"
 
-    val versions = listOf("1.7.10")
-
-    val curseforgeToken = providers.gradleProperty("curseforge.token")
-        .orElse(providers.environmentVariable("CURSEFORGE_TOKEN"))
+    val versions = listOf(minecraftVersion)
 
     val modrinthToken = providers.gradleProperty("modrinth.token")
         .orElse(providers.environmentVariable("MODRINTH_TOKEN"))
-
-    val cfOptions = curseforgeOptions {
-        accessToken.set(curseforgeToken)
-        projectId.set("1769364")
-        minecraftVersions.addAll(versions)
-        clientRequired.set(true)
-        serverRequired.set(true)
-    }
 
     val mrOptions = modrinthOptions {
         accessToken.set(modrinthToken)
         projectId.set("fB1gJLGX")
         minecraftVersions.addAll(versions)
-    }
-
-    curseforge("curseforgeFabric") {
-        from(cfOptions)
-
-        val proj = rootProject.findProject(":fabric") ?: return@curseforge
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.asJar.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4versions Legacy Fabric ${modVersion}+1.7.10"
-
-        modLoaders.add("fabric")
-    }
-
-    modrinth("modrinthFabric") {
-        from(mrOptions)
-
-        val proj = rootProject.findProject(":fabric") ?: return@modrinth
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.asJar.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4versions Legacy Fabric ${modVersion}+1.7.10"
-
-        modLoaders.add("legacy-fabric")
-
-        requires {
-            slug = "legacy-fabric-api"
-        }
     }
 
     modrinth("modrinthOrnithe") {
@@ -177,16 +131,16 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4versions Legacy Ornithe ${modVersion}+1.7.10"
+        displayName = "e4versions Legacy Ornithe ${modVersion}+${minecraftVersion}"
 
         modLoaders.add("ornithe")
     }
 }
 
-val orderedPublishTaskNames = listOf("publishCurseforgeFabric", "publishModrinthFabric", "publishModrinthOrnithe")
+val orderedPublishTaskNames = listOf("publishModrinthOrnithe")
 tasks.register("publishAllOrdered") {
     group = "publishing"
-    description = "Publishes all Minecraft 1.7.10 files to CurseForge then Modrinth."
+    description = "Publishes all Minecraft $minecraftVersion files to Modrinth (CurseForge does not support Ornithe)."
     dependsOn(orderedPublishTaskNames)
 }
 orderedPublishTaskNames.zipWithNext().forEach { (previous, next) ->

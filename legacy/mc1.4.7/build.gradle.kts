@@ -15,6 +15,7 @@ val baseName: String = property("archives_base_name") as String
 val supportedMinecraftVersions: String = property("supported_minecraft_versions") as String
 val modId: String = property("mod_id") as String
 val modVersion: String = property("mod_version") as String
+val minecraftVersion: String = property("minecraft_version") as String
 
 version = modVersion
 group = "link.e4mc"
@@ -92,47 +93,19 @@ subprojects {
 }
 
 publishMods {
-    type = STABLE
+    type = if (modVersion.contains("-beta")) BETA else STABLE
     changelog = getLatestChangelog()
-    version = "${modVersion}+${supportedMinecraftVersions}"
+    version = "${modVersion}+${minecraftVersion}-ornithe"
 
-    val versions = listOf(
-        "1.4.7"
-    )
-
-    val curseforgeToken = providers.gradleProperty("curseforge.token")
-        .orElse(providers.environmentVariable("CURSEFORGE_TOKEN"))
+    val versions = listOf(minecraftVersion)
 
     val modrinthToken = providers.gradleProperty("modrinth.token")
         .orElse(providers.environmentVariable("MODRINTH_TOKEN"))
 
-    val cfOptions = curseforgeOptions {
-        accessToken.set(curseforgeToken)
-        projectId.set("1302894")
-        minecraftVersions.addAll(versions)
-        // CurseForge requires at least one version from the environment group
-        clientRequired = true
-    }
-
     val mrOptions = modrinthOptions {
         accessToken.set(modrinthToken)
-        projectId.set("L6TtRc14")
+        projectId.set("fB1gJLGX")
         minecraftVersions.addAll(versions)
-    }
-
-    curseforge("curseforgeOrnithe") {
-        from(cfOptions)
-
-        val proj = project(":ornithe")
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.asJar.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        displayName = "e4versions ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
-
-        modLoaders.add("ornithe")
     }
 
     modrinth("modrinthOrnithe") {
@@ -145,14 +118,22 @@ publishMods {
         }.flatMap { it }
 
         file.set(remapJarProvider)
-        displayName = "e4versions ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
+        displayName = "e4versions ${proj.name.uppercaseFirstChar()} ${modVersion}+${minecraftVersion}"
 
         modLoaders.add("ornithe")
     }
 }
 
+val orderedPublishTaskNames = listOf("publishModrinthOrnithe")
+tasks.register("publishAllOrdered") {
+    group = "publishing"
+    description = "Publishes all Minecraft $minecraftVersion files to Modrinth (CurseForge does not support Ornithe)."
+    dependsOn(orderedPublishTaskNames)
+}
+
 fun getLatestChangelog(): String {
-    val lines = rootProject.rootDir.resolve("CHANGELOG.md").readLines()
+    val changelogFile = rootProject.rootDir.resolve("../../CHANGELOG.md")
+    val lines = if (changelogFile.exists()) changelogFile.readLines() else rootProject.rootDir.resolve("CHANGELOG.md").readLines()
     val changelogLines = mutableListOf<String>()
     var inSegment = false
 

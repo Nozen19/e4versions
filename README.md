@@ -157,6 +157,28 @@ GitHub Actions rebuilds every jar from this repository:
 
 Both workflows can be started manually from the Actions tab ("Run workflow") and also run on `v*` tags. The origins, exact versions, hashes and licenses of the bundled native libraries and third-party libraries are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+### Automatic publishing to Modrinth and CurseForge
+
+`.github/workflows/publish.yml` builds every variant and publishes it when you publish a GitHub Release, or when you run the **Publish to Modrinth and CurseForge** workflow manually from the Actions tab.
+
+- **Modrinth:** every build is published. This includes modern Fabric and Forge, legacy Ornithe (1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.12.2), and legacy Fabric, Forge and Quilt (1.14.4, 1.15.2, 1.16.5).
+- **CurseForge:** Forge 1.12.2 and every build for 1.14 and newer are published. This includes legacy Fabric, Forge and Quilt (1.14.4, 1.15.2, 1.16.5) and modern Fabric and Forge. Ornithe builds are not sent to CurseForge because CurseForge does not recognize Ornithe.
+
+Add these repository secrets in GitHub under **Settings -> Secrets and variables -> Actions**:
+
+| Secret | Where to get it |
+| :--- | :--- |
+| `MODRINTH_TOKEN` | A Modrinth personal access token with permission to create versions for the project: https://modrinth.com/settings/personal-access-tokens |
+| `CURSEFORGE_TOKEN` | A CurseForge API token from the project owner account: https://legacy.curseforge.com/account/api-tokens |
+
+To release an update:
+
+1. Change `mod_version` in the root `gradle.properties` and in the `legacy/mc*/gradle.properties` files you want to publish (for example `3.0.1` or `3.0.1-beta`).
+2. Update the top section of `CHANGELOG.md`. It becomes the release changelog.
+3. Create and publish a GitHub Release, for example with tag `v3.0.1`. The workflow builds and uploads all variants.
+
+The workflow supports `-beta` versions and sends them to Modrinth/CurseForge as beta releases.
+
 ## License
 
 e4all is licensed under the GNU Lesser General Public License v3.0 or later (`LGPL-3.0-or-later`). See `LICENSE` for more info.

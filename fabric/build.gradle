@@ -166,7 +166,7 @@ publishMods {
         additionalFiles.from(sourcesJar.archiveFile)
         modLoaders.addAll("fabric", "quilt")
         version = project.version + "-fabric"
-        displayName = "[Fabric] $project.version"
+        displayName = "e4versions [Fabric] ${project.version}"
         minecraftVersions.addAll(rootProject.ext.fabricMcVersions)
         client = true
         server = true
@@ -186,7 +186,7 @@ publishMods {
         file = modernRemapJar.archiveFile
         additionalFiles.from(sourcesJar.archiveFile)
         version = project.version + "-fabric-modern"
-        displayName = "[Fabric Modern] $project.version"
+        displayName = "e4versions [Fabric Modern] ${project.version}"
         modLoaders.addAll("fabric", "quilt")
         minecraftVersions.addAll(rootProject.ext.modernMcVersions.findAll { !it.contains('-snapshot') && !it.contains('-pre') && !it.contains('-rc') })
         client = true
@@ -205,7 +205,7 @@ publishMods {
         projectId = rootProject.modrinthId
         file = remapJar.archiveFile
         additionalFiles.from(sourcesJar.archiveFile)
-        displayName = "e4all ${project.version} fabric"
+        displayName = "e4versions ${project.version} fabric"
         version = "${project.version}-fabric"
         modLoaders.addAll("fabric")
         minecraftVersions.addAll(rootProject.ext.fabricMcVersions)
@@ -219,7 +219,7 @@ publishMods {
         projectId = rootProject.modrinthId
         file = modernRemapJar.archiveFile
         additionalFiles.from(sourcesJar.archiveFile)
-        displayName = "e4all ${project.version} fabric modern"
+        displayName = "e4versions ${project.version} fabric modern"
         version = "${project.version}-fabric-modern"
         modLoaders.addAll("fabric", "quilt")
         minecraftVersions.addAll(rootProject.ext.modernMcVersions)

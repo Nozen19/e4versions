@@ -16,6 +16,7 @@ val baseName: String = property("archives_base_name") as String
 val supportedMinecraftVersions: String = property("supported_minecraft_versions") as String
 val modId: String = property("mod_id") as String
 val modVersion: String = property("mod_version") as String
+val minecraftVersion: String = property("minecraft_version") as String
 
 version = modVersion
 group = "link.e4mc"
@@ -107,9 +108,9 @@ subprojects {
 publishMods {
     type = if (modVersion.contains("-beta")) BETA else STABLE
     changelog = getLatestChangelog()
-    version = "${modVersion}+1.16.5"
+    version = "${modVersion}+${minecraftVersion}"
 
-    val versions = listOf("1.16.5")
+    val versions = listOf(minecraftVersion)
 
     val curseforgeToken = providers.gradleProperty("curseforge.token")
         .orElse(providers.environmentVariable("CURSEFORGE_TOKEN"))
@@ -142,7 +143,7 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4versions Legacy Forge ${modVersion}+1.16.5"
+        displayName = "e4versions Legacy Forge ${modVersion}+${minecraftVersion}"
 
         modLoaders.add("forge")
 
@@ -160,7 +161,7 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4versions Legacy Fabric ${modVersion}+1.16.5"
+        displayName = "e4versions Legacy Fabric ${modVersion}+${minecraftVersion}"
 
         modLoaders.add("fabric")
 
@@ -178,7 +179,7 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4versions Legacy Quilt ${modVersion}+1.16.5"
+        displayName = "e4versions Legacy Quilt ${modVersion}+${minecraftVersion}"
 
         modLoaders.add("quilt")
 
@@ -196,7 +197,7 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4versions Legacy Fabric ${modVersion}+1.16.5"
+        displayName = "e4versions Legacy Fabric ${modVersion}+${minecraftVersion}"
 
         modLoaders.add("fabric")
 
@@ -214,7 +215,7 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4versions Legacy Quilt ${modVersion}+1.16.5"
+        displayName = "e4versions Legacy Quilt ${modVersion}+${minecraftVersion}"
 
         modLoaders.add("quilt")
 
@@ -232,7 +233,7 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4versions Legacy Forge ${modVersion}+1.16.5"
+        displayName = "e4versions Legacy Forge ${modVersion}+${minecraftVersion}"
 
         modLoaders.add("forge")
 
@@ -243,7 +244,7 @@ publishMods {
 val orderedPublishTaskNames = listOf("publishCurseforgeForge", "publishCurseforgeFabric", "publishCurseforgeQuilt", "publishModrinthFabric", "publishModrinthQuilt", "publishModrinthForge")
 tasks.register("publishAllOrdered") {
     group = "publishing"
-    description = "Publishes all Minecraft 1.16.5 files to CurseForge then Modrinth."
+    description = "Publishes all Minecraft ${minecraftVersion} files to CurseForge then Modrinth."
     dependsOn(orderedPublishTaskNames)
 }
 orderedPublishTaskNames.zipWithNext().forEach { (previous, next) ->

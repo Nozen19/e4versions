@@ -31,6 +31,7 @@ sequenceOf(
     "shared",
     "neth",
     "common",
+    "forge",
     "ornithe"
 ).forEach {
     include(it)
