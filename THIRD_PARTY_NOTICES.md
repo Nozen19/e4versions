@@ -2,7 +2,9 @@
 
 e4all is licensed under the GNU Lesser General Public License v3.0 or later (`LGPL-3.0-or-later`). See `LICENSE`.
 
-This repository contains the source code for every e4all build:
+e4versions is a fork of [Synquox/e4all](https://github.com/Synquox/e4all) at https://github.com/Nozen19/e4versions. It removes all e4mc/e4all relay use and publishes vanilla join through a direct router TCP port mapping (UPnP/NAT-PMP/PCP) or a Pinggy TCP tunnel.
+
+This repository contains the source code for every e4versions build:
 
 - Modern builds (Fabric 1.18+, Fabric 26.x+, Forge Legacy 1.18-1.20.4, Forge Modern 1.20.6+): `common/`, `fabric/`, `forge-shared/`, `forge-legacy/`, `forge-modern/`.
 - Legacy builds (1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.12.2, 1.14.4, 1.15.2, 1.16.5): `legacy/shared/` and `legacy/mc1.4.7/`, `legacy/mc1.6.4/`, `legacy/mc1.7.10/`, `legacy/mc1.8/`, `legacy/mc1.12/`, `legacy/mc1.14/`, `legacy/mc1.15/`, `legacy/mc1.16/`.
@@ -70,10 +72,14 @@ The dependency versions are in `legacy/mc*/neth/build.gradle.kts`.
 
 Fabric API, Simple Voice Chat API and Minecraft itself are compile-time or runtime dependencies and are not bundled in the e4all jars.
 
+## External services used at runtime (not bundled)
+
+- **Pinggy** (`free.pinggy.io`) - optional fallback TCP tunnel for vanilla clients. e4versions starts the system OpenSSH `ssh` client with a remote port forward to Pinggy; no Pinggy binary or account is bundled, and no e4mc/e4all relay is used. The free tunnel expires after 60 minutes and e4versions reconnects automatically. Pinggy is a third-party service with its own terms (https://pinggy.io).
+
 ## Downloaded at runtime (not bundled)
 
 - **ViaProxy 3.5.1** - downloaded on first use from https://github.com/ViaVersion/ViaProxy/releases/tag/v3.5.1 (GPL-3.0). The SHA-256 hash `d2e5a69bea90e3b5d9e1c8be182070f9af22b008d1ba2ddae998bd3961be660c` is pinned in `common/src/main/java/link/e4all/translate/ViaProxyProvisioner.java` and `legacy/shared/src/main/java/link/e4all/translate/ViaProxyProvisioner.java`. ViaProxy includes ViaVersion, ViaBackwards, ViaRewind, ViaLegacy, ViaBedrock, ViaAprilFools and other add-ons under their own licenses (https://github.com/ViaVersion).
-- **cloudflared 2026.3.0** - the legacy 1.4.7 and 1.6.4 builds can download the Cloudflare Tunnel client from the official https://github.com/cloudflare/cloudflared/releases release (Apache-2.0). SHA-256 hashes for every platform are pinned in `legacy/mc1.4.7/cloudflared/.../CloudflaredWrapper.java` and `legacy/mc1.6.4/cloudflared/.../CloudflaredWrapper.java`.
+- **cloudflared 2026.3.0** - the legacy 1.4.7 and 1.6.4 builds can download the Cloudflare Tunnel client from the official https://github.com/cloudflare/cloudflared/releases release (Apache-2.0). This is only used for a legacy `cloudflared://` client proxy helper, not for hosting vanilla join. SHA-256 hashes for every platform are pinned in `legacy/mc1.4.7/cloudflared/.../CloudflaredWrapper.java` and `legacy/mc1.6.4/cloudflared/.../CloudflaredWrapper.java`.
 
 ## Build-only tools
 

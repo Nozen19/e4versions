@@ -47,7 +47,7 @@ public class E4mcClient {
                 new java.util.function.Consumer<String>() {
                     @Override
                     public void accept(String domain) {
-                        sendClientMessage(new ChatComponentText("[e4all] No mod needed for guests. Vanilla Minecraft can join at " + domain + " (port 25565)."));
+                        sendClientMessage(new ChatComponentText("[e4versions] No mod needed for guests. Vanilla Minecraft can join at " + domain + "."));
                     }
                 });
         link.e4all.translate.ViaProxyServer.get().prefetchAsync();

@@ -1,15 +1,12 @@
 <div align="center">
-  <h1>e4all</h1>
-  <p><b>The e4mc fork that lets anyone join your LAN world from anywhere, even with offline accounts. Supports Simple Voice Chat, Android, and more!</b></p>
+  <h1>e4versions</h1>
+  <p><b>The e4all cross-version fork that lets anyone join your LAN world from anywhere, including vanilla clients. Supports 1.4.7 to 1.16.5 legacy builds and modern versions, offline accounts, Simple Voice Chat, and more. No e4mc relays.</b></p>
 
   <p align="center">
     <a href="https://modrinth.com/mod/e4all">
       <img src="https://img.shields.io/badge/Modrinth-Download-00AD5C?style=for-the-badge&logo=modrinth&logoColor=white" alt="Modrinth Download" />
     </a>
-    <a href="https://www.curseforge.com/minecraft/mc-mods/e4all">
-      <img src="https://img.shields.io/badge/CurseForge-Download-F16436?style=for-the-badge&logo=curseforge&logoColor=white" alt="CurseForge" />
-    </a>
-    <a href="https://github.com/Synquox/e4all">
+    <a href="https://github.com/Nozen19/e4versions">
       <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
     </a>
     <a href="https://discord.gg/mUYW9Rw2ae">
@@ -20,113 +17,97 @@
 
 ---
 
-### Cross-version fork (this repository)
+### e4versions fork (this repository)
 
-This fork adds built-in cross-version support to e4all. When the host opens a LAN world, e4all starts a local **ViaProxy** process that bundles **ViaVersion** and **ViaBackwards** (plus ViaRewind, ViaLegacy and the other ViaVersion add-ons). Incoming e4all tunnel connections are bridged through ViaProxy to the world, so guests on older or newer Minecraft versions can join through the e4all tunnel.
+e4versions is a fork of [Synquox/e4all](https://github.com/Synquox/e4all), made with the permission of the e4all creator. It keeps built-in cross-version support and vanilla-client join, but it does **not** use any e4mc/e4all relay servers (no `e4mc.link` broker, no `test.e4mc.link` relay, no e4mc QUIC relay). All relay code was removed or disabled to follow the e4mc compliance update.
 
-- **Hosts:** Install this fork on a supported host build and open a LAN world as usual. On first use, e4all downloads ViaProxy 3.5.1 from the official GitHub release (SHA-256 verified) into `config/e4all/viaproxy/`. Set `autoDownloadViaProxy = false` in the config if you want to place `ViaProxy-3.5.1.jar` there yourself.
-- **Host-only relay:** e4all now also joins a public e4mc TCP relay and prints a domain such as `<name>.e4mc.link` in chat. Guests do **not** need the mod: they join that domain on port 25565 with a vanilla Minecraft client of any ViaProxy-supported version. Relay streams go through ViaProxy when cross-version translation is on, and go directly to the world when it is off. This matches the original e4all 2.0.0 host-only relay behavior. The P2P code path (`v1_...` / short code) still needs e4all on both sides.
-- **Guests:** Install nothing. Use **Multiplayer -> Direct Connect** and enter the domain and port 25565. The domain is a best-effort public relay; if it is unavailable, use the P2P code path with e4all installed. Fork builds with the same support are available for Fabric/Forge/Quilt 1.14.4, 1.15.2 and 1.16.5; Ornithe 1.4.7, 1.6.4, 1.7.10 (1.7.1-1.7.10), 1.8.9 and 1.12.2; and Forge 1.12.2. Fabric and Forge below 1.12.2 were replaced by Ornithe. There is no fork build for Fabric 1.17.x, and e4mc-retro has no 1.5.x branch, so there is no 1.5.2 build.
-- **Online Mode:** When the host uses Online Mode, vanilla guests cannot complete a Mojang login through the relay. Use Offline mode for vanilla guests, or use the P2P code path with an e4all client.
-- **Short codes for legacy P2P guests:** Minecraft 1.12.2 limits the Direct Connect address to 128 characters, but a long `v1_...` code is longer. When cross-version translation is on, the host automatically creates a short `XXXX-XXXX` invite code. Legacy guests that use e4all should enter the short code.
-- **Protocol translation errors:** e4all starts ViaProxy with `--ignore-protocol-translation-errors`. With ViaProxy 3.5.1, packets that fail translation (for example `Unknown command argument type id: 48` for 1.12.2 clients on a 1.20.2 host) are dropped instead of disconnecting the guest. In a live test, a vanilla Minecraft 1.12.2 guest joined a Fabric 1.20.2 host through the public relay domain, stayed connected, and could move in the world.
-- **Config:** `crossVersionTranslation` turns the feature on or off (default on), and `viaProxyMemoryMb` sets the proxy memory limit (default 512 MB). Public relay settings are `publicRelayEnabled` (default on), `publicRelayUseBroker` (default on), `publicRelayBrokerUrl`, `publicRelayHost`, and `publicRelayPort`. Use `/e4all status` to see the translation server state.
+- **Cross-version translation:** When the host opens a LAN world, e4versions starts a local **ViaProxy** process that bundles **ViaVersion**, **ViaBackwards**, **ViaRewind**, **ViaLegacy** and the other ViaVersion add-ons. Tunnel connections go through ViaProxy, so guests on older or newer Minecraft versions can join the same address.
+- **Vanilla join without e4mc relays:** e4versions forwards a local TCP port to ViaProxy (when translation is on) or directly to the LAN world (when it is off), and publishes that port in one of two ways:
+  - **Direct router port mapping (first choice):** UPnP IGD, NAT-PMP or PCP adds a temporary TCP port mapping on your router, and the host prints its public IPv4 address plus port (or its global IPv6 address plus port). No third-party tunnel is involved. This works only when your router supports UPnP/NAT-PMP/PCP and you are not behind CGNAT.
+  - **Pinggy TCP tunnel (fallback):** e4versions runs the system `ssh` client to open a reverse TCP tunnel through Pinggy (`free.pinggy.io`, port 443) and prints an address such as `xxxxxxx-xx-xx-xx-xx.run.pinggy-free.link:33421`. This works behind CGNAT and needs no account, but the free tunnel expires after 60 minutes and e4versions reconnects automatically with a new address. OpenSSH (`ssh`) must be on `PATH`; Windows 10/11, Linux and macOS usually include it.
+  - Guests with a **vanilla Minecraft client** join the printed `host:port` address with **Multiplayer -> Direct Connect**. They need no mod. For the best results, the host should use **Offline Mode** (or `False + UUID Fix`) when vanilla guests join an online-mode account.
+  - Tunnel modes: `auto` (direct mapping first, then Pinggy), `direct` (router mapping only), `pinggy` (Pinggy only), or `off`.
+- **Hosts:** Install this fork on a supported host build and open a LAN world. On first use, e4versions downloads ViaProxy 3.5.1 from the official GitHub release (SHA-256 verified) into `config/e4all/viaproxy/`. Set `autoDownloadViaProxy = false` in the config if you want to place `ViaProxy-3.5.1.jar` there yourself.
+- **Direct P2P:** The `v1_...` / short-code P2P path needs e4versions on both sides and does not use e4mc relays. Relay maps default to empty; the legacy 1.4.7 and 1.6.4 builds use the vanilla join tunnel only (their e4mc QUIC relay sessions were removed).
+- **Guests with the mod:** Install nothing. Use **Multiplayer -> Direct Connect** and enter the printed `host:port` address. Fork builds are available for Fabric/Forge/Quilt 1.14.4, 1.15.2 and 1.16.5; Ornithe 1.4.7, 1.6.4, 1.7.10 (1.7.1-1.7.10), 1.8.9 and 1.12.2; and Forge 1.12.2. Fabric and Forge below 1.12.2 were replaced by Ornithe. There is no fork build for Fabric 1.17.x, and e4mc-retro has no 1.5.x branch, so there is no 1.5.2 build.
+- **Short codes for legacy P2P guests:** Minecraft 1.12.2 limits the Direct Connect address to 128 characters, but a long `v1_...` code is longer. When cross-version translation is on, the host automatically creates a short `XXXX-XXXX` invite code. Legacy guests that use e4versions should enter the short code.
+- **Protocol translation errors:** e4versions starts ViaProxy with `--ignore-protocol-translation-errors`. With ViaProxy 3.5.1, packets that fail translation are dropped instead of disconnecting the guest.
+- **Config:** `crossVersionTranslation` turns the feature on or off (default on), and `viaProxyMemoryMb` sets the proxy memory limit (default 512 MB). Vanilla join settings are `vanillaJoinEnabled` (default on), `vanillaTunnelMode` (`auto`), `pinggyServer` (`free.pinggy.io`), and `pinggyPort` (`443`). Use `/e4all status` to see the translation server state.
 
-> ViaProxy is downloaded at runtime and is not bundled inside the mod jar. ViaVersion, ViaBackwards and ViaRewind are distributed inside ViaProxy under their own licenses.
+> ViaProxy is downloaded at runtime and is not bundled inside the mod jar. ViaVersion, ViaBackwards and ViaRewind are distributed inside ViaProxy under their own licenses. Pinggy is an external SSH service; no Pinggy binary is bundled.
 >
-> **Source code and binaries:** the full source for every build (modern 1.18+ / 26.x+ and legacy 1.4.7-1.16.5) is in this repository. The native libraries are built by public GitHub Actions from [Synquox/e4all-natives](https://github.com/Synquox/e4all-natives). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the exact origin, version, hash and license of every native and third-party binary, and use `.github/workflows/build-modern.yml` / `.github/workflows/build-legacy.yml` to rebuild the jars from source.
+> **Source code and binaries:** the full source for every build (modern 1.18+ / 26.x+ and legacy 1.4.7-1.16.5) is in this repository: https://github.com/Nozen19/e4versions. The native libraries are built by public GitHub Actions from [Synquox/e4all-natives](https://github.com/Synquox/e4all-natives). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the exact origin, version, hash and license of every native and third-party binary, and use `.github/workflows/build-modern.yml` / `.github/workflows/build-legacy.yml` to rebuild the jars from source.
 
 ---
 
 ### What is e4all?
 e4all is a Minecraft mod that lets you open your singleplayer LAN world to friends over the internet. No port forwarding, no router setup, and no third-party VPN apps like Hamachi or Radmin required.
 
-It is a fork of **e4mc** with fixes and extra features: **offline account support** (Online Mode toggle), **e4all Server Settings** (optional password protection, saved short invite codes up to 30 days, and MOTD), **Simple Voice Chat (SVC)**, **Android** support, **ARM64 desktop** support, and **Krypton** compatibility (tho Krypton being installed with e4all is useless). Also, please don't misunderstand, **this mod works on Windows, Linux and Mac, it just also supports Android!**
+It is a fork of **e4mc** with fixes and extra features: **offline account support** (Online Mode toggle), **e4all Server Settings** (optional password protection, saved short invite codes up to 30 days, and MOTD), **Simple Voice Chat (SVC)**, **Android** support, **ARM64 desktop** support, and **Krypton** compatibility. e4versions adds built-in cross-version translation and a relay-free vanilla join tunnel.
 
 ---
 
 ### Quick Tutorial
 
 #### As the Host:
-1. Put `e4all` in your `mods` folder and launch Minecraft.
+1. Put `e4versions` in your `mods` folder and launch Minecraft.
 2. Load your singleplayer world.
 3. Hit Esc and click Open to LAN.
 4. Configure your game mode and cheats as usual.
-5. If you or your friends use offline accounts, click the **Online Mode** button to switch to **False (Offline)**, or **False + UUID Fix** to resolve real Mojang UUIDs so premium players keep their inventories and progress (falls back to offline UUIDs if not found). You can also toggle it in-game via `/e4all uuidfixer` (`on` / `off` / `status` / `clear`).
-6. Optionally open **e4all Server Settings** to set a password, save your short invite code (up to 30 days), or set a MOTD (icons aren't supported).
+5. If you or your friends use offline accounts, click the **Online Mode** button to switch to **False (Offline)**, or **False + UUID Fix** so premium players keep their inventories and progress. You can also toggle it in-game via `/e4all uuidfixer`.
+6. Optionally open **e4all Server Settings** to set a password, save your short invite code (up to 30 days), or set a MOTD.
 7. Click Start LAN World.
-8. Copy the **Long Connection Code** (`v1_...`, works offline) or **Short Invite Code** (`XXXX-XXXX`, if configured) from chat.
-9. Send the code to your friends!
+8. For **vanilla guests**, copy the printed `host:port` address from chat (direct router mapping or Pinggy tunnel). For **P2P guests with the mod**, copy the **Long Connection Code** (`v1_...`) or **Short Invite Code** (`XXXX-XXXX`).
+9. Send the address or code to your friends.
 
 #### As the Joining Friend:
-1. Open Minecraft and go to Multiplayer -> **e4all Join**.
-2. Paste the code and click **Join Direct P2P**.
-3. Everything goes directly between host and guest (no relays).
+- **Vanilla client:** Multiplayer -> **Direct Connect**, enter the printed `host:port` address. No mod needed.
+- **With e4versions installed:** Multiplayer -> **e4all Join**, paste the P2P code and click **Join Direct P2P** (direct connection, no relays).
 
 #### Using Simple Voice Chat (SVC):
-- Both the host and joining player need e4all and Simple Voice Chat installed.
+- Both the host and joining player need e4all/e4versions and Simple Voice Chat installed.
 
 ---
 
-### ALL Differences Between e4mc and e4all
+### Differences Between e4mc, e4all and e4versions
 
-| Feature | e4mc | e4all | Details |
-| :--- | :---: | :---: | :--- |
-| **Offline Mode** | ❌ | ✅ | e4all adds an **Online Mode** toggle right in the Open to LAN menu so offline accounts can join. |
-| **UUID Fixer** | ❌ | ✅ | In **False + UUID Fix** mode, resolves real Mojang UUIDs for joining players so premium accounts keep their inventories, advancements, and stats (falls back to offline UUIDs). |
-| **e4all Server Settings** | ❌ | ✅ | Optional password protection, saved short invite codes (up to 30 days), and MOTD settings (icons aren't supported). |
-| **Simple Voice Chat (SVC)** | ❌ | ✅ | Voice chat works over P2P. |
-| **Android** | ❌ | ✅ | Works on Android Java launchers like PojavLauncher. |
-| **ARM64 Desktop** | ❌ | ✅ | ARM64 (like Snapdragon) support on Windows, Linux and macOS. |
-| **Forge 1.18-26.4.1** | ❌ | ✅ | e4all supports Forge from 1.18.x up to 26.4.1; e4mc only supports Forge through 1.20.4. |
-| **Legacy Versions** | ❌ | ✅ | Java 8 builds for 1.4.7, 1.6.4, 1.7.10, 1.8.9 and 1.12.2 (Ornithe, plus Forge on 1.12.2) and for 1.14.4, 1.15.2 and 1.16.5 (Fabric, Forge, Quilt). Every legacy build includes the host-only public relay and ViaProxy cross-version support. Online Mode, P2P and Simple Voice Chat are available on the 1.7.10-1.16.5 builds. |
-| **Krypton Compatibility** | ❌ | ✅ | Krypton works if used with e4all, this was just an incompatibility before. |
-| **Public relay (host-only)** | ✅ | ✅ in this fork | Upstream e4all has no relays, so every player needs e4all. This fork adds a host-only public e4mc relay plus ViaProxy cross-version support, so vanilla guests need no mod. Direct P2P stays relay-free. |
-
+| Feature | e4mc | e4all | e4versions | Details |
+| :--- | :---: | :---: | :---: | :--- |
+| **Cross-version support** | ❌ | ❌ | ✅ | Built-in ViaProxy lets vanilla clients on other versions join. |
+| **Vanilla join (no mod)** | ✅ (e4mc relays) | ❌ | ✅ (no e4mc relays) | Direct router port mapping (UPnP/NAT-PMP/PCP) or Pinggy TCP tunnel fallback. |
+| **e4mc/e4all relays** | ✅ | ❌ | ❌ removed | No e4mc.link broker or relay is used. |
+| **Offline Mode** | ❌ | ✅ | ✅ | Online Mode toggle right in the Open to LAN menu. |
+| **UUID Fixer** | ❌ | ✅ | ✅ | Resolves real Mojang UUIDs for joining players in False + UUID Fix mode. |
+| **e4all Server Settings** | ❌ | ✅ | ✅ | Optional password, saved short invite codes, and MOTD. |
+| **Simple Voice Chat (SVC)** | ❌ | ✅ | ✅ | Voice chat works over P2P. |
+| **Android / ARM64** | ❌ | ✅ | ✅ | Works on Android Java launchers and ARM64 desktops. |
+| **Legacy Versions** | ❌ | ✅ | ✅ | Java 8 builds for 1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.12.2, 1.14.4, 1.15.2 and 1.16.5, with ViaProxy cross-version and the relay-free vanilla join tunnel. |
 
 ---
 
 ### Supported Versions & Mod Loaders
 
-This table lists the supported builds in this fork. NeoForge is not supported. Unmodified e4all clients work as guests only on an Offline Mode host.
+This table lists the supported builds in this fork. NeoForge is not supported.
 
 | Loader | Supported Minecraft Versions | Status |
 | :--- | :--- | :---: |
 | **Fabric** | 1.18.x - 26.4.1 | Supported |
 | **Forge** | 1.18.x - 26.4.1 | Supported (26.4 needs Forge 67.0.0+, 26.4.1 needs Forge 68.0.0+) |
-| **Legacy Ornithe** | 1.4.7, 1.6.4, 1.7.10, 1.8.9 and 1.12.2 | Supported (cross-version + host-only public relay; the 1.6.4 build also needs Ornithe Standard Libraries) |
-| **Legacy Forge** | 1.12.2 | Supported (cross-version + host-only public relay) |
-| **Legacy Fabric / Forge / Quilt** | 1.14.4, 1.15.2 and 1.16.5 | Supported (cross-version + host-only public relay; Fabric 1.15.2 and 1.16.5 live-tested with render distance 4, Fabric 1.14.4 not confirmed) |
+| **Legacy Ornithe** | 1.4.7, 1.6.4, 1.7.10, 1.8.9 and 1.12.2 | Supported (cross-version + vanilla join tunnel; the 1.6.4 build also needs Ornithe Standard Libraries) |
+| **Legacy Forge** | 1.12.2 | Supported (cross-version + vanilla join tunnel) |
+| **Legacy Fabric / Forge / Quilt** | 1.14.4, 1.15.2 and 1.16.5 | Supported (cross-version + vanilla join tunnel) |
 
 ---
 
-#### Why doesn't e4all work for me?
+#### Why doesn't e4versions work for me?
 
-e4all doesn't work for everyone. You may run into connection issues when using school Wi-Fi, restrictive networks, or mobile hotspots (although it can work on some hotspots). This is often caused by CGNAT (Carrier-Grade NAT), which can prevent two players from establishing a direct connection. These issues can be especially common for users in Russia and Israel.
-
-Unlike e4all, e4mc uses its own servers to help establish connections, which avoids many of these problems. Unfortunately, running and maintaining servers costs money, and e4all is just a hobby project. My goal is to improve on e4mc while keeping e4all serverless, so I can't provide the same workaround. e4mc can also have regional limitations, particularly in Russia.
-
-Sometimes, switching who hosts the world can help. If the connection doesn't work when one player hosts, try having the other player host instead. Different networks handle peer-to-peer connections differently.
-
-One more thing: e4all may run into issues if one player uses IPv4 and the other uses IPv6. However, there are exceptions. Some network setups support both IPv4 and IPv6 (Dual Stack), or use other compatibility mechanisms that may allow the connection to work anyway. So even if you think your network might have this issue, it's always worth giving e4all a try!
-
-Note that e4all had to undergo massive changes in 3.0.0 so it's currently in beta, because of that it could be that it's actually a bug. That's why you can always try and get support in my Discord server!
-
----
-
-### Contributing
-Please contribute
-
----
-
-### Video Showcase
-Check out the e4all showcase: https://www.youtube.com/watch?v=El76Tv5-z1I
+Direct P2P needs a working path between host and guest; restrictive networks, CGNAT and some mobile hotspots can block it. The vanilla join tunnel works around CGNAT through Pinggy, but the free Pinggy tunnel expires after 60 minutes and reconnects with a new address. Direct router mapping needs UPnP, NAT-PMP or PCP on your router, or a manual TCP port forward. If one player hosts and it fails, try having the other player host.
 
 ---
 
 ## Building
 
-Gradle is used to build e4all.
+Gradle is used to build e4versions.
 
 ### System requirements
 
@@ -136,17 +117,17 @@ Gradle is used to build e4all.
 ### Compiling from source
 
 ```
-git clone https://github.com/Synquox/e4all
-cd e4all/
+git clone https://github.com/Nozen19/e4versions
+cd e4versions/
 ./gradlew :fabric:assemble :forge-legacy:assemble :forge-modern:assemble
 ```
 
 On Windows use `gradlew.bat`. This builds every modern jar without running tests:
 
-- `fabric/build/libs/e4all-fabric-<version>.jar` (Fabric 1.18.x - 1.21.11)
-- `fabric/build/libs/e4all-fabric-<version>-modern.jar` (Fabric 26.1+)
-- `forge-legacy/build/libs/e4all-forge-legacy-<version>.jar` (Forge 1.18.x - 1.20.4)
-- `forge-modern/build/libs/e4all-forge-modern-<version>.jar` (Forge 1.20.6+)
+- `fabric/build/libs/e4versions-fabric-<version>.jar` (Fabric 1.18.x - 1.21.11)
+- `fabric/build/libs/e4versions-fabric-<version>-modern.jar` (Fabric 26.1+)
+- `forge-legacy/build/libs/e4versions-forge-legacy-<version>.jar` (Forge 1.18.x - 1.20.4)
+- `forge-modern/build/libs/e4versions-forge-modern-<version>.jar` (Forge 1.20.6+)
 
 `./gradlew build` also runs the tests. The build downloads the pinned native libraries from https://github.com/Synquox/e4all-natives/releases/tag/natives-5 and verifies their SHA-256 hashes against `gradle/natives.lock`; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -172,7 +153,7 @@ Output jars are in `legacy/<mc version>/<loader>/build/libs/`. Publishable jars 
 
 ### Build automation and binary verification
 
-GitHub Actions rebuilds every published jar from this repository:
+GitHub Actions rebuilds every jar from this repository:
 
 - `.github/workflows/build-modern.yml` builds the Fabric and Forge jars and their sources jars, and uploads them as workflow artifacts.
 - `.github/workflows/build-legacy.yml` builds all eight legacy families (every loader) and uploads the jars as workflow artifacts.
@@ -185,9 +166,9 @@ e4all is licensed under the GNU Lesser General Public License v3.0 or later (`LG
 
 ### Credits & Links
 
-* Forked from the original [e4mc](https://modrinth.com/mod/e4mc) by vgskye.
+* Forked from [e4all](https://github.com/Synquox/e4all) by Synquox, with permission; e4all is a fork of [e4mc](https://modrinth.com/mod/e4mc) by vgskye.
 * Legacy versions are based on [e4mc-retro](https://modrinth.com/mod/e4mc-retro).
 * **Discord Community & Support:** [https://discord.gg/mUYW9Rw2ae](https://discord.gg/mUYW9Rw2ae)
-* **GitHub Repository:** [https://github.com/Synquox/e4all](https://github.com/Synquox/e4all)
+* **GitHub Repository (e4versions):** [https://github.com/Nozen19/e4versions](https://github.com/Nozen19/e4versions)
+* **Upstream GitHub Repository (e4all):** [https://github.com/Synquox/e4all](https://github.com/Synquox/e4all)
 * **Modrinth Page:** [https://modrinth.com/mod/e4all](https://modrinth.com/mod/e4all)
-* **CurseForge:** [https://www.curseforge.com/minecraft/mc-mods/e4all](https://www.curseforge.com/minecraft/mc-mods/e4all)

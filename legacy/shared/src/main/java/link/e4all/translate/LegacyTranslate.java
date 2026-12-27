@@ -6,17 +6,16 @@ import java.nio.file.Paths;
 import java.util.function.Consumer;
 
 /**
- * Shared context for the legacy cross-version (ViaProxy) and host-only public
- * relay support. Each legacy Minecraft version supplies its config values and
+ * Shared context for the legacy cross-version (ViaProxy) and vanilla-join
+ * tunnel support. Each legacy Minecraft version supplies its config values and
  * a chat sink at startup.
  */
 public final class LegacyTranslate {
     public static final class Options {
-        public final boolean publicRelayEnabled;
-        public final boolean publicRelayUseBroker;
-        public final String publicRelayBrokerUrl;
-        public final String publicRelayHost;
-        public final int publicRelayPort;
+        public final boolean vanillaJoinEnabled;
+        public final String vanillaTunnelMode;
+        public final String pinggyServer;
+        public final int pinggyPort;
         public final boolean crossVersionTranslation;
         public final boolean autoDownloadViaProxy;
         public final int viaProxyMemoryMb;
@@ -25,11 +24,10 @@ public final class LegacyTranslate {
         public final boolean debugLogging;
 
         public Options(
-                boolean publicRelayEnabled,
-                boolean publicRelayUseBroker,
-                String publicRelayBrokerUrl,
-                String publicRelayHost,
-                int publicRelayPort,
+                boolean vanillaJoinEnabled,
+                String vanillaTunnelMode,
+                String pinggyServer,
+                int pinggyPort,
                 boolean crossVersionTranslation,
                 boolean autoDownloadViaProxy,
                 int viaProxyMemoryMb,
@@ -37,11 +35,10 @@ public final class LegacyTranslate {
                 boolean offlineMode,
                 boolean debugLogging
         ) {
-            this.publicRelayEnabled = publicRelayEnabled;
-            this.publicRelayUseBroker = publicRelayUseBroker;
-            this.publicRelayBrokerUrl = publicRelayBrokerUrl;
-            this.publicRelayHost = publicRelayHost;
-            this.publicRelayPort = publicRelayPort;
+            this.vanillaJoinEnabled = vanillaJoinEnabled;
+            this.vanillaTunnelMode = vanillaTunnelMode;
+            this.pinggyServer = pinggyServer;
+            this.pinggyPort = pinggyPort;
             this.crossVersionTranslation = crossVersionTranslation;
             this.autoDownloadViaProxy = autoDownloadViaProxy;
             this.viaProxyMemoryMb = viaProxyMemoryMb;
@@ -81,10 +78,9 @@ public final class LegacyTranslate {
         }
         return new Options(
                 true,
-                true,
-                "https://broker.e4mc.link/getBestRelay",
-                "test.e4mc.link",
-                25575,
+                "auto",
+                "free.pinggy.io",
+                443,
                 true,
                 true,
                 512,

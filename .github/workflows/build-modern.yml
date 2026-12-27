@@ -23,7 +23,7 @@ jobs:
       - name: Upload modern jars and sources
         uses: actions/upload-artifact@v4
         with:
-          name: e4all-modern
+          name: e4versions-modern
           path: |
             fabric/build/libs/*.jar
             forge-legacy/build/libs/*.jar

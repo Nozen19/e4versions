@@ -20,13 +20,13 @@ public class Config extends ReflectiveConfig {
     public final TrackedValue<Boolean> preventPauseWhileHosting = this.value(true);
     @Comment("Whether to enable Dialtone peer-to-peer connections as the host")
     public final TrackedValue<Boolean> dialtoneHostEnabled = this.value(true);
-    @Comment("Publish the LAN world through the public e4mc TCP relay so guests need no mod. Vanilla clients can connect with the shared domain.")
-    public final TrackedValue<Boolean> publicRelayEnabled = this.value(true);
-    @Comment("Whether to ask the broker for the nearest public relay. If false, publicRelayHost and publicRelayPort are used.")
-    public final TrackedValue<Boolean> publicRelayUseBroker = this.value(true);
-    public final TrackedValue<String> publicRelayBrokerUrl = this.value("https://broker.e4mc.link/getBestRelay");
-    public final TrackedValue<String> publicRelayHost = this.value("test.e4mc.link");
-    public final TrackedValue<Integer> publicRelayPort = this.value(25575);
+    @Comment("Publish the LAN world so vanilla clients need no mod. Uses a router TCP port mapping when possible, or a Pinggy TCP tunnel as fallback. No e4mc relays are used.")
+    public final TrackedValue<Boolean> vanillaJoinEnabled = this.value(true);
+    @Comment("Vanilla join tunnel mode: auto (direct port mapping first, then Pinggy), direct (router port mapping only), pinggy (SSH tunnel through free.pinggy.io), or off.")
+    public final TrackedValue<String> vanillaTunnelMode = this.value("auto");
+    @Comment("Pinggy SSH server used for the fallback TCP tunnel.")
+    public final TrackedValue<String> pinggyServer = this.value("free.pinggy.io");
+    public final TrackedValue<Integer> pinggyPort = this.value(443);
     @Comment("Whether to enable Dialtone peer-to-peer connections as the player")
     public final TrackedValue<Boolean> dialtonePlayerEnabled = this.value(true);
     @Comment("Optional Mainline DHT lookup for short codes. OFF by default because enabling it publishes your host IP address.")

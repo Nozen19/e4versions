@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "e4all",
   "version": "${version}",
-  "name": "e4all",
-  "description": "The e4mc fork that lets anyone join your LAN world from anywhere, even with offline accounts. Cross-version fork: embeds ViaProxy (ViaVersion + ViaBackwards + ViaRewind) so older and newer clients can join.",
+  "name": "e4versions",
+  "description": "e4all fork that lets anyone join your LAN world from anywhere, including vanilla clients. Embeds ViaProxy for cross-version guests and uses a direct router port mapping or Pinggy TCP tunnel for vanilla join. No e4mc relays.",
   "authors": [
     "JustPixel"
   ],
@@ -11,7 +11,7 @@
     "skyevg (Original e4mc infrastructure)"
   ],
   "contact": {
-    "sources": "https://github.com/Synquox/e4all"
+    "sources": "https://github.com/Nozen19/e4versions"
   },
   "license": "LGPL-3.0-or-later",
   "icon": "e4all_icon.png",

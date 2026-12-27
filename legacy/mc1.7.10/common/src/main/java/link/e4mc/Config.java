@@ -37,15 +37,13 @@ public class Config extends ReflectiveConfig {
     @Comment("Whether to hide the public address in chat. Click the hidden address to reveal it in the chat input so it can be copied.")
     public final TrackedValue<Boolean> hideDomainInChat = this.value(false);
 
-    @Comment("Whether to use the broker to get the best relay based on location or use a hard-coded relay.")
-    public final TrackedValue<Boolean> useBroker = this.value(true);
-    public final TrackedValue<String> brokerUrl = this.value("https://broker.e4mc.link/getBestRelay");
-
-    public final TrackedValue<String> relayHost = this.value("test.e4mc.link");
-    public final TrackedValue<Integer> relayPort = this.value(25575);
-
-    @Comment("Publish the LAN world through the public e4mc TCP relay so guests need no mod. Vanilla clients can connect with the shared domain.")
-    public final TrackedValue<Boolean> publicRelayEnabled = this.value(true);
+    @Comment("Publish the LAN world so vanilla clients need no mod. Uses a router TCP port mapping when possible, or a Pinggy TCP tunnel as fallback. No e4mc relays are used.")
+    public final TrackedValue<Boolean> vanillaJoinEnabled = this.value(true);
+    @Comment("Vanilla join tunnel mode: auto (direct port mapping first, then Pinggy), direct (router port mapping only), pinggy (SSH tunnel through free.pinggy.io), or off.")
+    public final TrackedValue<String> vanillaTunnelMode = this.value("auto");
+    @Comment("Pinggy SSH server used for the fallback TCP tunnel.")
+    public final TrackedValue<String> pinggyServer = this.value("free.pinggy.io");
+    public final TrackedValue<Integer> pinggyPort = this.value(443);
     @Comment("Allow guests on older or newer Minecraft versions to join by running ViaProxy (ViaVersion + ViaBackwards) in front of the LAN world.")
     public final TrackedValue<Boolean> crossVersionTranslation = this.value(true);
     @Comment("Allow e4all to download ViaProxy from GitHub on first use (SHA-256 verified). If disabled, put ViaProxy-3.5.1.jar into config/e4all/viaproxy manually.")
@@ -64,8 +62,8 @@ public class Config extends ReflectiveConfig {
     public final TrackedValue<Boolean> dialtoneHostEnabled = this.value(true);
     @Comment("Whether to enable Dialtone peer-to-peer connections as the player")
     public final TrackedValue<Boolean> dialtonePlayerEnabled = this.value(true);
-    @Comment("The URL to get the list of Iroh relays to use")
-    public final TrackedValue<String> dialtoneRelayMap = this.value("https://natives.e4mc.link/relaymap.json");
+    @Comment("Disabled: direct P2P only, no relay maps")
+    public final TrackedValue<String> dialtoneRelayMap = this.value("");
     @Comment("URL of the invite code service for resolving e4all short codes")
     public final TrackedValue<String> inviteCodeServiceUrl = this.value(DEFAULT_INVITE_CODE_SERVICE_URL);
     @Comment("URL of the P2P signaling service for coordinated hole punching (WebSocket host + HTTP guest)")
@@ -111,11 +109,10 @@ public class Config extends ReflectiveConfig {
 
     public static link.e4all.translate.LegacyTranslate.Options translateOptions() {
         return new link.e4all.translate.LegacyTranslate.Options(
-                INSTANCE.publicRelayEnabled.value(),
-                INSTANCE.useBroker.value(),
-                INSTANCE.brokerUrl.value(),
-                INSTANCE.relayHost.value(),
-                INSTANCE.relayPort.value(),
+                INSTANCE.vanillaJoinEnabled.value(),
+                INSTANCE.vanillaTunnelMode.value(),
+                INSTANCE.pinggyServer.value(),
+                INSTANCE.pinggyPort.value(),
                 INSTANCE.crossVersionTranslation.value(),
                 INSTANCE.autoDownloadViaProxy.value(),
                 INSTANCE.viaProxyMemoryMb.value(),

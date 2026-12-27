@@ -29,7 +29,7 @@ jobs:
       - name: Upload ${{ matrix.family }} jars
         uses: actions/upload-artifact@v4
         with:
-          name: e4all-${{ matrix.family }}
+          name: e4versions-${{ matrix.family }}
           path: |
             legacy/${{ matrix.family }}/ornithe/build/libs/*.jar
             legacy/${{ matrix.family }}/fabric/build/libs/*.jar

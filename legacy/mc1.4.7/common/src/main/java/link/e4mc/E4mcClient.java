@@ -7,9 +7,7 @@ import link.e4mc.command.CommandServerBanlistCompat;
 import link.e4mc.command.CommandServerPardonCompat;
 import link.e4mc.command.CommandServerWhitelistCompat;
 import link.e4mc.platform.Services;
-import link.e4mc.session.CloudflaredHostSession;
 import link.e4mc.session.E4mcSession;
-import link.e4mc.session.QuiclimeSession;
 import net.minecraft.command.*;
 import org.tinylog.Logger;
 import org.tinylog.TaggedLogger;
@@ -47,13 +45,13 @@ public class E4mcClient {
                     public void accept(String domain) {
                         if (Services.AGNOS.isClient()) {
                             net.minecraft.client.Minecraft.getMinecraft().ingameGUI.getChatGUI()
-                                    .printChatMessage("[e4all] No mod needed for guests. Vanilla Minecraft can join at " + domain + " (port 25565).");
+                                    .printChatMessage("[e4versions] No mod needed for guests. Vanilla Minecraft can join at " + domain + ".");
                         }
                     }
                 });
         link.e4all.translate.ViaProxyServer.get().prefetchAsync();
 
-        // Cloudflared is not used by e4all legacy builds; keep QUICLIME (e4mc.link) only.
+        // Cloudflared is not used by e4versions legacy builds.
         cloudflaredAvailable = false;
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -93,18 +91,28 @@ public class E4mcClient {
 
     public static void startHostSession() {
         link.e4all.translate.LegacyCrossVersion.startHost(localRelayPort, "1.4.6-1.4.7");
-        if (Config.INSTANCE.backend.value() == Config.Backend.CLOUDFLARED) {
-            if (cloudflaredAvailable) {
-                session = new CloudflaredHostSession();
-            } else {
-                LOGGER.error("cloudflared backend selected in config, but cloudflared is not available. falling back to quiclime.");
-                session = new QuiclimeSession();
-            }
-        } else {
-            session = new QuiclimeSession();
+        if (session == null || session.getState() == E4mcSession.State.STOPPED) {
+            session = new TunnelHostSession();
+        }
+    }
+
+    private static final class TunnelHostSession implements E4mcSession {
+        private volatile E4mcSession.State state = E4mcSession.State.STARTED;
+
+        @Override
+        public void startAsync() {
+            state = E4mcSession.State.STARTED;
         }
 
-        session.startAsync();
+        @Override
+        public void stop() {
+            state = E4mcSession.State.STOPPED;
+        }
+
+        @Override
+        public E4mcSession.State getState() {
+            return state;
+        }
     }
 
     public static void onLanOpened(String address) {
@@ -133,6 +141,7 @@ public class E4mcClient {
         link.e4all.translate.LegacyCrossVersion.stopHost();
         if (session != null) {
             session.stop();
+            session = null;
         }
     }
 

@@ -2,7 +2,7 @@ package link.e4all;
 
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.EventLoopGroup;
-import link.e4all.translate.RelayHostTunnel;
+import link.e4all.translate.VanillaTunnel;
 import link.e4all.translate.TunnelBridgeInitializer;
 import link.e4all.translate.ViaTranslationServer;
 import net.minecraft.ChatFormatting;
@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 public final class SessionManager {
     private static final Object LOCK = new Object();
     private static volatile QuiclimeSession session;
-    private static volatile RelayHostTunnel relayTunnel;
+    private static volatile VanillaTunnel vanillaTunnel;
 
     private SessionManager() {}
 
@@ -75,59 +75,95 @@ public final class SessionManager {
             E4allClient.LOGGER.info("e4all: guest logins are admitted once this world is ticking, "
                     + "owns the tunnel and has a player in it (login ready timeout: {} ms)", readyTimeout);
             created.startAsync();
-            startPublicRelay(childHandler, group);
+            startVanillaTunnel(localPort);
             return true;
         }
     }
 
-    private static void startPublicRelay(ChannelHandler childHandler, EventLoopGroup group) {
-        stopPublicRelay();
+    private static void startVanillaTunnel(final int localPort) {
+        stopVanillaTunnel();
         boolean enabled = false;
+        String mode = "auto";
+        String pinggyServer = "free.pinggy.io";
+        int pinggyPort = 443;
         try {
-            enabled = Config.INSTANCE.publicRelayEnabled.value();
+            enabled = Config.INSTANCE.vanillaJoinEnabled.value();
+            mode = Config.INSTANCE.vanillaTunnelMode.value();
+            pinggyServer = Config.INSTANCE.pinggyServer.value();
+            pinggyPort = Config.INSTANCE.pinggyPort.value();
         } catch (Throwable ignored) {}
-        if (!enabled || group == null) {
+        if (!enabled || mode == null || mode.trim().isEmpty() || mode.trim().equalsIgnoreCase("off")) {
             return;
         }
-        RelayHostTunnel relay = new RelayHostTunnel(
-                childHandler,
-                group,
-                domain -> notifyPublicRelayDomain(domain),
-                () -> E4allClient.LOGGER.warn("e4all: public relay connection ended; direct P2P hosting is still active.")
+        VanillaTunnel tunnel = new VanillaTunnel(
+                mode,
+                pinggyServer,
+                pinggyPort,
+                () -> resolveVanillaTargetPort(localPort),
+                address -> notifyVanillaAddress(address),
+                reason -> notifyVanillaFailure(reason),
+                message -> E4allClient.LOGGER.info(message)
         );
-        relayTunnel = relay;
-        relay.startAsync();
+        vanillaTunnel = tunnel;
+        tunnel.startAsync();
     }
 
-    private static void notifyPublicRelayDomain(String domain) {
+    private static int resolveVanillaTargetPort(int localPort) {
+        try {
+            if (ViaTranslationServer.isEnabled()) {
+                int port = ViaTranslationServer.get().awaitProxyPort(90_000L);
+                if (port > 0) {
+                    return port;
+                }
+            }
+        } catch (Throwable t) {
+            E4allClient.LOGGER.warn("e4all cross-version: ViaProxy is unavailable ({}); the vanilla tunnel uses the LAN port",
+                    ViaTranslationServer.get().lastError());
+        }
+        return localPort;
+    }
+
+    private static void notifyVanillaAddress(String address) {
         if (!Agnos.isClient()) {
             return;
         }
         try {
-            Component domainComp = Mirror.style(
-                    Mirror.literal(domain),
+            Component addressComp = Mirror.style(
+                    Mirror.literal(address),
                     ChatFormatting.GREEN,
                     Boolean.TRUE,
-                    Mirror.copyToClipboard(domain),
+                    Mirror.copyToClipboard(address),
                     Mirror.showText(Mirror.translatable("text.e4all_minecraft.chatbox.copyHover"))
             );
             Component msg = Mirror.append(
-                    Mirror.style(Mirror.literal("[e4all]"), ChatFormatting.GOLD, null, null, null),
+                    Mirror.style(Mirror.literal("[e4versions]"), ChatFormatting.GOLD, null, null, null),
                     Mirror.literal(" No mod needed for guests. Vanilla Minecraft can join at ")
             );
-            msg = Mirror.append(msg, domainComp);
-            msg = Mirror.append(msg, Mirror.style(Mirror.literal(" (port 25565)."), ChatFormatting.GRAY, null, null, null));
+            msg = Mirror.append(msg, addressComp);
             Mirror.addMessage(msg);
         } catch (Throwable t) {
-            E4allClient.LOGGER.debug("e4all: could not send public relay chat message", t);
+            E4allClient.LOGGER.debug("e4all: could not send vanilla tunnel chat message", t);
         }
     }
 
-    private static void stopPublicRelay() {
-        RelayHostTunnel relay = relayTunnel;
-        relayTunnel = null;
-        if (relay != null) {
-            relay.stop();
+    private static void notifyVanillaFailure(String reason) {
+        if (!Agnos.isClient()) {
+            return;
+        }
+        try {
+            Mirror.addMessage(Mirror.style(
+                    Mirror.literal("[e4versions] Vanilla join tunnel unavailable: " + reason + " Direct P2P still works."),
+                    ChatFormatting.RED, null, null, null));
+        } catch (Throwable t) {
+            E4allClient.LOGGER.debug("e4all: could not send vanilla tunnel failure message", t);
+        }
+    }
+
+    private static void stopVanillaTunnel() {
+        VanillaTunnel tunnel = vanillaTunnel;
+        vanillaTunnel = null;
+        if (tunnel != null) {
+            tunnel.stop();
         }
     }
 
@@ -152,7 +188,7 @@ public final class SessionManager {
                 current.stop();
             }
             session = null;
-            stopPublicRelay();
+            stopVanillaTunnel();
             try { ViaTranslationServer.get().stop(); } catch (Throwable ignored) {}
             try { link.e4all.voice.HostVoiceNegotiator.INSTANCE.stop(); } catch (Throwable ignored) {}
             LOCK.notifyAll();
@@ -164,7 +200,7 @@ public final class SessionManager {
             QuiclimeSession current = session;
             if (current != null && current.state != QuiclimeSession.State.STOPPED) {
                 current.stop();
-                stopPublicRelay();
+                stopVanillaTunnel();
                 try { ViaTranslationServer.get().stop(); } catch (Throwable ignored) {}
                 try { link.e4all.voice.HostVoiceNegotiator.INSTANCE.stop(); } catch (Throwable ignored) {}
                 return true;
@@ -186,7 +222,7 @@ public final class SessionManager {
             if (current.state != QuiclimeSession.State.STOPPED) {
                 current.stopSync();
             }
-            stopPublicRelay();
+            stopVanillaTunnel();
             try {
                 if (ViaTranslationServer.isEnabled()) {
                     ViaTranslationServer.get().start(port);
@@ -195,8 +231,7 @@ public final class SessionManager {
             QuiclimeSession restarted = new QuiclimeSession(rawHandler, group, owner, port);
             session = restarted;
             restarted.startAsync();
-            ChannelHandler rawChild = TunnelBridgeInitializer.unwrap(rawHandler);
-            startPublicRelay(rawChild != null ? rawChild : rawHandler, group);
+            startVanillaTunnel(port);
             return true;
         }
     }

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "${mod_id}",
   "version": "${version}",
-  "name": "e4all (legacy 1.6.4)",
-  "description": "e4all for Minecraft 1.6.4 (Ornithe). Open a LAN world to anyone, anywhere, anytime, with built-in cross-version guests and host-only public relay.",
+  "name": "e4versions (legacy 1.6.4)",
+  "description": "e4versions for Minecraft 1.6.4 (Ornithe). Open a LAN world to anyone, anywhere, with built-in cross-version guests and a vanilla join tunnel (router port mapping or Pinggy; no e4mc relays).",
   "authors": [
     "skyevg", "xhyrom"
   ],
