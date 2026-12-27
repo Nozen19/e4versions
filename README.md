@@ -168,7 +168,7 @@ Add these repository secrets in GitHub under **Settings -> Secrets and variables
 
 | Secret | Where to get it |
 | :--- | :--- |
-| `MODRINTH_TOKEN` | A Modrinth personal access token with permission to create versions for the project: https://modrinth.com/settings/personal-access-tokens |
+| `MODRINTH_TOKEN` | A Modrinth personal access token with permission to create versions for the project: https://modrinth.com/settings/pats |
 | `CURSEFORGE_TOKEN` | A CurseForge API token from the project owner account: https://legacy.curseforge.com/account/api-tokens |
 
 To release an update:
@@ -177,7 +177,7 @@ To release an update:
 2. Update the top section of `CHANGELOG.md`. It becomes the release changelog.
 3. Create and publish a GitHub Release, for example with tag `v3.0.1`. The workflow builds and uploads all variants.
 
-The workflow supports `-beta` versions and sends them to Modrinth/CurseForge as beta releases.
+The workflow supports `-beta` versions and sends them to Modrinth/CurseForge as beta releases. Published version numbers must be 32 characters or fewer because of the Modrinth limit; the build fails early if a version is longer. For modern builds, `-crossversion` is left out of the published version number, for example `3.0.0-beta-fabric-modern`.
 
 ## License
 

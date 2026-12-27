@@ -117,6 +117,7 @@ components.java {
 }
 
 publishMods {
+    def publishedVersion = rootProject.ext.publishVersionBase
     changelog = rootProject.ext.getLatestChangelog()
     type = project.version.toString().contains("-beta") ? BETA : STABLE
 
@@ -126,7 +127,7 @@ publishMods {
         file = (tasks.findByName("remapJar") != null) ? remapJar.archiveFile : shadowJar.archiveFile
         additionalFiles.from(sourcesJar.archiveFile)
         displayName = "e4versions ${project.version} forge modern"
-        version = "${project.version}-forge-modern"
+        version = "${publishedVersion}-forge-modern"
         modLoaders.add("forge")
         minecraftVersions.addAll(rootProject.ext.modernForgeMcVersions)
         client = true
@@ -139,7 +140,7 @@ publishMods {
         file = (tasks.findByName("remapJar") != null) ? remapJar.archiveFile : shadowJar.archiveFile
         additionalFiles.from(sourcesJar.archiveFile)
         displayName = "e4versions ${project.version} forge modern"
-        version = "${project.version}-forge-modern"
+        version = "${publishedVersion}-forge-modern"
         modLoaders.addAll("forge")
         minecraftVersions.addAll(rootProject.ext.modernForgeMcVersions)
     }

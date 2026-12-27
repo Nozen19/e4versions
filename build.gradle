@@ -33,6 +33,20 @@ ext {
     forgeMcVersions = legacyMcVersions + modernForgeMcVersions
 }
 
+ext.publishVersionBase = rootProject.property("mod_version").toString().replace("-crossversion", "")
+
+[
+    "fabric",
+    "fabric-modern",
+    "forge-legacy",
+    "forge-modern"
+].each { suffix ->
+    def publishedVersion = "${rootProject.ext.publishVersionBase}-${suffix}"
+    if (publishedVersion.length() > 32) {
+        throw new GradleException("Published version '${publishedVersion}' is longer than Modrinth's 32-character limit (${publishedVersion.length()}). Shorten mod_version in gradle.properties.")
+    }
+}
+
 subprojects {
     apply plugin: "architectury-plugin"
 

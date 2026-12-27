@@ -62,6 +62,9 @@ jobs:
           # Forge 1.12.2 and every 1.14+ build go to both CurseForge and Modrinth.
           for family in mc1.4.7 mc1.6.4 mc1.7.10 mc1.8 mc1.12 mc1.14 mc1.15 mc1.16; do
             echo "::group::Publish $family"
-            (cd "legacy/$family" && ./gradlew publishAllOrdered --no-parallel --no-daemon --stacktrace)
+            if ! (cd "legacy/$family" && ./gradlew publishAllOrdered --no-parallel --no-daemon --stacktrace); then
+              echo "::endgroup::"
+              exit 1
+            fi
             echo "::endgroup::"
           done

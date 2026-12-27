@@ -116,7 +116,9 @@ subprojects {
 publishMods {
     type = if (modVersion.contains("-beta")) BETA else STABLE
     changelog = getLatestChangelog()
-    version = "${modVersion}+${minecraftVersion}-ornithe"
+    val publishVersion = "${modVersion}+${minecraftVersion}-ornithe"
+    require(publishVersion.length <= 32) { "Published version '$publishVersion' exceeds Modrinth's 32-character limit." }
+    version = publishVersion
 
     val versions = listOf(minecraftVersion)
 

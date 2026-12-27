@@ -47,8 +47,3 @@ tasks.remapJar {
 tasks.build {
     dependsOn(tasks.remapJar)
 }
-
-publishMods {
-    file = tasks.remapJar.get().archiveFile
-    displayName = "e4versions Legacy Ornithe ${modVersion}+${supportedMinecraftVersions}"
-}
