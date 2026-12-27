@@ -3,14 +3,11 @@
   <p><b>The e4all cross-version fork that lets anyone join your LAN world from anywhere, including vanilla clients. Supports 1.4.7 to 1.16.5 legacy builds and modern versions, offline accounts, Simple Voice Chat, and more. No e4mc relays.</b></p>
 
   <p align="center">
-    <a href="https://modrinth.com/mod/e4all">
+    <a href="https://modrinth.com/mod/e4versions">
       <img src="https://img.shields.io/badge/Modrinth-Download-00AD5C?style=for-the-badge&logo=modrinth&logoColor=white" alt="Modrinth Download" />
     </a>
     <a href="https://github.com/Nozen19/e4versions">
       <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
-    </a>
-    <a href="https://discord.gg/mUYW9Rw2ae">
-      <img src="https://img.shields.io/badge/Discord-Join%20Server-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord Support" />
     </a>
   </p>
 </div>
@@ -166,9 +163,8 @@ e4all is licensed under the GNU Lesser General Public License v3.0 or later (`LG
 
 ### Credits & Links
 
-* Forked from [e4all](https://github.com/Synquox/e4all) by Synquox, with permission; e4all is a fork of [e4mc](https://modrinth.com/mod/e4mc) by vgskye.
+* Forked from [e4all](https://github.com/Synquox/e4all) by Synquox, e4all is a fork of [e4mc](https://modrinth.com/mod/e4mc) by vgskye.
 * Legacy versions are based on [e4mc-retro](https://modrinth.com/mod/e4mc-retro).
-* **Discord Community & Support:** [https://discord.gg/mUYW9Rw2ae](https://discord.gg/mUYW9Rw2ae)
 * **GitHub Repository (e4versions):** [https://github.com/Nozen19/e4versions](https://github.com/Nozen19/e4versions)
 * **Upstream GitHub Repository (e4all):** [https://github.com/Synquox/e4all](https://github.com/Synquox/e4all)
 * **Modrinth Page:** [https://modrinth.com/mod/e4all](https://modrinth.com/mod/e4all)
