@@ -12,24 +12,21 @@ jobs:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
         run: |
           set +e
-          for path in "/v2/user" "/v2/project/e4versions" "/v2/user/q2Iy0yZZ/projects" "/v2/project/fB1gJLGX"; do
-            echo "== $path =="
-            curl -sS -w "\nHTTP %{http_code}\n" -H "Authorization: Bearer $MODRINTH_TOKEN" "https://api.modrinth.com$path" | head -c 2500
+          for slug in e4versions e4versions-fork e4versions-mod e4versions-crossversion; do
+            echo "== /v2/project/$slug with token =="
+            curl -sS -w "\nHTTP %{http_code}\n" -H "Authorization: Bearer $MODRINTH_TOKEN" "https://api.modrinth.com/v2/project/$slug" | head -c 600
             echo
           done
-      - name: Check CurseForge token and project candidates
+          echo "== /v2/user/q2Iy0yZZ/projects with token =="
+          curl -sS -w "\nHTTP %{http_code}\n" -H "Authorization: Bearer $MODRINTH_TOKEN" "https://api.modrinth.com/v2/user/q2Iy0yZZ/projects" | head -c 1000
+          echo
+      - name: Check CurseForge author API token and project candidates
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: |
           set +e
-          echo "== search slug e4versions =="
-          curl -sS -w "\nHTTP %{http_code}\n" -H "x-api-key: $CURSEFORGE_TOKEN" -H "Accept: application/json" "https://api.curseforge.com/v1/mods/search?gameId=432&slug=e4versions&pageSize=20" | head -c 4000
-          echo
-          echo "== search filter e4versions =="
-          curl -sS -w "\nHTTP %{http_code}\n" -H "x-api-key: $CURSEFORGE_TOKEN" -H "Accept: application/json" "https://api.curseforge.com/v1/mods/search?gameId=432&searchFilter=e4versions&pageSize=20" | head -c 4000
-          echo
-          echo "== search author e4all =="
-          curl -sS -w "\nHTTP %{http_code}\n" -H "x-api-key: $CURSEFORGE_TOKEN" -H "Accept: application/json" "https://api.curseforge.com/v1/mods/search?gameId=432&searchFilter=e4all&pageSize=20" | head -c 2500
-          echo
-          echo "== current project 1769364 =="
-          curl -sS -w "\nHTTP %{http_code}\n" -H "x-api-key: $CURSEFORGE_TOKEN" -H "Accept: application/json" "https://api.curseforge.com/v1/mods/1769364" | head -c 1200
+          for path in "/api/game/version-types" "/api/game/versions" "/api/projects/e4versions" "/api/projects/1769364"; do
+            echo "== $path =="
+            curl -sS -w "\nHTTP %{http_code}\n" -H "X-Api-Token: $CURSEFORGE_TOKEN" -H "Accept: application/json" "https://minecraft.curseforge.com$path" | head -c 1000
+            echo
+          done
