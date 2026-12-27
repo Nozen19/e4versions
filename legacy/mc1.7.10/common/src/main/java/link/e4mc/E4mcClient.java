@@ -75,9 +75,10 @@ public class E4mcClient {
         String configured = Config.INSTANCE.inviteCodeServiceUrl.value();
         if (configured == null) return;
         String normalized = configured.trim().replaceAll("/+$", "");
-        if (normalized.equalsIgnoreCase("https://invite.e4all.link")) {
-            Config.INSTANCE.inviteCodeServiceUrl.setValue(Config.DEFAULT_INVITE_CODE_SERVICE_URL);
-            LOGGER.info("Updated the retired invite-code URL to the current service endpoint");
+        String lower = normalized.toLowerCase(java.util.Locale.ROOT);
+        if (lower.equals("https://invite.e4all.link") || lower.endsWith(".e4all.workers.dev")) {
+            Config.INSTANCE.inviteCodeServiceUrl.setValue("");
+            LOGGER.info("Cleared retired e4all invite-code service URL");
         }
     }
 

@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class LegacyP2PConfig {
-    public static final String DEFAULT_INVITE_CODE_SERVICE_URL = "https://e4all-invite-code-worker.e4all.workers.dev";
-    public static final String DEFAULT_SIGNALING_SERVICE_URL = "https://e4all-signaling-v2.e4all.workers.dev";
+    public static final String DEFAULT_INVITE_CODE_SERVICE_URL = "";
+    public static final String DEFAULT_SIGNALING_SERVICE_URL = "";
     public static final String RETIRED_SIGNALING_SERVICE_URL = "https://e4all-p2p-signaling-worker.e4all.workers.dev";
     public static final int DEFAULT_DIRECT_CONNECT_TIMEOUT_MS = 15_000;
     public static final int DEFAULT_SIGNALING_THRESHOLD_MS = 2_000;
@@ -42,18 +42,18 @@ public final class LegacyP2PConfig {
         while (trimmed.endsWith("/")) {
             trimmed = trimmed.substring(0, trimmed.length() - 1);
         }
-        return trimmed.isEmpty() ? null : trimmed;
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        String lower = trimmed.toLowerCase(java.util.Locale.ROOT);
+        if (lower.equals("https://invite.e4all.link") || lower.endsWith(".e4all.workers.dev")) {
+            return null;
+        }
+        return trimmed;
     }
 
     public static String normalizeSignalingUrl(String raw) {
-        String normalized = normalizeUrl(raw);
-        if (normalized == null) {
-            return null;
-        }
-        if (RETIRED_SIGNALING_SERVICE_URL.equalsIgnoreCase(normalized)) {
-            return DEFAULT_SIGNALING_SERVICE_URL;
-        }
-        return normalized;
+        return normalizeUrl(raw);
     }
 
     public static String[] parseStunServers(String raw) {

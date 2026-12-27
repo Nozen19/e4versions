@@ -47,7 +47,7 @@ subprojects {
         }
     }
 
-    if (name != "common" && name != "neth" && name != "cloudflared" && name != "shared") {
+    if (name != "common" && name != "neth" && name != "shared") {
         sourceSets.main {
             output.setResourcesDir(sourceSets.main.flatMap { it.java.classesDirectory })
             resources {
@@ -130,7 +130,7 @@ publishMods {
         }.flatMap { it }
 
         file.set(remapJarProvider)
-        displayName = "e4all ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
+        displayName = "e4versions ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
 
         modLoaders.add("ornithe")
     }
@@ -145,7 +145,7 @@ publishMods {
         }.flatMap { it }
 
         file.set(remapJarProvider)
-        displayName = "e4all ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
+        displayName = "e4versions ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
 
         modLoaders.add("ornithe")
     }

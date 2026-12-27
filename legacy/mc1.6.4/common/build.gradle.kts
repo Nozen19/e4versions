@@ -40,8 +40,6 @@ dependencies {
     api(project(":shared"))
     shadowBundle(project(":shared"))
 
-    implementation(project(":cloudflared"))
-    shadowBundle(project(":cloudflared"))
 
     compileOnly("org.spongepowered:mixin:0.7.11-SNAPSHOT")
 }

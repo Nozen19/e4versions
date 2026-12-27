@@ -142,7 +142,7 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4all Legacy Forge ${modVersion}+1.16.5"
+        displayName = "e4versions Legacy Forge ${modVersion}+1.16.5"
 
         modLoaders.add("forge")
 
@@ -160,7 +160,7 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4all Legacy Fabric ${modVersion}+1.16.5"
+        displayName = "e4versions Legacy Fabric ${modVersion}+1.16.5"
 
         modLoaders.add("fabric")
 
@@ -178,7 +178,7 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4all Legacy Quilt ${modVersion}+1.16.5"
+        displayName = "e4versions Legacy Quilt ${modVersion}+1.16.5"
 
         modLoaders.add("quilt")
 
@@ -196,7 +196,7 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4all Legacy Fabric ${modVersion}+1.16.5"
+        displayName = "e4versions Legacy Fabric ${modVersion}+1.16.5"
 
         modLoaders.add("fabric")
 
@@ -214,7 +214,7 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4all Legacy Quilt ${modVersion}+1.16.5"
+        displayName = "e4versions Legacy Quilt ${modVersion}+1.16.5"
 
         modLoaders.add("quilt")
 
@@ -232,7 +232,7 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4all Legacy Forge ${modVersion}+1.16.5"
+        displayName = "e4versions Legacy Forge ${modVersion}+1.16.5"
 
         modLoaders.add("forge")
 

@@ -62,23 +62,27 @@ public class E4allClient {
         }
     }
 
+    private static boolean isRetiredE4allServiceUrl(String configured) {
+        if (configured == null) return false;
+        String lower = configured.trim().replaceAll("/+$", "").toLowerCase(java.util.Locale.ROOT);
+        return lower.equals("https://invite.e4all.link") || lower.endsWith(".e4all.workers.dev");
+    }
+
     private static void migrateRetiredInviteCodeUrl() {
         String configured = Config.INSTANCE.inviteCodeServiceUrl.value();
         if (configured == null) return;
-        String normalized = configured.trim().replaceAll("/+$", "");
-        if (normalized.equalsIgnoreCase("https://invite.e4all.link")) {
-            Config.INSTANCE.inviteCodeServiceUrl.setValue(Config.DEFAULT_INVITE_CODE_SERVICE_URL, true);
-            LOGGER.info("e4all: updated the retired invite-code URL to the current service endpoint");
+        if (isRetiredE4allServiceUrl(configured)) {
+            Config.INSTANCE.inviteCodeServiceUrl.setValue("", true);
+            LOGGER.info("e4all: cleared retired e4all invite-code service URL");
         }
     }
 
     private static void migrateRetiredSignalingUrl() {
         String configured = Config.INSTANCE.signalingServiceUrl.value();
         if (configured == null) return;
-        String normalized = configured.trim().replaceAll("/+$", "");
-        if (normalized.equalsIgnoreCase("https://e4all-p2p-signaling-worker.e4all.workers.dev")) {
-            Config.INSTANCE.signalingServiceUrl.setValue(Config.DEFAULT_SIGNALING_SERVICE_URL, true);
-            LOGGER.info("e4all: updated the retired signaling URL to the current service endpoint");
+        if (isRetiredE4allServiceUrl(configured)) {
+            Config.INSTANCE.signalingServiceUrl.setValue("", true);
+            LOGGER.info("e4all: cleared retired e4all signaling service URL");
         }
     }
 
@@ -443,7 +447,7 @@ public class E4allClient {
     }
 
     public static final String DISCORD_URL = "https://discord.gg/mUYW9Rw2ae";
-    private static final String GITHUB_URL = "https://github.com/Synquox/e4all";
+    private static final String GITHUB_URL = "https://github.com/Nozen19/e4versions";
 
     public static Component infoMessage() {
         Component githubLink = Mirror.style(

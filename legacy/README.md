@@ -21,11 +21,11 @@ Build a family from its directory with `gradlew build` (Windows: `gradlew.bat bu
 
 Every legacy build includes the same host-only "cross platform" feature set as the modern e4versions builds. e4mc/e4all relay servers are **not** used.
 
-- **Vanilla join tunnel:** When you open a LAN world, e4versions forwards a local TCP port to ViaProxy (when cross-version translation is on) or to the LAN world, then publishes that port. First choice is a direct router TCP port mapping (UPnP IGD, NAT-PMP, PCP, public IPv4 or global IPv6). If that fails, it starts a Pinggy TCP tunnel with the system `ssh` client (`free.pinggy.io`) and prints an address such as `[e4versions] No mod needed for guests. Vanilla Minecraft can join at xxxxxxx-xx-xx-xx-xx.run.pinggy-free.link:33421.` Guests need no mod.
+- **Vanilla join tunnel:** When you open a LAN world, e4versions forwards a local TCP port to ViaProxy (when cross-version translation is on) or to the LAN world, then publishes that port. First choice is a direct router TCP port mapping (UPnP IGD, NAT-PMP or PCP). If that fails, it starts a Pinggy TCP tunnel with the system `ssh` client (`free.pinggy.io`) and prints an address such as `[e4versions] No mod needed for guests. Vanilla Minecraft can join at xxxxxxx-xx-xx-xx-xx.run.pinggy-free.link:33421.` Guests need no mod. Direct mappings are removed when hosting stops (lease 24 hours; some routers may expire them earlier).
 - **Pinggy limits:** The free tunnel expires after 60 minutes. e4versions reconnects automatically with a new address. OpenSSH (`ssh`) must be on `PATH`.
 - **Cross-version translation:** e4versions starts a local ViaProxy process (ViaVersion, ViaBackwards and add-ons) in front of the LAN world. Tunnel connections go through ViaProxy, so vanilla guests on older or newer supported Minecraft versions can join the same `host:port` address.
 - **ViaProxy runtime:** ViaProxy 3.5.1 needs Java 17+. The game still runs on Java 8. e4versions finds a Java 17+ executable automatically (configured path, `E4ALL_JAVA_HOME` or `JAVA_HOME`, Prism Launcher runtimes, common JDK install folders, then `java` on `PATH`). ViaProxy is downloaded on first use (SHA-256 verified) into `config/e4all/viaproxy/`. Set `autoDownloadViaProxy=false` to put `ViaProxy-3.5.1.jar` there yourself.
-- **P2P:** On 1.7.10-1.16.5 builds, direct P2P is still available. Relay maps default to empty; no e4mc relay is contacted. The 1.4.7 and 1.6.4 builds have no P2P session; they use the vanilla join tunnel only.
+- **P2P:** On 1.7.10-1.16.5 builds, direct P2P is still available. Relay maps default to empty, and the e4all-run invite-code and signaling workers are disabled by default (`inviteCodeServiceUrl` and `signalingServiceUrl` are empty); no e4mc/e4all relay or worker is contacted. The 1.4.7 and 1.6.4 builds have no P2P session; they use the vanilla join tunnel only.
 
 Legacy config keys (`e4all-legacy` TOML in the config folder):
 
@@ -39,10 +39,12 @@ Legacy config keys (`e4all-legacy` TOML in the config folder):
 | `autoDownloadViaProxy` | `true` | Download ViaProxy on first use. |
 | `viaProxyMemoryMb` | `512` | Maximum memory for the ViaProxy process. |
 | `viaProxyJavaPath` | `""` | Optional full path to a Java 17+ executable. |
+| `inviteCodeServiceUrl` | `""` | Optional own Invite-Code Worker for short codes (no e4all-run default). |
+| `signalingServiceUrl` | `""` | Optional own P2P signaling worker (no e4all-run default). |
 | `debugLogging` | `false` | Verbose debug logging. |
 
 ## Other legacy features
 
 These supported builds do not include e4all's Android natives. On the Open to LAN screen, use the **Online Mode: ON/OFF** button to choose whether joining players must authenticate with online accounts. The choice defaults to ON and is also available through `/e4all offline` while hosting (`/e4mc offline` remains as a compatibility alias). Dialtone P2P and Simple Voice Chat are supported on the 1.7.10-1.16.5 builds; both players need e4all/e4versions and Simple Voice Chat installed to use voice chat. The 1.4.7 and 1.6.4 builds are based directly on e4mc-retro: they provide the vanilla join tunnel and ViaProxy, but no Simple Voice Chat and no Online Mode button.
 
-The legacy builds also include e4mc's **hide domain in chat** option. Set `hideDomainInChat=true` in the generated `e4all-legacy` config to hide the address in the LAN announcement. The clickable label still makes the address available for copying (by suggesting it in chat on 1.8/1.12 and copying it directly on 1.16). Android natives are not included.
+The 1.7.10-1.16.5 legacy builds also include e4mc's **hide domain in chat** option. Set `hideDomainInChat=true` in the generated `e4all-legacy` config to hide the address in the LAN announcement. The clickable label still makes the address available for copying (by suggesting it in chat on 1.8/1.12 and copying it directly on 1.16). Android natives are not included.

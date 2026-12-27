@@ -24,7 +24,6 @@ rootProject.name = "e4all-legacy"
 sequenceOf(
     "shared",
     "neth",
-    "cloudflared",
     "common",
     "ornithe"
 ).forEach {

@@ -10,7 +10,6 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.HttpURLConnection;
 import java.net.Inet4Address;
-import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.NetworkInterface;
@@ -43,7 +42,7 @@ import java.util.regex.Pattern;
 public final class VanillaTunnel {
     private static final Pattern PINGGY_ADDRESS = Pattern.compile("tcp://([A-Za-z0-9.-]+):(\\d{1,5})");
     private static final int CONNECT_TIMEOUT_MS = 10_000;
-    private static final int MAPPING_LIFETIME_SECONDS = 3600;
+    private static final int MAPPING_LIFETIME_SECONDS = 86400;
     private static final int NAT_PMP_PORT = 5351;
 
     private final String mode;
@@ -57,7 +56,7 @@ public final class VanillaTunnel {
     private volatile boolean stopped = true;
     private volatile ServerSocket forwarder;
     private volatile Process sshProcess;
-    private volatile UpnpMapping upnpMapping;
+    private volatile Runnable directCleanup;
     private volatile String address;
 
     public VanillaTunnel(
@@ -112,17 +111,12 @@ public final class VanillaTunnel {
             } catch (Throwable ignored) {
             }
         }
-        final UpnpMapping mapping = upnpMapping;
-        upnpMapping = null;
-        if (mapping != null) {
-            Thread cleanup = new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    deleteUpnpMapping(mapping);
-                }
-            }, "e4versions-vanilla-upnp-cleanup");
-            cleanup.setDaemon(true);
-            cleanup.start();
+        final Runnable cleanup = directCleanup;
+        directCleanup = null;
+        if (cleanup != null) {
+            Thread cleanupThread = new Thread(cleanup, "e4versions-vanilla-mapping-cleanup");
+            cleanupThread.setDaemon(true);
+            cleanupThread.start();
         }
     }
 
@@ -146,7 +140,7 @@ public final class VanillaTunnel {
                     return;
                 }
                 if (selected.equals("direct")) {
-                    fail("No direct router tunnel was available (UPnP/NAT-PMP/PCP or public IPv6). Set vanillaTunnelMode=pinggy or forward a port manually.");
+                    fail("No direct router tunnel was available (UPnP/NAT-PMP/PCP port mapping failed). Set vanillaTunnelMode=pinggy or forward a TCP port manually.");
                     return;
                 }
             }
@@ -281,22 +275,13 @@ public final class VanillaTunnel {
                 } catch (Throwable ignored) {
                 }
                 try {
-                    Mapping pcp = tryPcp(gateway, port);
+                    Mapping pcp = tryPcp(gateway, lanIp, port);
                     if (pcp != null) {
                         return formatHostPort(pcp.host, pcp.port);
                     }
                 } catch (Throwable ignored) {
                 }
             }
-        }
-        String publicV4 = findPublicIpv4();
-        if (publicV4 != null) {
-            return formatHostPort(publicV4, port);
-        }
-        String globalV6 = findGlobalIpv6();
-        if (globalV6 != null) {
-            log("e4versions vanilla tunnel: using global IPv6 address " + globalV6 + ":" + port);
-            return formatHostPort(globalV6, port);
         }
         return null;
     }
@@ -362,6 +347,14 @@ public final class VanillaTunnel {
             if (extPort <= 0 || !isPublicIpv4(extIp)) {
                 return null;
             }
+            final String gatewayHost = gateway;
+            final int mappingPort = port;
+            directCleanup = new Runnable() {
+                @Override
+                public void run() {
+                    deleteNatPmp(gatewayHost, mappingPort);
+                }
+            };
             log("e4versions vanilla tunnel: NAT-PMP TCP mapping active " + extIp + ":" + extPort);
             return new Mapping(extIp, extPort);
         } catch (Throwable ignored) {
@@ -373,43 +366,100 @@ public final class VanillaTunnel {
         }
     }
 
-    private Mapping tryPcp(String gateway, int port) {
+    private void deleteNatPmp(String gateway, int port) {
+        DatagramSocket socket = null;
+        try {
+            socket = new DatagramSocket();
+            ByteBuffer request = ByteBuffer.allocate(12);
+            request.put((byte) 0).put((byte) 2).putShort((short) 0);
+            request.putShort((short) 0).putShort((short) 0);
+            request.putInt(0);
+            socket.send(new DatagramPacket(request.array(), 12, new InetSocketAddress(InetAddress.getByName(gateway), NAT_PMP_PORT)));
+        } catch (Throwable ignored) {
+        } finally {
+            if (socket != null) {
+                socket.close();
+            }
+        }
+    }
+
+    private Mapping tryPcp(String gateway, String lanIp, int port) {
         DatagramSocket socket = null;
         try {
             socket = new DatagramSocket();
             socket.setSoTimeout(900);
             InetAddress gw = InetAddress.getByName(gateway);
-            ByteBuffer request = ByteBuffer.allocate(60);
-            request.put((byte) 2).put((byte) 1).putShort((short) 0);
-            request.putInt(MAPPING_LIFETIME_SECONDS);
-            request.put(new byte[16]); // client IP: all zeros means use source address
-            byte[] nonce = new byte[12];
+            final byte[] clientIp16 = ipv4Mapped(lanIp);
+            final byte[] nonce = new byte[12];
             new java.security.SecureRandom().nextBytes(nonce);
-            request.put(nonce);
-            request.put((byte) 6); // TCP
-            request.put(new byte[3]);
-            request.putShort((short) port).putShort((short) port);
-            request.put(new byte[16]);
-            socket.send(new DatagramPacket(request.array(), 60, new InetSocketAddress(gw, NAT_PMP_PORT)));
-            byte[] buf = new byte[64];
-            DatagramPacket resp = new DatagramPacket(buf, buf.length);
-            socket.receive(resp);
-            if (resp.getLength() < 60 || (buf[3] & 0xFF) != 0) {
+            byte[] response = exchangePcp(socket, gw, clientIp16, port, nonce, MAPPING_LIFETIME_SECONDS);
+            if (response.length < 60 || response[0] != 2 || (response[1] & 0xFF) != 0x81 || response[3] != 0) {
                 return null;
             }
-            ByteBuffer rb = ByteBuffer.wrap(buf, 40, 20);
-            int extPort = rb.getShort() & 0xFFFF;
+            int extPort = ((response[42] & 0xFF) << 8) | (response[43] & 0xFF);
             byte[] extIp16 = new byte[16];
-            rb.get(extIp16);
-            InetAddress extAddr = fromIpv4MappedOrIpv6(extIp16);
-            String extIp = extAddr.getHostAddress();
+            System.arraycopy(response, 44, extIp16, 0, 16);
+            String extIp = fromIpv4MappedOrIpv6(extIp16).getHostAddress();
             if (extPort <= 0 || !isPublicIpv4(extIp)) {
                 return null;
             }
+            final String gatewayHost = gateway;
+            final int mappingPort = port;
+            directCleanup = new Runnable() {
+                @Override
+                public void run() {
+                    deletePcp(gatewayHost, clientIp16, mappingPort, nonce);
+                }
+            };
             log("e4versions vanilla tunnel: PCP TCP mapping active " + extIp + ":" + extPort);
             return new Mapping(extIp, extPort);
         } catch (Throwable ignored) {
             return null;
+        } finally {
+            if (socket != null) {
+                socket.close();
+            }
+        }
+    }
+
+    private static byte[] ipv4Mapped(String lanIp) throws Exception {
+        byte[] v4 = InetAddress.getByName(lanIp).getAddress();
+        byte[] out = new byte[16];
+        if (v4.length == 4) {
+            out[10] = (byte) 0xFF;
+            out[11] = (byte) 0xFF;
+            System.arraycopy(v4, 0, out, 12, 4);
+        }
+        return out;
+    }
+
+    private static byte[] exchangePcp(DatagramSocket socket, InetAddress gw, byte[] clientIp16, int port, byte[] nonce, int lifetime) throws IOException {
+        ByteBuffer request = ByteBuffer.allocate(60);
+        request.put((byte) 2).put((byte) 1).putShort((short) 0);
+        request.putInt(lifetime);
+        request.put(clientIp16);
+        request.put(nonce);
+        request.put((byte) 6); // TCP
+        request.put(new byte[3]);
+        request.putShort((short) port).putShort((short) port);
+        request.put(new byte[16]);
+        byte[] data = request.array();
+        socket.send(new DatagramPacket(data, data.length, new InetSocketAddress(gw, NAT_PMP_PORT)));
+        byte[] buf = new byte[80];
+        DatagramPacket resp = new DatagramPacket(buf, buf.length);
+        socket.receive(resp);
+        byte[] out = new byte[resp.getLength()];
+        System.arraycopy(buf, 0, out, 0, resp.getLength());
+        return out;
+    }
+
+    private void deletePcp(String gateway, byte[] clientIp16, int port, byte[] nonce) {
+        DatagramSocket socket = null;
+        try {
+            socket = new DatagramSocket();
+            socket.setSoTimeout(700);
+            exchangePcp(socket, InetAddress.getByName(gateway), clientIp16, port, nonce, 0);
+        } catch (Throwable ignored) {
         } finally {
             if (socket != null) {
                 socket.close();
@@ -451,7 +501,7 @@ public final class VanillaTunnel {
         if (soap(control, serviceType, "AddPortMapping", addBody) == null) {
             return null;
         }
-        upnpMapping = new UpnpMapping(control, serviceType, port);
+        final UpnpMapping mapping = new UpnpMapping(control, serviceType, port);
         String ip = null;
         String external = soap(control, serviceType, "GetExternalIPAddress", "");
         if (external != null) {
@@ -459,8 +509,15 @@ public final class VanillaTunnel {
         }
         if (!isPublicIpv4(ip)) {
             log("e4versions vanilla tunnel: router reports external IP " + ip + " (not public; likely CGNAT)");
+            deleteUpnpMapping(mapping);
             return null;
         }
+        directCleanup = new Runnable() {
+            @Override
+            public void run() {
+                deleteUpnpMapping(mapping);
+            }
+        };
         log("e4versions vanilla tunnel: UPnP TCP mapping active " + ip + ":" + port);
         return new Mapping(ip, port);
     }
@@ -602,6 +659,14 @@ public final class VanillaTunnel {
                 return;
             }
             sshProcess = process;
+            if (stopped) {
+                try {
+                    process.destroy();
+                } catch (Throwable ignored) {
+                }
+                sshProcess = null;
+                return;
+            }
             try {
                 process.getOutputStream().close();
             } catch (Throwable ignored) {
@@ -718,63 +783,6 @@ public final class VanillaTunnel {
         } catch (Throwable ignored) {
         }
         return fallback;
-    }
-
-    private static String findPublicIpv4() {
-        try {
-            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
-            while (interfaces != null && interfaces.hasMoreElements()) {
-                NetworkInterface iface = interfaces.nextElement();
-                try {
-                    if (!iface.isUp() || iface.isLoopback()) {
-                        continue;
-                    }
-                } catch (Throwable ignored) {
-                    continue;
-                }
-                Enumeration<InetAddress> addresses = iface.getInetAddresses();
-                while (addresses != null && addresses.hasMoreElements()) {
-                    InetAddress address = addresses.nextElement();
-                    if (address instanceof Inet4Address && isPublicIpv4(address.getHostAddress())) {
-                        return address.getHostAddress();
-                    }
-                }
-            }
-        } catch (Throwable ignored) {
-        }
-        return null;
-    }
-
-    private static String findGlobalIpv6() {
-        try {
-            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
-            while (interfaces != null && interfaces.hasMoreElements()) {
-                NetworkInterface iface = interfaces.nextElement();
-                try {
-                    if (!iface.isUp() || iface.isLoopback()) {
-                        continue;
-                    }
-                } catch (Throwable ignored) {
-                    continue;
-                }
-                Enumeration<InetAddress> addresses = iface.getInetAddresses();
-                while (addresses != null && addresses.hasMoreElements()) {
-                    InetAddress address = addresses.nextElement();
-                    if (!(address instanceof Inet6Address) || address.isLoopbackAddress() || address.isLinkLocalAddress()
-                            || address.isSiteLocalAddress() || address.isMulticastAddress() || address.isAnyLocalAddress()) {
-                        continue;
-                    }
-                    byte[] bytes = address.getAddress();
-                    if (bytes.length == 16 && (bytes[0] & 0xE0) == 0x20) {
-                        String host = address.getHostAddress();
-                        int zone = host.indexOf('%');
-                        return zone >= 0 ? host.substring(0, zone) : host;
-                    }
-                }
-            }
-        } catch (Throwable ignored) {
-        }
-        return null;
     }
 
     private static List<String> gatewayCandidates(String lanIp) {

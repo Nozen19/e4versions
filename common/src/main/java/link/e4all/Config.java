@@ -5,8 +5,8 @@ import folk.sisby.kaleido.lib.quiltconfig.api.annotations.Comment;
 import folk.sisby.kaleido.lib.quiltconfig.api.values.TrackedValue;
 
 public class Config extends ReflectiveConfig {
-    public static final String DEFAULT_INVITE_CODE_SERVICE_URL = "https://e4all-invite-code-worker.e4all.workers.dev";
-    public static final String DEFAULT_SIGNALING_SERVICE_URL = "https://e4all-signaling-v2.e4all.workers.dev";
+    public static final String DEFAULT_INVITE_CODE_SERVICE_URL = "";
+    public static final String DEFAULT_SIGNALING_SERVICE_URL = "";
     public static final Config INSTANCE = Config.createToml(Agnos.configDir(), "e4all", "e4all", Config.class);
 
     @Comment("Allows use of certain dedicated server commands such as /ban and /whitelist")
@@ -31,9 +31,9 @@ public class Config extends ReflectiveConfig {
     public final TrackedValue<Boolean> dialtonePlayerEnabled = this.value(true);
     @Comment("Optional Mainline DHT lookup for short codes. OFF by default because enabling it publishes your host IP address.")
     public final TrackedValue<Boolean> dhtLookupEnabled = this.value(false);
-    @Comment("Optional independent Invite Code Worker URL (e.g. https://e4all-invite.<subdomain>.workers.dev). Leave empty for offline/long-code-only mode. Never relays game data.")
+    @Comment("Optional independent Invite Code Worker URL. Empty by default: e4versions does not use e4all-run services, so short invite codes need your own worker. Never relays game data.")
     public final TrackedValue<String> inviteCodeServiceUrl = this.value(DEFAULT_INVITE_CODE_SERVICE_URL);
-    @Comment("Optional independent P2P Signaling Worker URL (e.g. https://e4all-signaling.<subdomain>.workers.dev). Leave empty to disable signaling. Never relays game data.")
+    @Comment("Optional independent P2P Signaling Worker URL. Empty by default: e4versions does not use e4all-run services. Never relays game data.")
     public final TrackedValue<String> signalingServiceUrl = this.value(DEFAULT_SIGNALING_SERVICE_URL);
     @Comment("Default TTL (in seconds) for newly created Short Invite Codes on the Invite-Code Worker (60-86400).")
     public final TrackedValue<Integer> inviteCodeTtlSeconds = this.value(3600);

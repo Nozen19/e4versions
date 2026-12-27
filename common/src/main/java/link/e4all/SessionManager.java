@@ -198,12 +198,17 @@ public final class SessionManager {
     public static boolean stopCurrent() {
         synchronized (LOCK) {
             QuiclimeSession current = session;
-            if (current != null && current.state != QuiclimeSession.State.STOPPED) {
-                current.stop();
+            if (current != null) {
+                boolean active = current.state != QuiclimeSession.State.STOPPED;
+                if (active) {
+                    current.stop();
+                }
                 stopVanillaTunnel();
-                try { ViaTranslationServer.get().stop(); } catch (Throwable ignored) {}
-                try { link.e4all.voice.HostVoiceNegotiator.INSTANCE.stop(); } catch (Throwable ignored) {}
-                return true;
+                if (active) {
+                    try { ViaTranslationServer.get().stop(); } catch (Throwable ignored) {}
+                    try { link.e4all.voice.HostVoiceNegotiator.INSTANCE.stop(); } catch (Throwable ignored) {}
+                }
+                return active;
             }
             return false;
         }

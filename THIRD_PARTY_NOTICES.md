@@ -79,7 +79,7 @@ Fabric API, Simple Voice Chat API and Minecraft itself are compile-time or runti
 ## Downloaded at runtime (not bundled)
 
 - **ViaProxy 3.5.1** - downloaded on first use from https://github.com/ViaVersion/ViaProxy/releases/tag/v3.5.1 (GPL-3.0). The SHA-256 hash `d2e5a69bea90e3b5d9e1c8be182070f9af22b008d1ba2ddae998bd3961be660c` is pinned in `common/src/main/java/link/e4all/translate/ViaProxyProvisioner.java` and `legacy/shared/src/main/java/link/e4all/translate/ViaProxyProvisioner.java`. ViaProxy includes ViaVersion, ViaBackwards, ViaRewind, ViaLegacy, ViaBedrock, ViaAprilFools and other add-ons under their own licenses (https://github.com/ViaVersion).
-- **cloudflared 2026.3.0** - the legacy 1.4.7 and 1.6.4 builds can download the Cloudflare Tunnel client from the official https://github.com/cloudflare/cloudflared/releases release (Apache-2.0). This is only used for a legacy `cloudflared://` client proxy helper, not for hosting vanilla join. SHA-256 hashes for every platform are pinned in `legacy/mc1.4.7/cloudflared/.../CloudflaredWrapper.java` and `legacy/mc1.6.4/cloudflared/.../CloudflaredWrapper.java`.
+ SHA-256 hashes for every platform are pinned in `legacy/mc1.4.7/cloudflared/.../CloudflaredWrapper.java` and `legacy/mc1.6.4/cloudflared/.../CloudflaredWrapper.java`.
 
 ## Build-only tools
 

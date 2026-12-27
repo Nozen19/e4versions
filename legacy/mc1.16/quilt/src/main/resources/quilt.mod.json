@@ -5,8 +5,8 @@
     "id": "${mod_id}",
     "version": "${version}",
     "metadata": {
-      "name": "e4all Legacy",
-      "description": "Open a LAN server to anyone, anywhere, anytime.",
+      "name": "e4versions Legacy",
+      "description": "e4versions legacy fork: open a LAN world to anyone, with ViaProxy cross-version guests and a relay-free vanilla join tunnel (router port mapping or Pinggy).",
       "authors": [
         "JustPixel",
         "skyevg",
@@ -14,8 +14,8 @@
       ],
       "contact": {
         "homepage": "https://modrinth.com/mod/e4all/",
-        "issues": "https://github.com/Synquox/e4all/issues",
-        "sources": "https://github.com/Synquox/e4all"
+        "issues": "https://github.com/Nozen19/e4versions/issues",
+        "sources": "https://github.com/Nozen19/e4versions"
       },
       "icon": "assets/${mod_id}/icon.png"
     },

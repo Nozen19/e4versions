@@ -150,7 +150,7 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4all Legacy Fabric ${modVersion}+1.8.9"
+        displayName = "e4versions Legacy Fabric ${modVersion}+1.8.9"
 
         modLoaders.add("fabric")
     }
@@ -166,7 +166,7 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4all Legacy Fabric ${modVersion}+1.8.9"
+        displayName = "e4versions Legacy Fabric ${modVersion}+1.8.9"
 
         modLoaders.add("legacy-fabric")
     }
@@ -182,7 +182,7 @@ publishMods {
 
         file.set(remapJarProvider)
         additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4all Legacy Ornithe ${modVersion}+1.8.9"
+        displayName = "e4versions Legacy Ornithe ${modVersion}+1.8.9"
 
         modLoaders.add("ornithe")
     }

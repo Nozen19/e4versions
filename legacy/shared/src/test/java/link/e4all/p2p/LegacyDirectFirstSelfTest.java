@@ -109,15 +109,30 @@ public final class LegacyDirectFirstSelfTest {
 
     private static void testConfigMigrationAndStunParsing() {
         LegacyP2PConfig cfg = new LegacyP2PConfig(
-                "https://e4all-invite-code-worker.e4all.workers.dev/",
+                "https://invite.example.test/",
                 LegacyP2PConfig.RETIRED_SIGNALING_SERVICE_URL,
                 15_000,
                 2_000,
                 "stun.cloudflare.com, stun.l.google.com:19302",
                 false
         );
-        assertEq("https://e4all-invite-code-worker.e4all.workers.dev", cfg.inviteCodeServiceUrl, "invite url trimmed");
-        assertEq(LegacyP2PConfig.DEFAULT_SIGNALING_SERVICE_URL, cfg.signalingServiceUrl, "retired signaling url migrated");
+        assertEq("https://invite.example.test", cfg.inviteCodeServiceUrl, "invite url trimmed");
+        assertEq(null, cfg.signalingServiceUrl, "retired signaling url cleared");
+        LegacyP2PConfig defaults = new LegacyP2PConfig(null, null, 15_000, 2_000, null, false);
+        assertEq("", LegacyP2PConfig.DEFAULT_INVITE_CODE_SERVICE_URL, "no default e4all invite backend");
+        assertEq("", LegacyP2PConfig.DEFAULT_SIGNALING_SERVICE_URL, "no default e4all signaling backend");
+        assertEq(null, defaults.inviteCodeServiceUrl, "default invite url is empty");
+        assertEq(null, defaults.signalingServiceUrl, "default signaling url is empty");
+        LegacyP2PConfig retired = new LegacyP2PConfig(
+                "https://e4all-invite-code-worker.e4all.workers.dev",
+                "https://e4all-signaling-v2.e4all.workers.dev",
+                15_000,
+                2_000,
+                null,
+                false
+        );
+        assertEq(null, retired.inviteCodeServiceUrl, "e4all invite worker cleared");
+        assertEq(null, retired.signalingServiceUrl, "e4all signaling worker cleared");
         assertEq(2, cfg.stunServers.length, "stun count");
         assertEq("stun.cloudflare.com:3478", cfg.stunServers[0], "default stun port appended");
         assertEq("stun.l.google.com:19302", cfg.stunServers[1], "explicit stun port preserved");
