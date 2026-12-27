@@ -7,18 +7,14 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     steps:
-      - name: Probe CurseForge author API endpoints
+      - name: List CurseForge authors console projects
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: |
           set +e
-          for path in "/api/projects" "/api/projects/e4versions/upload-file" "/api/projects/1769364/upload-file" "/api/projects/e4versions/update-file"; do
-            echo "== GET $path =="
-            curl -sS -w "\nHTTP %{http_code}\n" -H "X-Api-Token: $CURSEFORGE_TOKEN" -H "Accept: application/json" "https://minecraft.curseforge.com$path" | head -c 600
-            echo
-          done
-          echo "== POST empty metadata to e4versions upload-file =="
-          curl -sS -w "\nHTTP %{http_code}\n" -X POST -H "X-Api-Token: $CURSEFORGE_TOKEN" -H "Accept: application/json" -F "metadata={}" "https://minecraft.curseforge.com/api/projects/e4versions/upload-file" | head -c 600
+          echo "== filter e4versions =="
+          curl -sS -w "\nHTTP %{http_code}\n" -H "X-Api-Token: $CURSEFORGE_TOKEN" -H "Accept: application/json" "https://authors.curseforge.com/_api/projects?filter=%7B%22name%22%3A%22e4versions%22%7D&range=%5B0%2C24%5D" | head -c 4000
           echo
-          echo "== POST empty metadata to e4all upload-file (control) =="
-          curl -sS -w "\nHTTP %{http_code}\n" -X POST -H "X-Api-Token: $CURSEFORGE_TOKEN" -H "Accept: application/json" -F "metadata={}" "https://minecraft.curseforge.com/api/projects/1769364/upload-file" | head -c 600
+          echo "== all projects =="
+          curl -sS -w "\nHTTP %{http_code}\n" -H "X-Api-Token: $CURSEFORGE_TOKEN" -H "Accept: application/json" "https://authors.curseforge.com/_api/projects?range=%5B0%2C24%5D" | head -c 4000
+          echo
