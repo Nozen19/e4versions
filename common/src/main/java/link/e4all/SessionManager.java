@@ -84,11 +84,15 @@ public final class SessionManager {
         stopVanillaTunnel();
         boolean enabled = false;
         String mode = "auto";
+        String boreServer = "bore.pub";
+        int borePort = 7835;
         String pinggyServer = "free.pinggy.io";
         int pinggyPort = 443;
         try {
             enabled = Config.INSTANCE.vanillaJoinEnabled.value();
             mode = Config.INSTANCE.vanillaTunnelMode.value();
+            boreServer = Config.INSTANCE.boreServer.value();
+            borePort = Config.INSTANCE.borePort.value();
             pinggyServer = Config.INSTANCE.pinggyServer.value();
             pinggyPort = Config.INSTANCE.pinggyPort.value();
         } catch (Throwable ignored) {}
@@ -97,6 +101,8 @@ public final class SessionManager {
         }
         VanillaTunnel tunnel = new VanillaTunnel(
                 mode,
+                boreServer,
+                borePort,
                 pinggyServer,
                 pinggyPort,
                 () -> resolveVanillaTargetPort(localPort),

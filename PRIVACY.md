@@ -19,15 +19,16 @@ If direct P2P port mapping is enabled, e4versions also talks to your router usin
 To let vanilla Minecraft clients join without a mod, e4versions publishes a local TCP port:
 
 - **Direct router port mapping:** e4versions asks your router (UPnP IGD, NAT-PMP or PCP) to map a TCP port, and prints your public IPv4 address and port in chat. Traffic goes directly to your machine; no third-party service is involved. The mapping is removed when hosting stops, with a 24-hour lease.
-- **Pinggy fallback:** If no direct mapping works (for example behind CGNAT), e4versions runs the system OpenSSH `ssh` client to open a reverse TCP tunnel through Pinggy (`free.pinggy.io`). Guest connections then pass through Pinggy's servers under Pinggy's terms (https://pinggy.io). No Pinggy binary is bundled. The free tunnel expires after 60 minutes and e4versions reconnects with a new address.
+- **Bore tunnel:** If no direct mapping works (for example behind CGNAT), e4versions opens a Bore TCP tunnel through `bore.pub` (port 7835). Guest connections then pass through that Bore server under the server operator's terms. No Bore binary is bundled. Modern builds let you change the server with `boreServer` and `borePort` in the config, including to a self-hosted Bore server; legacy builds use `bore.pub:7835`.
+- **Pinggy fallback:** If Bore fails too, e4versions runs the system OpenSSH `ssh` client to open a reverse TCP tunnel through Pinggy (`free.pinggy.io`). Guest connections then pass through Pinggy's servers under Pinggy's terms (https://pinggy.io). No Pinggy binary is bundled. The free tunnel expires after 60 minutes and e4versions reconnects with a new address.
 
-You can disable or choose these modes with `vanillaJoinEnabled` and `vanillaTunnelMode` (`auto`, `direct`, `pinggy`, `off`).
+You can disable or choose these modes with `vanillaJoinEnabled` and `vanillaTunnelMode` (`auto`, `direct`, `bore`, `pinggy`, `off`).
 
-## Optional backend workers (off by default)
+## P2P invite-code and signaling workers (enabled by default for e4all compatibility)
 
-e4all upstream shipped two Cloudflare Workers for short invite codes and P2P signaling. e4versions does **not** use e4all-run workers: `inviteCodeServiceUrl` and `signalingServiceUrl` default to empty, and previously saved e4all worker URLs are cleared at startup. Game traffic never goes through these workers.
+To let e4versions users and e4all users join each other's worlds with short invite codes (`XXXX-XXXX`) and P2P signaling, e4versions uses the public e4all Cloudflare Workers by default: `https://e4all-invite-code-worker.e4all.workers.dev` and `https://e4all-signaling-v2.e4all.workers.dev`. Game traffic never goes through these workers; game connections stay peer-to-peer. Long connection codes (`v1_...`) work without any backend, and the legacy 1.4.7 and 1.6.4 builds have no P2P sessions and do not contact these workers.
 
-If you configure your own worker URLs, the invite-code worker is used only when you create or resolve short invite codes (`XXXX-XXXX`). It temporarily stores the invite code, connection code or candidates, optional server metadata, a delete token, and an expiry time. Your own signaling worker handles temporary session IDs, peer IDs, and connection candidates while peers set up a direct connection.
+If you configure your own worker URLs, the invite-code worker is used only when you create or resolve short invite codes (`XXXX-XXXX`). It temporarily stores the invite code, connection code or candidates, optional server metadata, a delete token, and an expiry time. Your own signaling worker handles temporary session IDs, peer IDs, and connection candidates while peers set up a direct connection. Set `inviteCodeServiceUrl` or `signalingServiceUrl` to empty to disable that backend.
 
 ## Optional UUID fixer
 
@@ -46,8 +47,9 @@ You can delete any of that at any time by removing `config/e4all` and the mod co
 
 ## Third-party policies
 
-- Pinggy (optional vanilla join tunnel): https://pinggy.io
-- Cloudflare (default STUN; optional self-hosted workers): https://www.cloudflare.com/privacypolicy/
+- Bore (optional vanilla join tunnel, public server `bore.pub`): https://github.com/ekzhang/bore
+- Pinggy (optional vanilla join tunnel fallback): https://pinggy.io
+- Cloudflare (default STUN; public e4all invite-code/signaling workers; optional self-hosted workers): https://www.cloudflare.com/privacypolicy/
 - Google (default STUN): https://policies.google.com/privacy
 - Microsoft / Mojang (optional UUID lookups): https://privacy.microsoft.com/
 
@@ -61,7 +63,7 @@ In the e4versions config you can:
 
 - disable hosting with `hostEnabled` or `dialtoneHostEnabled`
 - turn off the vanilla join tunnel with `vanillaJoinEnabled=false` (or `vanillaTunnelMode="off"`)
-- keep `inviteCodeServiceUrl` and `signalingServiceUrl` empty to avoid backend workers
+- set `inviteCodeServiceUrl` and `signalingServiceUrl` to empty to disable backend code/signaling workers
 - clear `stunServers` to disable STUN requests
 - turn off `enablePcp`, `enableNatPmp`, and `enableUpnp` to skip local router port mapping
 - turn off `uuidFixer` to stop Mojang UUID lookups in offline mode

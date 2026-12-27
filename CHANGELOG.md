@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.1.0-beta
+
+* Added a Bore TCP tunnel (`bore.pub`, port 7835) for vanilla joins. `vanillaTunnelMode=auto` now tries a direct router port mapping first, then Bore, then Pinggy. Modern builds add the `bore` mode and `boreServer`/`borePort` config options. All legacy builds also try Bore before Pinggy (fixed `bore.pub:7835`).
+* Restored e4all P2P and invite-code compatibility: the public e4all invite-code and signaling workers are now the defaults, so e4versions and e4all users can join each other with long `v1_...` codes and short `XXXX-XXXX` codes. Blank or retired worker URLs in old configs are updated to the new defaults. Game traffic still goes directly between peers; no game relay is used.
+* Added Minecraft 1.21.1 NeoForge support.
+* Added legacy builds: 1.8.8 Ornithe, 1.8.9 Forge, 1.9 Ornithe, 1.9.4 Ornithe and 1.14.2 Fabric.
+* Updated mod metadata, README and privacy notices for the Bore tunnel and the e4all P2P backend defaults.
+* Bumped all builds to 3.1.0-beta.
+* Note: Steam relay support is not included in this release. The j4mc relay is not included (closed-source backend without public API docs).
+
 
 ## 3.0.0
 

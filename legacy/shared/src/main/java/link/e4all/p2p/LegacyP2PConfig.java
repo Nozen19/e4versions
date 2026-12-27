@@ -4,8 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class LegacyP2PConfig {
-    public static final String DEFAULT_INVITE_CODE_SERVICE_URL = "";
-    public static final String DEFAULT_SIGNALING_SERVICE_URL = "";
+    public static final String DEFAULT_INVITE_CODE_SERVICE_URL = "https://e4all-invite-code-worker.e4all.workers.dev";
+    public static final String DEFAULT_SIGNALING_SERVICE_URL = "https://e4all-signaling-v2.e4all.workers.dev";
+    public static final String RETIRED_INVITE_CODE_SERVICE_URL = "https://invite.e4all.link";
     public static final String RETIRED_SIGNALING_SERVICE_URL = "https://e4all-p2p-signaling-worker.e4all.workers.dev";
     public static final int DEFAULT_DIRECT_CONNECT_TIMEOUT_MS = 15_000;
     public static final int DEFAULT_SIGNALING_THRESHOLD_MS = 2_000;
@@ -26,8 +27,16 @@ public final class LegacyP2PConfig {
             String stunServersRaw,
             boolean useInsecureTLS
     ) {
-        this.inviteCodeServiceUrl = normalizeUrl(inviteCodeServiceUrl);
-        this.signalingServiceUrl = normalizeSignalingUrl(signalingServiceUrl);
+        String invite = normalizeUrl(inviteCodeServiceUrl);
+        if (invite == null || RETIRED_INVITE_CODE_SERVICE_URL.equalsIgnoreCase(invite)) {
+            invite = DEFAULT_INVITE_CODE_SERVICE_URL;
+        }
+        String signaling = normalizeSignalingUrl(signalingServiceUrl);
+        if (signaling == null) {
+            signaling = DEFAULT_SIGNALING_SERVICE_URL;
+        }
+        this.inviteCodeServiceUrl = invite;
+        this.signalingServiceUrl = signaling;
         this.directConnectTimeoutMs = Math.max(1_000, Math.min(directConnectTimeoutMs > 0 ? directConnectTimeoutMs : DEFAULT_DIRECT_CONNECT_TIMEOUT_MS, 60_000));
         this.directFirstSignalingThresholdMs = Math.max(0, Math.min(directFirstSignalingThresholdMs, this.directConnectTimeoutMs));
         this.stunServers = parseStunServers(stunServersRaw);
@@ -42,18 +51,18 @@ public final class LegacyP2PConfig {
         while (trimmed.endsWith("/")) {
             trimmed = trimmed.substring(0, trimmed.length() - 1);
         }
-        if (trimmed.isEmpty()) {
-            return null;
-        }
-        String lower = trimmed.toLowerCase(java.util.Locale.ROOT);
-        if (lower.equals("https://invite.e4all.link") || lower.endsWith(".e4all.workers.dev")) {
-            return null;
-        }
-        return trimmed;
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     public static String normalizeSignalingUrl(String raw) {
-        return normalizeUrl(raw);
+        String normalized = normalizeUrl(raw);
+        if (normalized == null) {
+            return null;
+        }
+        if (RETIRED_SIGNALING_SERVICE_URL.equalsIgnoreCase(normalized)) {
+            return DEFAULT_SIGNALING_SERVICE_URL;
+        }
+        return normalized;
     }
 
     public static String[] parseStunServers(String raw) {

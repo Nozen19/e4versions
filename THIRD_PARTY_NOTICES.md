@@ -2,12 +2,12 @@
 
 e4all is licensed under the GNU Lesser General Public License v3.0 or later (`LGPL-3.0-or-later`). See `LICENSE`.
 
-e4versions is a fork of [Synquox/e4all](https://github.com/Synquox/e4all) at https://github.com/Nozen19/e4versions. It removes all e4mc/e4all relay use and publishes vanilla join through a direct router TCP port mapping (UPnP/NAT-PMP/PCP) or a Pinggy TCP tunnel.
+e4versions is a fork of [Synquox/e4all](https://github.com/Synquox/e4all) at https://github.com/Nozen19/e4versions. It removes all e4mc/e4all relay use and publishes vanilla join through a direct router TCP port mapping (UPnP/NAT-PMP/PCP), a Bore TCP tunnel (`bore.pub`), or a Pinggy TCP tunnel.
 
 This repository contains the source code for every e4versions build:
 
-- Modern builds (Fabric 1.18+, Fabric 26.x+, Forge Legacy 1.18-1.20.4, Forge Modern 1.20.6+): `common/`, `fabric/`, `forge-shared/`, `forge-legacy/`, `forge-modern/`.
-- Legacy builds (1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.12.2, 1.14.4, 1.15.2, 1.16.5): `legacy/shared/` and `legacy/mc1.4.7/`, `legacy/mc1.6.4/`, `legacy/mc1.7.10/`, `legacy/mc1.8/`, `legacy/mc1.12/`, `legacy/mc1.14/`, `legacy/mc1.15/`, `legacy/mc1.16/`.
+- Modern builds (Fabric 1.18+, Fabric 26.x+, Forge Legacy 1.18-1.20.4, Forge Modern 1.20.6+, NeoForge 1.21.1): `common/`, `fabric/`, `forge-shared/`, `forge-legacy/`, `forge-modern/`, `neoforge/`.
+- Legacy builds (1.4.7, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5): `legacy/shared/` and `legacy/mc1.4.7/`, `legacy/mc1.6.4/`, `legacy/mc1.7.10/`, `legacy/mc1.8/`, `legacy/mc1.8.8/`, `legacy/mc1.9/`, `legacy/mc1.9.4/`, `legacy/mc1.12/`, `legacy/mc1.14/`, `legacy/mc1.14.2/`, `legacy/mc1.15/`, `legacy/mc1.16/`.
 
 Legacy builds are adapted from [xhyrom/e4mc-retro](https://github.com/xhyrom/e4mc-retro) (Apache-2.0) and [e4mc](https://github.com/vgskye/e4mc-minecraft-architectury) (MIT). The license texts are included in the legacy folders: `LICENSE.e4mc` (MIT) in every legacy folder, plus `LICENSE.e4mc-retro` (Apache-2.0) in `legacy/mc1.7.10` to `legacy/mc1.16`, or `LICENSE` (Apache-2.0) in `legacy/mc1.4.7` and `legacy/mc1.6.4`.
 
@@ -15,7 +15,7 @@ Legacy builds are adapted from [xhyrom/e4mc-retro](https://github.com/xhyrom/e4m
 
 Every jar published to Modrinth is built from this repository by Gradle:
 
-- Modern builds: `.github/workflows/build-modern.yml` runs `./gradlew :fabric:assemble :forge-legacy:assemble :forge-modern:assemble` and uploads the built jars and their sources jars.
+- Modern builds: `.github/workflows/build-modern.yml` runs `./gradlew :fabric:assemble :forge-legacy:assemble :forge-modern:assemble :neoforge:assemble` and uploads the built jars and their sources jars.
 - Legacy builds: `.github/workflows/build-legacy.yml` runs `./gradlew build` in each `legacy/mc*` folder.
 
 Both workflows run on GitHub Actions and upload the built jars as workflow artifacts. The local build commands are in the "Building" section of `README.md`.
@@ -74,7 +74,9 @@ Fabric API, Simple Voice Chat API and Minecraft itself are compile-time or runti
 
 ## External services used at runtime (not bundled)
 
+- **Bore** (`bore.pub`, port 7835) - optional TCP tunnel for vanilla clients before the Pinggy fallback. e4versions uses the Bore TCP protocol directly with no bundled Bore binary and no account. Modern builds can use a self-hosted server through `boreServer` and `borePort`. Bore is open source (https://github.com/ekzhang/bore, MIT); `bore.pub` is a free public server and its availability is not guaranteed.
 - **Pinggy** (`free.pinggy.io`) - optional fallback TCP tunnel for vanilla clients. e4versions starts the system OpenSSH `ssh` client with a remote port forward to Pinggy; no Pinggy binary or account is bundled, and no e4mc/e4all relay is used. The free tunnel expires after 60 minutes and e4versions reconnects automatically. Pinggy is a third-party service with its own terms (https://pinggy.io).
+- **Public e4all workers** (`e4all-invite-code-worker.e4all.workers.dev` and `e4all-signaling-v2.e4all.workers.dev`) - Cloudflare Workers for short invite codes and P2P signaling between e4versions and e4all users. They are used by default (except on the 1.4.7 and 1.6.4 builds, which have no P2P session) and never carry game traffic. Configurable or disableable through `inviteCodeServiceUrl` and `signalingServiceUrl`.
 
 ## Downloaded at runtime (not bundled)
 

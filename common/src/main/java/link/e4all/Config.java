@@ -5,8 +5,8 @@ import folk.sisby.kaleido.lib.quiltconfig.api.annotations.Comment;
 import folk.sisby.kaleido.lib.quiltconfig.api.values.TrackedValue;
 
 public class Config extends ReflectiveConfig {
-    public static final String DEFAULT_INVITE_CODE_SERVICE_URL = "";
-    public static final String DEFAULT_SIGNALING_SERVICE_URL = "";
+    public static final String DEFAULT_INVITE_CODE_SERVICE_URL = "https://e4all-invite-code-worker.e4all.workers.dev";
+    public static final String DEFAULT_SIGNALING_SERVICE_URL = "https://e4all-signaling-v2.e4all.workers.dev";
     public static final Config INSTANCE = Config.createToml(Agnos.configDir(), "e4all", "e4all", Config.class);
 
     @Comment("Allows use of certain dedicated server commands such as /ban and /whitelist")
@@ -20,10 +20,14 @@ public class Config extends ReflectiveConfig {
     public final TrackedValue<Boolean> preventPauseWhileHosting = this.value(true);
     @Comment("Whether to enable Dialtone peer-to-peer connections as the host")
     public final TrackedValue<Boolean> dialtoneHostEnabled = this.value(true);
-    @Comment("Publish the LAN world so vanilla clients need no mod. Uses a router TCP port mapping when possible, or a Pinggy TCP tunnel as fallback. No e4mc relays are used.")
+    @Comment("Publish the LAN world so vanilla clients need no mod. Uses a router TCP port mapping when possible, then a Bore TCP tunnel, then a Pinggy TCP tunnel. No e4mc relays are used.")
     public final TrackedValue<Boolean> vanillaJoinEnabled = this.value(true);
-    @Comment("Vanilla join tunnel mode: auto (direct port mapping first, then Pinggy), direct (router port mapping only), pinggy (SSH tunnel through free.pinggy.io), or off.")
+    @Comment("Vanilla join tunnel mode: auto (direct port mapping first, then bore.pub, then Pinggy), direct (router port mapping only), bore (Bore TCP tunnel), pinggy (SSH tunnel through free.pinggy.io), or off.")
     public final TrackedValue<String> vanillaTunnelMode = this.value("auto");
+    @Comment("Bore TCP tunnel server used for vanilla joins. Default is the public bore.pub server; you can also point this at a self-hosted Bore server.")
+    public final TrackedValue<String> boreServer = this.value("bore.pub");
+    @Comment("Bore TCP tunnel control port. The public Bore protocol uses 7835.")
+    public final TrackedValue<Integer> borePort = this.value(7835);
     @Comment("Pinggy SSH server used for the fallback TCP tunnel.")
     public final TrackedValue<String> pinggyServer = this.value("free.pinggy.io");
     public final TrackedValue<Integer> pinggyPort = this.value(443);
@@ -31,9 +35,9 @@ public class Config extends ReflectiveConfig {
     public final TrackedValue<Boolean> dialtonePlayerEnabled = this.value(true);
     @Comment("Optional Mainline DHT lookup for short codes. OFF by default because enabling it publishes your host IP address.")
     public final TrackedValue<Boolean> dhtLookupEnabled = this.value(false);
-    @Comment("Optional independent Invite Code Worker URL. Empty by default: e4versions does not use e4all-run services, so short invite codes need your own worker. Never relays game data.")
+    @Comment("Invite Code Worker URL used for e4all short invite codes. Defaults to the public e4all worker so e4all users can join e4versions hosts and e4versions users can join e4all hosts. Set your own worker URL if you run one. Never relays game data.")
     public final TrackedValue<String> inviteCodeServiceUrl = this.value(DEFAULT_INVITE_CODE_SERVICE_URL);
-    @Comment("Optional independent P2P Signaling Worker URL. Empty by default: e4versions does not use e4all-run services. Never relays game data.")
+    @Comment("P2P Signaling Worker URL used to coordinate direct connections with e4all users. Defaults to the public e4all signaling worker. Set your own worker URL if you run one. Never relays game data.")
     public final TrackedValue<String> signalingServiceUrl = this.value(DEFAULT_SIGNALING_SERVICE_URL);
     @Comment("Default TTL (in seconds) for newly created Short Invite Codes on the Invite-Code Worker (60-86400).")
     public final TrackedValue<Integer> inviteCodeTtlSeconds = this.value(3600);

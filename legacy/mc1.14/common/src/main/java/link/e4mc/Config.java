@@ -37,9 +37,9 @@ public class Config extends ReflectiveConfig {
     @Comment("Whether to hide the public address in chat. Click the hidden address to reveal it in the chat input so it can be copied.")
     public final TrackedValue<Boolean> hideDomainInChat = this.value(false);
 
-    @Comment("Publish the LAN world so vanilla clients need no mod. Uses a router TCP port mapping when possible, or a Pinggy TCP tunnel as fallback. No e4mc relays are used.")
+    @Comment("Publish the LAN world so vanilla clients need no mod. Uses a router TCP port mapping when possible, then a Bore TCP tunnel (bore.pub), then a Pinggy TCP tunnel. No e4mc relays are used.")
     public final TrackedValue<Boolean> vanillaJoinEnabled = this.value(true);
-    @Comment("Vanilla join tunnel mode: auto (direct port mapping first, then Pinggy), direct (router port mapping only), pinggy (SSH tunnel through free.pinggy.io), or off.")
+    @Comment("Vanilla join tunnel mode: auto (direct port mapping first, then bore.pub, then Pinggy), direct (router port mapping only), bore (Bore TCP tunnel), pinggy (SSH tunnel through free.pinggy.io), or off.")
     public final TrackedValue<String> vanillaTunnelMode = this.value("auto");
     @Comment("Pinggy SSH server used for the fallback TCP tunnel.")
     public final TrackedValue<String> pinggyServer = this.value("free.pinggy.io");

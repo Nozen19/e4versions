@@ -22,17 +22,18 @@
 e4versions is a fork of [Synquox/e4all](https://github.com/Synquox/e4all) that keeps built-in cross-version support and vanilla-client join, but it does **not** use any e4mc/e4all relay servers (no `e4mc.link` broker, no `test.e4mc.link` relay, no e4mc QUIC relay). All relay code was removed or disabled to follow the e4mc compliance update.
 
 - **Cross-version translation:** When the host opens a LAN world, e4versions starts a local **ViaProxy** process that bundles **ViaVersion**, **ViaBackwards**, **ViaRewind**, **ViaLegacy** and the other ViaVersion add-ons. Tunnel connections go through ViaProxy, so guests on older or newer Minecraft versions can join the same address.
-- **Vanilla join without e4mc relays:** e4versions forwards a local TCP port to ViaProxy (when translation is on) or directly to the LAN world (when it is off), and publishes that port in one of two ways:
+- **Vanilla join without e4mc relays:** e4versions forwards a local TCP port to ViaProxy (when translation is on) or directly to the LAN world (when it is off), and publishes that port in one of three ways:
   - **Direct router port mapping (first choice):** UPnP IGD, NAT-PMP or PCP adds a temporary TCP port mapping on your router, and the host prints its public IPv4 address plus port. No third-party tunnel is involved. The mapping is removed when hosting stops (lease 24 hours; some routers may expire it earlier). This works only when your router supports UPnP/NAT-PMP/PCP and you are not behind CGNAT.
-  - **Pinggy TCP tunnel (fallback):** e4versions runs the system `ssh` client to open a reverse TCP tunnel through Pinggy (`free.pinggy.io`, port 443) and prints an address such as `xxxxxxx-xx-xx-xx-xx.run.pinggy-free.link:33421`. This works behind CGNAT and needs no account, but the free tunnel expires after 60 minutes and e4versions reconnects automatically with a new address. OpenSSH (`ssh`) must be on `PATH`; Windows 10/11, Linux and macOS usually include it.
+  - **Bore TCP tunnel (second choice):** If no direct mapping works, e4versions opens a Bore tunnel through `bore.pub` (control port 7835) and prints the public `host:port` address. Bore uses its own TCP protocol and needs no account or extra program. You can change `boreServer` and `borePort` in the config, including to a self-hosted Bore server. The public `bore.pub` server is a free third-party service, so its availability is not guaranteed.
+  - **Pinggy TCP tunnel (last fallback):** If Bore fails, e4versions runs the system `ssh` client to open a reverse TCP tunnel through Pinggy (`free.pinggy.io`, port 443) and prints an address such as `xxxxxxx-xx-xx-xx-xx.run.pinggy-free.link:33421`. This works behind CGNAT and needs no account, but the free tunnel expires after 60 minutes and e4versions reconnects automatically with a new address. OpenSSH (`ssh`) must be on `PATH`; Windows 10/11, Linux and macOS usually include it.
   - Guests with a **vanilla Minecraft client** join the printed `host:port` address with **Multiplayer -> Direct Connect**. They need no mod. For the best results, the host should use **Offline Mode** (or `False + UUID Fix`) when vanilla guests join an online-mode account.
-  - Tunnel modes: `auto` (direct mapping first, then Pinggy), `direct` (router mapping only), `pinggy` (Pinggy only), or `off`.
+  - Tunnel modes: `auto` (direct mapping first, then Bore, then Pinggy), `direct` (router mapping only), `bore` (Bore only), `pinggy` (Pinggy only), or `off`.
 - **Hosts:** Install this fork on a supported host build and open a LAN world. On first use, e4versions downloads ViaProxy 3.5.1 from the official GitHub release (SHA-256 verified) into `config/e4all/viaproxy/`. Set `autoDownloadViaProxy = false` in the config if you want to place `ViaProxy-3.5.1.jar` there yourself.
-- **Direct P2P:** The `v1_...` / short-code P2P path needs e4versions on both sides and does not use e4mc relays. Relay maps default to empty, and the e4all-run invite-code and signaling workers are disabled by default (`inviteCodeServiceUrl` and `signalingServiceUrl` are empty; short codes and signaling need your own worker URLs). The legacy 1.4.7 and 1.6.4 builds use the vanilla join tunnel only (their e4mc QUIC relay sessions were removed).
-- **Guests with the mod:** Install nothing. Use **Multiplayer -> Direct Connect** and enter the printed `host:port` address. Fork builds are available for Fabric/Forge/Quilt 1.14.4, 1.15.2 and 1.16.5; Ornithe 1.4.7, 1.6.4, 1.7.10 (1.7.1-1.7.10), 1.8.9 and 1.12.2; and Forge 1.12.2. Fabric and Forge below 1.12.2 were replaced by Ornithe. There is no fork build for Fabric 1.17.x, and e4mc-retro has no 1.5.x branch, so there is no 1.5.2 build.
+- **Direct P2P:** The `v1_...` / short-code P2P path needs e4versions or e4all on both sides and does not use e4mc relays. The public e4all invite-code and signaling workers are enabled by default (`inviteCodeServiceUrl` and `signalingServiceUrl`), so e4versions and e4all users can join each other with long codes or short `XXXX-XXXX` codes. Blank or retired worker URLs in old configs are updated to these defaults. Game traffic still never goes through the workers, and `v1_...` codes work without any backend. The legacy 1.4.7 and 1.6.4 builds use the vanilla join tunnel only (their e4mc QUIC relay sessions were removed).
+- **Guests with the mod:** Install nothing. Use **Multiplayer -> Direct Connect** and enter the printed `host:port` address. Fork builds are available for Fabric/Forge/Quilt 1.14.2, 1.14.4, 1.15.2 and 1.16.5; Ornithe 1.4.7, 1.6.4, 1.7.10 (1.7.1-1.7.10), 1.8.8, 1.8.9, 1.9, 1.9.4 and 1.12.2; Forge 1.8.9 and 1.12.2; and NeoForge 1.21.1. Fabric and Forge below 1.8.9 were replaced by Ornithe. There is no fork build for Fabric 1.17.x, and e4mc-retro has no 1.5.x branch, so there is no 1.5.2 build.
 - **Short codes for legacy P2P guests:** Minecraft 1.12.2 limits the Direct Connect address to 128 characters, but a long `v1_...` code is longer. When cross-version translation is on, the host automatically creates a short `XXXX-XXXX` invite code. Legacy guests that use e4versions should enter the short code.
 - **Protocol translation errors:** e4versions starts ViaProxy with `--ignore-protocol-translation-errors`. With ViaProxy 3.5.1, packets that fail translation are dropped instead of disconnecting the guest.
-- **Config:** `crossVersionTranslation` turns the feature on or off (default on), and `viaProxyMemoryMb` sets the proxy memory limit (default 512 MB). Vanilla join settings are `vanillaJoinEnabled` (default on), `vanillaTunnelMode` (`auto`), `pinggyServer` (`free.pinggy.io`), and `pinggyPort` (`443`). `inviteCodeServiceUrl` and `signalingServiceUrl` default to empty (no e4all-run workers). Use `/e4all status` to see the translation server state.
+- **Config:** `crossVersionTranslation` turns the feature on or off (default on), and `viaProxyMemoryMb` sets the proxy memory limit (default 512 MB). Vanilla join settings are `vanillaJoinEnabled` (default on), `vanillaTunnelMode` (`auto`), `boreServer` (`bore.pub`), `borePort` (`7835`), `pinggyServer` (`free.pinggy.io`), and `pinggyPort` (`443`). `inviteCodeServiceUrl` and `signalingServiceUrl` default to the public e4all workers for e4all compatibility; set them to empty to disable backend workers. Use `/e4all status` to see the translation server state.
 
 > ViaProxy is downloaded at runtime and is not bundled inside the mod jar. ViaVersion, ViaBackwards and ViaRewind are distributed inside ViaProxy under their own licenses. Pinggy is an external SSH service; no Pinggy binary is bundled.
 >
@@ -57,7 +58,7 @@ It is a fork of **e4mc** with fixes and extra features: **offline account suppor
 5. If you or your friends use offline accounts, click the **Online Mode** button to switch to **False (Offline)**, or **False + UUID Fix** so premium players keep their inventories and progress. You can also toggle it in-game via `/e4all uuidfixer`.
 6. Optionally open **e4all Server Settings** to set a password, save your short invite code (up to 30 days), or set a MOTD.
 7. Click Start LAN World.
-8. For **vanilla guests**, copy the printed `host:port` address from chat (direct router mapping or Pinggy tunnel). For **P2P guests with the mod**, copy the **Long Connection Code** (`v1_...`) or **Short Invite Code** (`XXXX-XXXX`).
+8. For **vanilla guests**, copy the printed `host:port` address from chat (direct router mapping, Bore or Pinggy tunnel). For **P2P guests with the mod**, copy the **Long Connection Code** (`v1_...`) or **Short Invite Code** (`XXXX-XXXX`).
 9. Send the address or code to your friends.
 
 #### As the Joining Friend:
@@ -74,34 +75,35 @@ It is a fork of **e4mc** with fixes and extra features: **offline account suppor
 | Feature | e4mc | e4all | e4versions | Details |
 | :--- | :---: | :---: | :---: | :--- |
 | **Cross-version support** | ❌ | ❌ | ✅ | Built-in ViaProxy lets vanilla clients on other versions join. |
-| **Vanilla join (no mod)** | ✅ (e4mc relays) | ❌ | ✅ (no e4mc relays) | Direct router port mapping (UPnP/NAT-PMP/PCP) or Pinggy TCP tunnel fallback. |
+| **Vanilla join (no mod)** | ✅ (e4mc relays) | ❌ | ✅ (no e4mc relays) | Direct router port mapping (UPnP/NAT-PMP/PCP), Bore TCP tunnel (bore.pub), or Pinggy TCP tunnel fallback. |
 | **e4mc/e4all relays** | ✅ | ❌ | ❌ removed | No e4mc.link broker or relay is used. |
 | **Offline Mode** | ❌ | ✅ | ✅ | Online Mode toggle right in the Open to LAN menu. |
 | **UUID Fixer** | ❌ | ✅ | ✅ | Resolves real Mojang UUIDs for joining players in False + UUID Fix mode. |
 | **e4all Server Settings** | ❌ | ✅ | ✅ | Optional password, saved short invite codes, and MOTD. |
 | **Simple Voice Chat (SVC)** | ❌ | ✅ | ✅ | Voice chat works over P2P. |
 | **Android / ARM64** | ❌ | ✅ | ✅ | Works on Android Java launchers and ARM64 desktops. |
-| **Legacy Versions** | ❌ | ✅ | ✅ | Java 8 builds for 1.4.7, 1.6.4, 1.7.10, 1.8 - 1.12.2, 1.14.4, 1.15.2 and 1.16.5, with ViaProxy cross-version and the relay-free vanilla join tunnel. |
+| **Legacy Versions** | ❌ | ✅ | ✅ | Java 8 builds for 1.4.7, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2, 1.14.2, 1.14.4, 1.15.2 and 1.16.5, with ViaProxy cross-version and the relay-free vanilla join tunnel. |
 
 ---
 
 ### Supported Versions & Mod Loaders
 
-This table lists the supported builds in this fork. NeoForge is not supported.
+This table lists the supported builds in this fork.
 
 | Loader | Supported Minecraft Versions | Status |
 | :--- | :--- | :---: |
 | **Fabric** | 1.18.x - 26.4.1 | Supported |
+| **NeoForge** | 1.21.1 | Supported |
 | **Forge** | 1.18.x - 26.4.1 | Supported (26.4 needs Forge 67.0.0+, 26.4.1 needs Forge 68.0.0+) |
-| **Legacy Ornithe** | 1.4.7, 1.6.4, 1.7.10, 1.8 - 1.12.2 | Supported (cross-version + vanilla join tunnel; the 1.6.4 build also needs Ornithe Standard Libraries) |
-| **Legacy Forge** | 1.12.2 | Supported (cross-version + vanilla join tunnel) |
-| **Legacy Fabric / Forge / Quilt** | 1.14.4, 1.15.2 and 1.16.5 | Supported (cross-version + vanilla join tunnel) |
+| **Legacy Ornithe** | 1.4.7, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2 | Supported (cross-version + vanilla join tunnel; the 1.6.4 build also needs Ornithe Standard Libraries) |
+| **Legacy Forge** | 1.8.9, 1.12.2 | Supported (cross-version + vanilla join tunnel) |
+| **Legacy Fabric / Forge / Quilt** | 1.14.2, 1.14.4, 1.15.2 and 1.16.5 | Supported (cross-version + vanilla join tunnel) |
 
 ---
 
 #### Why doesn't e4versions work for me?
 
-Direct P2P needs a working path between host and guest; restrictive networks, CGNAT and some mobile hotspots can block it. The vanilla join tunnel works around CGNAT through Pinggy, but the free Pinggy tunnel expires after 60 minutes and reconnects with a new address. Direct router mapping needs UPnP, NAT-PMP or PCP on your router, or a manual TCP port forward. If one player hosts and it fails, try having the other player host.
+Direct P2P needs a working path between host and guest; restrictive networks, CGNAT and some mobile hotspots can block it. The vanilla join tunnel works around CGNAT through Bore (`bore.pub`) or Pinggy, but the public Bore server can be busy or unreachable, and the free Pinggy tunnel expires after 60 minutes and reconnects with a new address. Direct router mapping needs UPnP, NAT-PMP or PCP on your router, or a manual TCP port forward. If one player hosts and it fails, try having the other player host.
 
 ---
 
@@ -119,7 +121,7 @@ Gradle is used to build e4versions.
 ```
 git clone https://github.com/Nozen19/e4versions
 cd e4versions/
-./gradlew :fabric:assemble :forge-legacy:assemble :forge-modern:assemble
+./gradlew :fabric:assemble :forge-legacy:assemble :forge-modern:assemble :neoforge:assemble
 ```
 
 On Windows use `gradlew.bat`. This builds every modern jar without running tests:
@@ -128,10 +130,11 @@ On Windows use `gradlew.bat`. This builds every modern jar without running tests
 - `fabric/build/libs/e4versions-fabric-<version>-modern.jar` (Fabric 26.1+)
 - `forge-legacy/build/libs/e4versions-forge-legacy-<version>.jar` (Forge 1.18.x - 1.20.4)
 - `forge-modern/build/libs/e4versions-forge-modern-<version>.jar` (Forge 1.20.6+)
+- `neoforge/build/libs/e4versions-neoforge-<version>.jar` (NeoForge 1.21.1)
 
 `./gradlew build` also runs the tests. The build downloads the pinned native libraries from https://github.com/Synquox/e4all-natives/releases/tag/natives-5 and verifies their SHA-256 hashes against `gradle/natives.lock`; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-### Legacy builds (1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.12.2, 1.14.4, 1.15.2, 1.16.5)
+### Legacy builds (1.4.7, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5)
 
 Each legacy family is a separate Gradle build. Run Gradle with JDK 21; it provisions the Java 8 toolchain automatically (or use JDK 8 directly):
 
@@ -145,9 +148,13 @@ Output jars are in `legacy/<mc version>/<loader>/build/libs/`. Publishable jars 
 | `legacy/mc1.4.7` | 1.4.7 | Ornithe |
 | `legacy/mc1.6.4` | 1.6.4 | Ornithe |
 | `legacy/mc1.7.10` | 1.7.1 - 1.7.10 | Ornithe |
-| `legacy/mc1.8` | 1.8.9 | Ornithe |
+| `legacy/mc1.8` | 1.8.9 | Ornithe, Forge |
+| `legacy/mc1.8.8` | 1.8.8 | Ornithe |
+| `legacy/mc1.9` | 1.9 | Ornithe |
+| `legacy/mc1.9.4` | 1.9.4 | Ornithe |
 | `legacy/mc1.12` | 1.12.2 | Ornithe, Forge |
 | `legacy/mc1.14` | 1.14.4 | Fabric, Forge, Quilt |
+| `legacy/mc1.14.2` | 1.14.2 | Fabric |
 | `legacy/mc1.15` | 1.15.2 | Fabric, Forge, Quilt |
 | `legacy/mc1.16` | 1.16.5 | Fabric, Forge, Quilt |
 
@@ -155,8 +162,8 @@ Output jars are in `legacy/<mc version>/<loader>/build/libs/`. Publishable jars 
 
 GitHub Actions rebuilds every jar from this repository:
 
-- `.github/workflows/build-modern.yml` builds the Fabric and Forge jars and their sources jars, and uploads them as workflow artifacts.
-- `.github/workflows/build-legacy.yml` builds all eight legacy families (every loader) and uploads the jars as workflow artifacts.
+- `.github/workflows/build-modern.yml` builds the Fabric, Forge and NeoForge jars and their sources jars, and uploads them as workflow artifacts.
+- `.github/workflows/build-legacy.yml` builds all twelve legacy families (every loader) and uploads the jars as workflow artifacts.
 
 Both workflows can be started manually from the Actions tab ("Run workflow") and also run on `v*` tags. The origins, exact versions, hashes and licenses of the bundled native libraries and third-party libraries are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -164,8 +171,8 @@ Both workflows can be started manually from the Actions tab ("Run workflow") and
 
 `.github/workflows/publish.yml` builds every variant and publishes it when you publish a GitHub Release, or when you run the **Publish to Modrinth and CurseForge** workflow manually from the Actions tab.
 
-- **Modrinth:** every build is published. This includes modern Fabric and Forge, legacy Ornithe (1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.12.2), and legacy Fabric, Forge and Quilt (1.14.4, 1.15.2, 1.16.5).
-- **CurseForge:** Forge 1.12.2 and every build for 1.14 and newer are published. This includes legacy Fabric, Forge and Quilt (1.14.4, 1.15.2, 1.16.5) and modern Fabric and Forge. Ornithe builds are not sent to CurseForge because CurseForge does not recognize Ornithe.
+- **Modrinth:** every build is published. This includes modern Fabric, Forge and NeoForge (1.21.1), legacy Ornithe (1.4.7, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2), and legacy Fabric, Forge and Quilt (1.14.2, 1.14.4, 1.15.2, 1.16.5).
+- **CurseForge:** Forge 1.8.9 and 1.12.2, NeoForge 1.21.1, and every build for 1.14 and newer are published. This includes legacy Fabric, Forge and Quilt (1.14.2, 1.14.4, 1.15.2, 1.16.5) and modern Fabric, Forge and NeoForge. Ornithe builds are not sent to CurseForge because CurseForge does not recognize Ornithe.
 
 Add these repository secrets in GitHub under **Settings -> Secrets and variables -> Actions**:
 

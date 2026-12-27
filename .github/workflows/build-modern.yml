@@ -18,8 +18,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
-      - name: Build Fabric and Forge jars
-        run: ./gradlew :fabric:assemble :forge-legacy:assemble :forge-modern:assemble --no-daemon
+      - name: Build Fabric, Forge and NeoForge jars
+        run: ./gradlew :fabric:assemble :forge-legacy:assemble :forge-modern:assemble :neoforge:assemble --no-daemon
       - name: Upload modern jars and sources
         uses: actions/upload-artifact@v4
         with:
@@ -28,6 +28,7 @@ jobs:
             fabric/build/libs/*.jar
             forge-legacy/build/libs/*.jar
             forge-modern/build/libs/*.jar
+            neoforge/build/libs/*.jar
             !**/*-dev-shadow.jar
             !**/*-dev-shadow-modern.jar
             !**/*-dev.jar

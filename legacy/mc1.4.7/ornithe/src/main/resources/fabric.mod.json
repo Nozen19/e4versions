@@ -3,12 +3,12 @@
   "id": "${mod_id}",
   "version": "${version}",
   "name": "e4versions (legacy 1.4.7)",
-  "description": "e4versions for Minecraft 1.4.7 (Ornithe). Open a LAN world to anyone, anywhere, with built-in cross-version guests and a vanilla join tunnel (router port mapping or Pinggy; no e4mc relays).",
+  "description": "e4versions for Minecraft 1.4.7 (Ornithe). Open a LAN world to anyone, anywhere, with built-in cross-version guests and a vanilla join tunnel (router port mapping, Bore or Pinggy; no e4mc relays).",
   "authors": [
     "skyevg", "xhyrom"
   ],
   "contact": {
-    "homepage": "https://modrinth.com/mod/e4all",
+    "homepage": "https://modrinth.com/mod/e4versions",
     "sources": "https://github.com/Nozen19/e4versions"
   },
   "license": "Apache-2.0",

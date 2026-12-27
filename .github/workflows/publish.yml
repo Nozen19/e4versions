@@ -46,7 +46,7 @@ jobs:
       - name: Make Gradle wrappers executable
         run: chmod +x gradlew legacy/*/gradlew
 
-      - name: Publish modern builds (Fabric and Forge) to Modrinth and CurseForge
+      - name: Publish modern builds (Fabric, Forge and NeoForge) to Modrinth and CurseForge
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
@@ -58,9 +58,9 @@ jobs:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: |
           set -euo pipefail
-          # Ornithe builds (1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.12.2) go to Modrinth only.
-          # Forge 1.12.2 and every 1.14+ build go to both CurseForge and Modrinth.
-          for family in mc1.4.7 mc1.6.4 mc1.7.10 mc1.8 mc1.12 mc1.14 mc1.15 mc1.16; do
+          # Ornithe builds (1.4.7, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2) go to Modrinth only.
+          # Forge 1.8.9 and 1.12.2 and every 1.14+ build go to both CurseForge and Modrinth.
+          for family in mc1.4.7 mc1.6.4 mc1.7.10 mc1.8 mc1.8.8 mc1.9 mc1.9.4 mc1.12 mc1.14 mc1.14.2 mc1.15 mc1.16; do
             echo "::group::Publish $family"
             if ! (cd "legacy/$family" && ./gradlew publishAllOrdered --no-parallel --no-daemon --stacktrace); then
               echo "::endgroup::"

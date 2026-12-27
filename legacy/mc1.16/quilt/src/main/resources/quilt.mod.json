@@ -6,14 +6,14 @@
     "version": "${version}",
     "metadata": {
       "name": "e4versions Legacy",
-      "description": "e4versions legacy fork: open a LAN world to anyone, with ViaProxy cross-version guests and a relay-free vanilla join tunnel (router port mapping or Pinggy).",
+      "description": "e4versions legacy fork: open a LAN world to anyone, with e4all P2P, ViaProxy cross-version guests and a relay-free vanilla join tunnel (router port mapping, Bore or Pinggy).",
       "authors": [
         "JustPixel",
         "skyevg",
         "xhyrom"
       ],
       "contact": {
-        "homepage": "https://modrinth.com/mod/e4all/",
+        "homepage": "https://modrinth.com/mod/e4versions",
         "issues": "https://github.com/Nozen19/e4versions/issues",
         "sources": "https://github.com/Nozen19/e4versions"
       },

@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "LGPL-3.0-or-later"
+
+[[mods]]
+modId = "e4all"
+version = "${version}"
+displayName = "e4versions"
+logoFile = "e4all_icon.png"
+credits = "skyevg (original e4mc)"
+authors = "JustPixel"
+description = '''
+e4versions fork of e4all: open a LAN world to anyone, even with offline accounts. Built-in ViaProxy cross-version support, a relay-free vanilla join tunnel (router port mapping, Bore or Pinggy), and e4all P2P/code compatibility.
+'''
+
+[[mixins]]
+config = "e4all.mixins.json"
+
+[[dependencies.e4all]]
+modId = "neoforge"
+mandatory = true
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.e4all]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"

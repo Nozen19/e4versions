@@ -2,10 +2,10 @@
   {
     "modid": "${mod_id}",
     "name": "e4all Legacy",
-    "description": "Open a LAN server to anyone, anywhere, anytime.",
+    "description": "e4versions legacy fork: open a LAN world to anyone, with e4all P2P, ViaProxy cross-version guests and a vanilla join tunnel (router port mapping, Bore or Pinggy; no e4mc relays).",
     "version": "${version}",
     "mcversion": "1.9,1.9.1,1.9.2,1.9.3,1.9.4,1.10,1.10.1,1.10.2,1.11,1.11.1,1.11.2,1.12,1.12.1,1.12.2",
-    "url": "https://modrinth.com/mod/e4all",
+    "url": "https://modrinth.com/mod/e4versions",
     "updateUrl": "",
     "authorList": [
       "JustPixel",

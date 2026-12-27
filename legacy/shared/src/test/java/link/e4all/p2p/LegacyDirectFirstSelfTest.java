@@ -117,22 +117,22 @@ public final class LegacyDirectFirstSelfTest {
                 false
         );
         assertEq("https://invite.example.test", cfg.inviteCodeServiceUrl, "invite url trimmed");
-        assertEq(null, cfg.signalingServiceUrl, "retired signaling url cleared");
+        assertEq(LegacyP2PConfig.DEFAULT_SIGNALING_SERVICE_URL, cfg.signalingServiceUrl, "retired signaling url migrated");
         LegacyP2PConfig defaults = new LegacyP2PConfig(null, null, 15_000, 2_000, null, false);
-        assertEq("", LegacyP2PConfig.DEFAULT_INVITE_CODE_SERVICE_URL, "no default e4all invite backend");
-        assertEq("", LegacyP2PConfig.DEFAULT_SIGNALING_SERVICE_URL, "no default e4all signaling backend");
-        assertEq(null, defaults.inviteCodeServiceUrl, "default invite url is empty");
-        assertEq(null, defaults.signalingServiceUrl, "default signaling url is empty");
+        assertEq("https://e4all-invite-code-worker.e4all.workers.dev", LegacyP2PConfig.DEFAULT_INVITE_CODE_SERVICE_URL, "e4all invite backend enabled by default");
+        assertEq("https://e4all-signaling-v2.e4all.workers.dev", LegacyP2PConfig.DEFAULT_SIGNALING_SERVICE_URL, "e4all signaling backend enabled by default");
+        assertEq(LegacyP2PConfig.DEFAULT_INVITE_CODE_SERVICE_URL, defaults.inviteCodeServiceUrl, "blank invite url uses e4all default");
+        assertEq(LegacyP2PConfig.DEFAULT_SIGNALING_SERVICE_URL, defaults.signalingServiceUrl, "blank signaling url uses e4all default");
         LegacyP2PConfig retired = new LegacyP2PConfig(
-                "https://e4all-invite-code-worker.e4all.workers.dev",
-                "https://e4all-signaling-v2.e4all.workers.dev",
+                LegacyP2PConfig.RETIRED_INVITE_CODE_SERVICE_URL,
+                LegacyP2PConfig.RETIRED_SIGNALING_SERVICE_URL,
                 15_000,
                 2_000,
                 null,
                 false
         );
-        assertEq(null, retired.inviteCodeServiceUrl, "e4all invite worker cleared");
-        assertEq(null, retired.signalingServiceUrl, "e4all signaling worker cleared");
+        assertEq(LegacyP2PConfig.DEFAULT_INVITE_CODE_SERVICE_URL, retired.inviteCodeServiceUrl, "retired invite url migrated");
+        assertEq(LegacyP2PConfig.DEFAULT_SIGNALING_SERVICE_URL, retired.signalingServiceUrl, "retired signaling url migrated");
         assertEq(2, cfg.stunServers.length, "stun count");
         assertEq("stun.cloudflare.com:3478", cfg.stunServers[0], "default stun port appended");
         assertEq("stun.l.google.com:19302", cfg.stunServers[1], "explicit stun port preserved");

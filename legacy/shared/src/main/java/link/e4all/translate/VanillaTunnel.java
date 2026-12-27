@@ -19,9 +19,12 @@ import java.net.URL;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Enumeration;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 import java.util.regex.Matcher;
@@ -32,20 +35,29 @@ import java.util.regex.Pattern;
  * without any e4mc/e4all relay.
  *
  * <p>Modes: {@code auto} tries a direct router port mapping (UPnP IGD,
- * NAT-PMP, PCP or public IPv6) first and falls back to a Pinggy SSH TCP
- * tunnel; {@code direct} uses only a router mapping; {@code pinggy} uses only
- * the SSH tunnel; {@code off} disables vanilla publishing.</p>
+ * NAT-PMP, PCP or public IPv6) first, then a Bore TCP tunnel (default
+ * bore.pub:7835), then a Pinggy SSH TCP tunnel; {@code direct} uses only a
+ * router mapping; {@code bore} uses only the Bore tunnel; {@code pinggy} uses
+ * only the SSH tunnel; {@code off} disables vanilla publishing.</p>
  *
  * <p>This class only uses Java 8 APIs so the same source works in the modern
  * and legacy (Java 8) builds.</p>
  */
 public final class VanillaTunnel {
     private static final Pattern PINGGY_ADDRESS = Pattern.compile("tcp://([A-Za-z0-9.-]+):(\\d{1,5})");
+    private static final Pattern BORE_CONNECTION = Pattern.compile("\\\"Connection\\\"\\s*:\\s*\\\"([A-Za-z0-9-]{1,64})\\\"");
+    private static final Pattern BORE_HELLO = Pattern.compile("\\\"Hello\\\"\\s*:\\s*(\\d{1,5})");
+    private static final Pattern BORE_ERROR = Pattern.compile("\\\"Error\\\"\\s*:\\s*\\\"((?:[^\\\"\\\\]|\\\\.)*)\\\"");
+    private static final String BORE_DEFAULT_SERVER = "bore.pub";
+    private static final int BORE_DEFAULT_PORT = 7835;
+    private static final int BORE_MAX_FRAME_BYTES = 256;
     private static final int CONNECT_TIMEOUT_MS = 10_000;
     private static final int MAPPING_LIFETIME_SECONDS = 86400;
     private static final int NAT_PMP_PORT = 5351;
 
     private final String mode;
+    private final String boreServer;
+    private final int borePort;
     private final String pinggyServer;
     private final int pinggyPort;
     private final IntSupplier targetPort;
@@ -56,6 +68,8 @@ public final class VanillaTunnel {
     private volatile boolean stopped = true;
     private volatile ServerSocket forwarder;
     private volatile Process sshProcess;
+    private volatile Socket boreControl;
+    private final Set<Socket> boreSockets = Collections.synchronizedSet(new HashSet<Socket>());
     private volatile Runnable directCleanup;
     private volatile String address;
 
@@ -68,7 +82,56 @@ public final class VanillaTunnel {
             Consumer<String> onFailure,
             Consumer<String> logger
     ) {
+        this(mode, BORE_DEFAULT_SERVER, BORE_DEFAULT_PORT, pinggyServer, pinggyPort,
+                targetPort, onAddress, onFailure, logger);
+    }
+
+    public VanillaTunnel(
+            String mode,
+            String boreServer,
+            int borePort,
+            String pinggyServer,
+            int pinggyPort,
+            IntSupplier targetPort,
+            Consumer<String> onAddress,
+            Consumer<String> onFailure,
+            Consumer<String> logger
+    ) {
         this.mode = mode == null ? "auto" : mode.trim().toLowerCase(Locale.ROOT);
+        String boreHost = boreServer == null ? "" : boreServer.trim();
+        if (boreHost.toLowerCase(Locale.ROOT).startsWith("tcp://")) {
+            boreHost = boreHost.substring(6).trim();
+        }
+        while (boreHost.endsWith("/")) {
+            boreHost = boreHost.substring(0, boreHost.length() - 1);
+        }
+        int resolvedBorePort = borePort > 0 && borePort <= 65535 ? borePort : BORE_DEFAULT_PORT;
+        if (!boreHost.startsWith("[")) {
+            int firstColon = boreHost.indexOf(':');
+            int lastColon = boreHost.lastIndexOf(':');
+            if (firstColon > 0 && firstColon == lastColon) {
+                String portText = boreHost.substring(lastColon + 1);
+                boolean digits = !portText.isEmpty();
+                for (int i = 0; i < portText.length(); i++) {
+                    if (!Character.isDigit(portText.charAt(i))) {
+                        digits = false;
+                        break;
+                    }
+                }
+                if (digits) {
+                    try {
+                        int parsed = Integer.parseInt(portText);
+                        if (parsed > 0 && parsed <= 65535) {
+                            resolvedBorePort = parsed;
+                            boreHost = boreHost.substring(0, lastColon);
+                        }
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            }
+        }
+        this.boreServer = boreHost.isEmpty() ? BORE_DEFAULT_SERVER : boreHost;
+        this.borePort = resolvedBorePort;
         this.pinggyServer = pinggyServer == null || pinggyServer.trim().isEmpty() ? "free.pinggy.io" : pinggyServer.trim();
         this.pinggyPort = pinggyPort > 0 && pinggyPort <= 65535 ? pinggyPort : 443;
         this.targetPort = targetPort;
@@ -111,6 +174,17 @@ public final class VanillaTunnel {
             } catch (Throwable ignored) {
             }
         }
+        Socket control = boreControl;
+        boreControl = null;
+        closeQuietly(control);
+        Socket[] activeBoreSockets;
+        synchronized (boreSockets) {
+            activeBoreSockets = boreSockets.toArray(new Socket[0]);
+            boreSockets.clear();
+        }
+        for (Socket boreSocket : activeBoreSockets) {
+            closeQuietly(boreSocket);
+        }
         final Runnable cleanup = directCleanup;
         directCleanup = null;
         if (cleanup != null) {
@@ -133,16 +207,30 @@ public final class VanillaTunnel {
             if (selected.equals("off")) {
                 return;
             }
-            if (!selected.equals("pinggy")) {
+            if (!selected.equals("bore") && !selected.equals("pinggy")) {
                 String direct = tryDirect();
                 if (direct != null) {
                     publish(direct);
                     return;
                 }
                 if (selected.equals("direct")) {
-                    fail("No direct router tunnel was available (UPnP/NAT-PMP/PCP port mapping failed). Set vanillaTunnelMode=pinggy or forward a TCP port manually.");
+                    fail("No direct router tunnel was available (UPnP/NAT-PMP/PCP port mapping failed). Set vanillaTunnelMode=bore or pinggy, or forward a TCP port manually.");
                     return;
                 }
+            }
+            if (selected.equals("bore") || selected.equals("auto")) {
+                if (runBoreSession()) {
+                    return;
+                }
+                if (stopped) {
+                    return;
+                }
+                if (selected.equals("bore")) {
+                    fail("Bore tunnel failed. Check that " + boreServer + ":" + borePort
+                            + " is reachable, or set vanillaTunnelMode=pinggy or direct.");
+                    return;
+                }
+                log("e4versions vanilla tunnel: Bore tunnel unavailable; falling back to Pinggy");
             }
             runPinggy();
         } catch (Throwable t) {
@@ -622,6 +710,187 @@ public final class VanillaTunnel {
                     + "</NewExternalPort><NewProtocol>TCP</NewProtocol>";
             soap(mapping.controlUrl, mapping.serviceType, "DeletePortMapping", body);
         } catch (Throwable ignored) {
+        }
+    }
+
+    private boolean runBoreSession() {
+        boolean everPublished = false;
+        int failuresAfterPublish = 0;
+        while (!stopped) {
+            Socket control = null;
+            try {
+                control = new Socket();
+                boreControl = control;
+                control.connect(new InetSocketAddress(boreServer, borePort), CONNECT_TIMEOUT_MS);
+                control.setTcpNoDelay(true);
+                control.setSoTimeout(CONNECT_TIMEOUT_MS);
+                InputStream in = control.getInputStream();
+                OutputStream out = control.getOutputStream();
+                sendBoreFrame(out, "{\"Hello\":0}");
+                String response = readBoreFrame(in);
+                if (response == null) {
+                    throw new IOException("Bore server closed the control connection");
+                }
+                int remotePort = parseBoreHello(response);
+                control.setSoTimeout(0);
+                publish(formatHostPort(boreServer, remotePort));
+                everPublished = true;
+                failuresAfterPublish = 0;
+                while (!stopped) {
+                    String frame = readBoreFrame(in);
+                    if (frame == null) {
+                        throw new IOException("Bore control connection closed");
+                    }
+                    handleBoreControlFrame(frame);
+                }
+                return true;
+            } catch (Throwable t) {
+                if (!stopped) {
+                    log("e4versions vanilla tunnel (bore): " + describe(t));
+                }
+            } finally {
+                if (boreControl == control) {
+                    boreControl = null;
+                }
+                closeQuietly(control);
+            }
+            if (stopped) {
+                return true;
+            }
+            if (!everPublished) {
+                return false;
+            }
+            failuresAfterPublish++;
+            if (failuresAfterPublish > 1) {
+                return false;
+            }
+            log("e4versions vanilla tunnel: Bore connection closed; reconnecting in 3 seconds");
+            if (!sleepQuietly(3000L)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void sendBoreFrame(OutputStream out, String json) throws IOException {
+        byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length + 1 > BORE_MAX_FRAME_BYTES) {
+            throw new IOException("Bore frame is too large");
+        }
+        out.write(bytes);
+        out.write(0);
+        out.flush();
+    }
+
+    private static String readBoreFrame(InputStream in) throws IOException {
+        ByteArrayOutputStream frame = new ByteArrayOutputStream(64);
+        while (true) {
+            int value = in.read();
+            if (value < 0) {
+                if (frame.size() == 0) {
+                    return null;
+                }
+                throw new IOException("Bore frame ended before its delimiter");
+            }
+            if (value == 0) {
+                return new String(frame.toByteArray(), StandardCharsets.UTF_8);
+            }
+            if (frame.size() >= BORE_MAX_FRAME_BYTES) {
+                throw new IOException("Bore frame is too large");
+            }
+            frame.write(value);
+        }
+    }
+
+    private static int parseBoreHello(String frame) throws IOException {
+        String trimmed = frame == null ? "" : frame.trim();
+        Matcher hello = BORE_HELLO.matcher(trimmed);
+        if (hello.find()) {
+            try {
+                int port = Integer.parseInt(hello.group(1));
+                if (port > 0 && port <= 65535) {
+                    return port;
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        Matcher error = BORE_ERROR.matcher(trimmed);
+        if (error.find()) {
+            throw new IOException("Bore server error: " + unescapeBoreJson(error.group(1)));
+        }
+        if (trimmed.contains("\"Challenge\"")) {
+            throw new IOException("Bore server requires authentication");
+        }
+        throw new IOException("unexpected Bore server response: " + trimmed);
+    }
+
+    private void handleBoreControlFrame(String frame) throws IOException {
+        String trimmed = frame == null ? "" : frame.trim();
+        if (trimmed.isEmpty() || trimmed.equals("\"Heartbeat\"") || trimmed.startsWith("{\"Heartbeat\"")) {
+            return;
+        }
+        Matcher connection = BORE_CONNECTION.matcher(trimmed);
+        if (connection.find()) {
+            final String uuid = connection.group(1);
+            Thread worker = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    handleBoreConnection(uuid);
+                }
+            }, "e4versions-bore-connection");
+            worker.setDaemon(true);
+            worker.start();
+            return;
+        }
+        Matcher error = BORE_ERROR.matcher(trimmed);
+        if (error.find()) {
+            throw new IOException("Bore server error: " + unescapeBoreJson(error.group(1)));
+        }
+        if (trimmed.contains("\"Challenge\"")) {
+            throw new IOException("Bore server requires authentication");
+        }
+        if (trimmed.startsWith("{\"Hello\"")) {
+            return;
+        }
+        log("e4versions vanilla tunnel (bore): ignoring control frame " + trimmed);
+    }
+
+    private void handleBoreConnection(final String uuid) {
+        Socket remote = null;
+        try {
+            remote = new Socket();
+            boreSockets.add(remote);
+            remote.connect(new InetSocketAddress(boreServer, borePort), CONNECT_TIMEOUT_MS);
+            remote.setTcpNoDelay(true);
+            OutputStream out = remote.getOutputStream();
+            sendBoreFrame(out, "{\"Accept\":\"" + uuid + "\"}");
+            pumpClient(remote);
+        } catch (Throwable t) {
+            if (!stopped) {
+                log("e4versions vanilla tunnel (bore): connection failed: " + describe(t));
+            }
+        } finally {
+            if (remote != null) {
+                boreSockets.remove(remote);
+                closeQuietly(remote);
+            }
+        }
+    }
+
+    private static String unescapeBoreJson(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replace("\\\"", "\"").replace("\\\\", "\\").replace("\\n", "\n").replace("\\r", "\r");
+    }
+
+    private static boolean sleepQuietly(long millis) {
+        try {
+            Thread.sleep(millis);
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
         }
     }
 

@@ -10,7 +10,7 @@ logoFile = "e4all_icon.png"
 credits = "skyevg (original e4mc)"
 authors = "JustPixel"
 description = '''
-e4all fork that lets anyone join your LAN world from anywhere, even with offline accounts. Built-in ViaProxy cross-version support and a relay-free vanilla join tunnel (router port mapping or Pinggy).
+e4versions fork of e4all: open a LAN world to anyone, even with offline accounts. Built-in ViaProxy cross-version support and a relay-free vanilla join tunnel (router port mapping, Bore or Pinggy). P2P and invite codes work with e4all users; no e4mc relays.
 '''
 
 [[mixins]]

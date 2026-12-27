@@ -62,27 +62,24 @@ public class E4allClient {
         }
     }
 
-    private static boolean isRetiredE4allServiceUrl(String configured) {
-        if (configured == null) return false;
-        String lower = configured.trim().replaceAll("/+$", "").toLowerCase(java.util.Locale.ROOT);
-        return lower.equals("https://invite.e4all.link") || lower.endsWith(".e4all.workers.dev");
-    }
-
     private static void migrateRetiredInviteCodeUrl() {
         String configured = Config.INSTANCE.inviteCodeServiceUrl.value();
         if (configured == null) return;
-        if (isRetiredE4allServiceUrl(configured)) {
-            Config.INSTANCE.inviteCodeServiceUrl.setValue("", true);
-            LOGGER.info("e4all: cleared retired e4all invite-code service URL");
+        String normalized = configured.trim().replaceAll("/+$", "");
+        if (normalized.isEmpty() || normalized.equalsIgnoreCase("https://invite.e4all.link")) {
+            Config.INSTANCE.inviteCodeServiceUrl.setValue(Config.DEFAULT_INVITE_CODE_SERVICE_URL, true);
+            LOGGER.info("e4all: enabled the default e4all invite-code service URL");
         }
     }
 
     private static void migrateRetiredSignalingUrl() {
         String configured = Config.INSTANCE.signalingServiceUrl.value();
         if (configured == null) return;
-        if (isRetiredE4allServiceUrl(configured)) {
-            Config.INSTANCE.signalingServiceUrl.setValue("", true);
-            LOGGER.info("e4all: cleared retired e4all signaling service URL");
+        String normalized = configured.trim().replaceAll("/+$", "");
+        if (normalized.isEmpty()
+                || normalized.equalsIgnoreCase("https://e4all-p2p-signaling-worker.e4all.workers.dev")) {
+            Config.INSTANCE.signalingServiceUrl.setValue(Config.DEFAULT_SIGNALING_SERVICE_URL, true);
+            LOGGER.info("e4all: enabled the default e4all signaling service URL");
         }
     }
 

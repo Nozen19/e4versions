@@ -31,6 +31,7 @@ ext {
     ]
     forgeLegacyMcVersions = legacyMcVersions
     forgeMcVersions = legacyMcVersions + modernForgeMcVersions
+    neoforgeMcVersions = ["1.21.1"]
 }
 
 ext.publishVersionBase = rootProject.property("mod_version").toString().replace("-crossversion", "")
@@ -39,7 +40,8 @@ ext.publishVersionBase = rootProject.property("mod_version").toString().replace(
     "fabric",
     "fabric-modern",
     "forge-legacy",
-    "forge-modern"
+    "forge-modern",
+    "neoforge"
 ].each { suffix ->
     def publishedVersion = "${rootProject.ext.publishVersionBase}-${suffix}"
     if (publishedVersion.length() > 32) {
@@ -108,6 +110,7 @@ allprojects {
         maven { url = 'https://repo.sleeping.town/' }
         maven { url = 'https://maven.is-quite.gay/' }
         maven { url = "https://maven.maxhenkel.de/repository/public" }
+        maven { url = "https://maven.neoforged.net/releases/" }
     }
 
     tasks.withType(JavaCompile) {
@@ -147,19 +150,21 @@ tasks.register("viewLatestChangelog") {
 }
 
 gradle.projectsEvaluated {
+    def t1 = project.findProject(":neoforge")?.tasks?.findByName("publishModrinthNeoForge")
     def t2 = project.findProject(":forge-legacy")?.tasks?.findByName("publishModrinthForgeLegacy")
     def t3 = project.findProject(":forge-modern")?.tasks?.findByName("publishModrinthForgeModern")
     def t4 = project.findProject(":fabric")?.tasks?.findByName("publishModrinthFabric")
     def t5 = project.findProject(":fabric")?.tasks?.findByName("publishModrinthFabricModern")
 
     def curseforgeOrder = [
+        project.findProject(":neoforge")?.tasks?.findByName("publishCurseforge"),
         project.findProject(":forge-legacy")?.tasks?.findByName("publishCurseforge"),
         project.findProject(":forge-modern")?.tasks?.findByName("publishCurseforge"),
         project.findProject(":fabric")?.tasks?.findByName("publishCurseforge"),
         project.findProject(":fabric")?.tasks?.findByName("publishCurseforgeModern")
     ].findAll { it != null }
 
-    def publishOrder = [t2, t3, t4, t5].findAll { it != null }
+    def publishOrder = [t1, t2, t3, t4, t5].findAll { it != null }
 
     for (int i = 1; i < publishOrder.size(); i++) {
         publishOrder[i].mustRunAfter(publishOrder[i - 1])
