@@ -189,4 +189,4 @@ e4all is licensed under the GNU Lesser General Public License v3.0 or later (`LG
 * Legacy versions are based on [e4mc-retro](https://modrinth.com/mod/e4mc-retro).
 * **GitHub Repository (e4versions):** [https://github.com/Nozen19/e4versions](https://github.com/Nozen19/e4versions)
 * **Upstream GitHub Repository (e4all):** [https://github.com/Synquox/e4all](https://github.com/Synquox/e4all)
-* **Modrinth Page:** [https://modrinth.com/mod/e4all](https://modrinth.com/mod/e4all)
+* **Modrinth Page:** [https://modrinth.com/mod/e4versions](https://modrinth.com/mod/e4versions)
