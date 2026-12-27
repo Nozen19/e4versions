@@ -81,7 +81,7 @@ It is a fork of **e4mc** with fixes and extra features: **offline account suppor
 | **e4all Server Settings** | ❌ | ✅ | ✅ | Optional password, saved short invite codes, and MOTD. |
 | **Simple Voice Chat (SVC)** | ❌ | ✅ | ✅ | Voice chat works over P2P. |
 | **Android / ARM64** | ❌ | ✅ | ✅ | Works on Android Java launchers and ARM64 desktops. |
-| **Legacy Versions** | ❌ | ✅ | ✅ | Java 8 builds for 1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.12.2, 1.14.4, 1.15.2 and 1.16.5, with ViaProxy cross-version and the relay-free vanilla join tunnel. |
+| **Legacy Versions** | ❌ | ✅ | ✅ | Java 8 builds for 1.4.7, 1.6.4, 1.7.10, 1.8 - 1.12.2, 1.14.4, 1.15.2 and 1.16.5, with ViaProxy cross-version and the relay-free vanilla join tunnel. |
 
 ---
 
@@ -93,7 +93,7 @@ This table lists the supported builds in this fork. NeoForge is not supported.
 | :--- | :--- | :---: |
 | **Fabric** | 1.18.x - 26.4.1 | Supported |
 | **Forge** | 1.18.x - 26.4.1 | Supported (26.4 needs Forge 67.0.0+, 26.4.1 needs Forge 68.0.0+) |
-| **Legacy Ornithe** | 1.4.7, 1.6.4, 1.7.10, 1.8.9 and 1.12.2 | Supported (cross-version + vanilla join tunnel; the 1.6.4 build also needs Ornithe Standard Libraries) |
+| **Legacy Ornithe** | 1.4.7, 1.6.4, 1.7.10, 1.8 - 1.12.2 | Supported (cross-version + vanilla join tunnel; the 1.6.4 build also needs Ornithe Standard Libraries) |
 | **Legacy Forge** | 1.12.2 | Supported (cross-version + vanilla join tunnel) |
 | **Legacy Fabric / Forge / Quilt** | 1.14.4, 1.15.2 and 1.16.5 | Supported (cross-version + vanilla join tunnel) |
 
