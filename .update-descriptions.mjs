@@ -17,6 +17,28 @@ function ok(message) {
 function norm(s) {
   return String(s ?? "").replace(/\r\n/g, "\n").replace(/\s+/g, " ").trim();
 }
+function visible(html) {
+  return String(html ?? "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, "\"")
+    .replace(/&#0?39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function firstDiff(a, b) {
+  const max = Math.max(a.length, b.length);
+  let i = 0;
+  while (i < max && a[i] === b[i]) i++;
+  return {
+    index: i,
+    source: a.slice(Math.max(0, i - 80), i + 160),
+    saved: b.slice(Math.max(0, i - 80), i + 160),
+  };
+}
 function checkText(label, text, required, forbidden) {
   let good = true;
   for (const item of required) {
@@ -116,9 +138,18 @@ async function updateCurseForge() {
   if (![200, 201, 204].includes(putRes.status)) {
     fail(`PUT CF description failed: ${putText.slice(0, 800)}`);
   }
+  if (putText.length > 0) {
+    try {
+      const putJson = JSON.parse(putText);
+      const putHtml = putJson.Description ?? putJson.description ?? "";
+      console.log(`PUT response JSON: keys=${Object.keys(putJson).join(",")} type=${putJson.DescriptionType ?? putJson.descriptionType} chars=${String(putHtml).length}`);
+    } catch {
+      console.log(`PUT response is not JSON: ${putText.slice(0, 200)}`);
+    }
+  }
 
   let saved = null;
-  for (let i = 1; i <= 30; i++) {
+  for (let i = 1; i <= 12; i++) {
     const res = await fetch(`${CF_BASE}/projects/description/1907231?t=${Date.now()}`, {
       headers: { ...headers, "Cache-Control": "no-cache" },
     });
@@ -126,15 +157,26 @@ async function updateCurseForge() {
       const json = await res.json();
       const text = json.Description ?? json.description ?? "";
       const type = json.DescriptionType ?? json.descriptionType;
-      console.log(`poll ${i}: HTTP ${res.status} type=${type} chars=${text.length} match=${type === 1 && norm(text) === norm(html)}`);
-      if (type === 1 && norm(text) === norm(html)) {
+      const exact = type === 1 && norm(text) === norm(html);
+      const textSame = type === 1 && visible(text) === visible(html);
+      const contentOk = cfRequired.every((item) => text.includes(item)) && cfForbidden.every((item) => !text.includes(item));
+      console.log(`poll ${i}: HTTP ${res.status} type=${type} chars=${text.length} exact=${exact} textSame=${textSame} contentOk=${contentOk}`);
+      if (type === 1 && (exact || (textSame && contentOk))) {
         saved = text;
         break;
+      }
+      if (i === 1) {
+        const d = firstDiff(norm(html), norm(text));
+        console.log(`DIFF at char ${d.index}`);
+        console.log(`  source: ${d.source}`);
+        console.log(`  saved:  ${d.saved}`);
+        console.log(`  saved start: ${text.slice(0, 300).replace(/\n/g, " ")}`);
+        for (const item of cfRequired) if (!text.includes(item)) console.log(`  missing in saved: ${JSON.stringify(item)}`);
       }
     } else {
       console.log(`poll ${i}: HTTP ${res.status}`);
     }
-    await new Promise((resolve) => setTimeout(resolve, 10000));
+    await new Promise((resolve) => setTimeout(resolve, 5000));
   }
   if (saved === null) {
     fail("GET did not return the updated CF description after polling");
