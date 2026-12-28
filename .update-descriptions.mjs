@@ -326,6 +326,34 @@ async function updateModrinth() {
   ok(`Modrinth body saved and verified through GET (${savedState.source}); other fields unchanged`);
 }
 
+async function diagModrinth() {
+  if (!mrToken) fail("MODRINTH_TOKEN is not set");
+  console.log(`token length=${mrToken.length} trimmed=${mrToken.trim().length} prefix=${JSON.stringify(mrToken.slice(0, 4))} hasWhitespace=${/\s/.test(mrToken)}`);
+  const variants = {
+    raw: { Authorization: mrToken, "User-Agent": USER_AGENT, Accept: "application/json" },
+    bearer: { Authorization: `Bearer ${mrToken}`, "User-Agent": USER_AGENT, Accept: "application/json" },
+    none: { "User-Agent": USER_AGENT, Accept: "application/json" },
+  };
+  const paths = [
+    "/v2/user",
+    "/v3/user",
+    "/v2/project/AxShUC46",
+    "/v2/project/AxShUC46/version",
+    "/v2/project/AxShUC46/check",
+    "/v2/project/fB1gJLGX/version?limit=1",
+    "/v3/user/q2Iy0yZZ/all-projects",
+  ];
+  for (const [name, headers] of Object.entries(variants)) {
+    for (const path of paths) {
+      const r = await mrRequest("GET", path, headers);
+      let summary = r.text.slice(0, 140);
+      if (r.ok && Array.isArray(r.json)) summary = `array(${r.json.length})`;
+      else if (r.ok && r.json && typeof r.json === "object") summary = `keys=${Object.keys(r.json).slice(0, 12).join(",")}`;
+      console.log(`[${name}] GET ${path}: HTTP ${r.status} ${summary}`);
+    }
+  }
+}
+
 if (mode === "source") {
   checkText("source CF HTML", fs.readFileSync(".cf-desc-update.html", "utf8"), cfRequired, cfForbidden);
   checkText("source Modrinth body", fs.readFileSync(".modrinth-desc-update.md", "utf8"), mrRequired, mrForbidden);
@@ -334,6 +362,8 @@ if (mode === "source") {
   await updateCurseForge();
 } else if (mode === "modrinth") {
   await updateModrinth();
+} else if (mode === "diag") {
+  await diagModrinth();
 } else {
   fail("usage: node .update-descriptions.mjs cf|modrinth");
 }
