@@ -7,6 +7,7 @@
 * Added a **Tunnel Mode** button to the Open to LAN screen on every build. It cycles `auto` -> `bore` -> `pinggy` -> `direct` -> `off`.
 * Added `boreServer` and `borePort` config options to all legacy builds. Legacy builds previously used the fixed `bore.pub:7835` server.
 * Fixed vanilla join on Minecraft 1.4.7. The LAN address returned by `shareToLAN` is a plain port number, so the tunnel did not start before.
+* Fixed the Minecraft version constraints for Forge 1.14.x/1.15.x and Quilt 1.14.x/1.15.x so the loaders accept those builds.
 * Pinggy now also finds `ssh` in the default Windows OpenSSH folder when `ssh` is not on `PATH`. It also writes the temporary SSH known-hosts entry to the system temp folder instead of a `NUL` file in the game folder on Windows.
 * Bumped all builds to 3.1.1-beta.
 * Note: if the public `bore.pub` server is unreachable, `auto` falls back to Pinggy. Use `boreServer`/`borePort` for a self-hosted Bore server, or select Pinggy, Direct or Off with the Tunnel Mode button.

@@ -117,19 +117,33 @@ public final class ScreenWidgetHelper {
     }
 
     private static int[] rowYs(Screen screen) {
-        int base = screen.height - 75 - 48;
+        EditBox portField = null;
         for (var child : screen.children()) {
-            if (child instanceof EditBox portField) {
-                base = portField.getY() + portField.getHeight() + 6;
+            if (child instanceof EditBox editBox) {
+                portField = editBox;
                 break;
             }
         }
+        int base = portField != null
+                ? portField.getY() + portField.getHeight() + 6
+                : screen.height - 75 - 48;
         // Server Settings, Online Mode and Tunnel Mode are stacked in three rows.
         // Squeeze the stack upward when the window is too short for all three rows.
         int bottom = screen.height - 20 - 28;
         int tunnelY = Math.min(base + 48, bottom);
         int onlineY = Math.min(base + 24, tunnelY - 24);
         int settingsY = Math.min(base, onlineY - 24);
+        if (portField != null && settingsY < base) {
+            if (onlineY < portField.getY() + portField.getHeight()) {
+                // Not enough room below the port field even for two rows: put
+                // Server Settings and Online Mode just above the port field.
+                onlineY = portField.getY() - 20;
+                settingsY = portField.getY() - 40;
+            } else {
+                // Put Server Settings in the free row above the port field.
+                settingsY = portField.getY() - 20 - 6;
+            }
+        }
         return new int[]{
                 Math.max(4, settingsY),
                 Math.max(4, onlineY),

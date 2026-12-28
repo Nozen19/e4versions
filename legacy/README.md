@@ -38,6 +38,8 @@ Legacy config keys (`e4all-legacy` TOML in the config folder):
 | --- | --- | --- |
 | `vanillaJoinEnabled` | `true` | Publish the LAN world for vanilla clients. |
 | `vanillaTunnelMode` | `"auto"` | `auto` (direct port mapping first, then Bore, then Pinggy), `direct`, `bore`, `pinggy`, or `off`. |
+| `boreServer` | `"bore.pub"` | Bore TCP tunnel server (default public server or your self-hosted server). |
+| `borePort` | `7835` | Bore TCP tunnel control port. |
 | `pinggyServer` | `"free.pinggy.io"` | Pinggy SSH server for the fallback tunnel. |
 | `pinggyPort` | `443` | Pinggy SSH port. |
 | `crossVersionTranslation` | `true` | Run ViaProxy for cross-version guests. |
