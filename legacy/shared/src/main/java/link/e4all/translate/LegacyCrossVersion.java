@@ -53,6 +53,8 @@ public final class LegacyCrossVersion {
                 final int fallbackPort = port;
                 VanillaTunnel created = new VanillaTunnel(
                         mode,
+                        options.boreServer,
+                        options.borePort,
                         options.pinggyServer,
                         options.pinggyPort,
                         new IntSupplier() {

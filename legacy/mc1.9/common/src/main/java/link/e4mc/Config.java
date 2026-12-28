@@ -39,8 +39,12 @@ public class Config extends ReflectiveConfig {
 
     @Comment("Publish the LAN world so vanilla clients need no mod. Uses a router TCP port mapping when possible, then a Bore TCP tunnel (bore.pub), then a Pinggy TCP tunnel. No e4mc relays are used.")
     public final TrackedValue<Boolean> vanillaJoinEnabled = this.value(true);
-    @Comment("Vanilla join tunnel mode: auto (direct port mapping first, then bore.pub, then Pinggy), direct (router port mapping only), bore (Bore TCP tunnel), pinggy (SSH tunnel through free.pinggy.io), or off.")
+    @Comment("Vanilla join tunnel mode: auto (direct port mapping first, then Bore, then Pinggy), direct (router port mapping only), bore (Bore TCP tunnel), pinggy (SSH tunnel through Pinggy), or off. Use the Tunnel Mode button on the Open to LAN screen to change this.")
     public final TrackedValue<String> vanillaTunnelMode = this.value("auto");
+    @Comment("Bore TCP tunnel server used for vanilla joins. The default is the public bore.pub server; point this at a self-hosted Bore server if you run one.")
+    public final TrackedValue<String> boreServer = this.value("bore.pub");
+    @Comment("Bore TCP tunnel control port. The public Bore protocol uses 7835.")
+    public final TrackedValue<Integer> borePort = this.value(7835);
     @Comment("Pinggy SSH server used for the fallback TCP tunnel.")
     public final TrackedValue<String> pinggyServer = this.value("free.pinggy.io");
     public final TrackedValue<Integer> pinggyPort = this.value(443);
@@ -111,6 +115,8 @@ public class Config extends ReflectiveConfig {
         return new link.e4all.translate.LegacyTranslate.Options(
                 INSTANCE.vanillaJoinEnabled.value(),
                 INSTANCE.vanillaTunnelMode.value(),
+                INSTANCE.boreServer.value(),
+                INSTANCE.borePort.value(),
                 INSTANCE.pinggyServer.value(),
                 INSTANCE.pinggyPort.value(),
                 INSTANCE.crossVersionTranslation.value(),

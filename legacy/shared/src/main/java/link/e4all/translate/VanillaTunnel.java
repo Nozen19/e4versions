@@ -894,37 +894,74 @@ public final class VanillaTunnel {
         }
     }
 
+    private static String sshKnownHostsFile() {
+        String tmp = System.getProperty("java.io.tmpdir", ".");
+        String normalized = tmp.replace('\\', '/');
+        if (!normalized.endsWith("/")) {
+            normalized = normalized + "/";
+        }
+        return normalized + "e4all-ssh-known-hosts";
+    }
+
+    private static List<String> sshExecutables() {
+        List<String> executables = new ArrayList<>();
+        executables.add("ssh");
+        if (isWindows()) {
+            String windir = System.getenv("WINDIR");
+            if (windir != null && !windir.trim().isEmpty()) {
+                executables.add(windir.trim() + "\\System32\\OpenSSH\\ssh.exe");
+            }
+            executables.add("C:\\Windows\\System32\\OpenSSH\\ssh.exe");
+        } else {
+            executables.add("/usr/bin/ssh");
+            executables.add("/usr/local/bin/ssh");
+        }
+        return executables;
+    }
+
     private void runPinggy() {
         if (forwarder == null) {
             return;
         }
-        List<String> command = new ArrayList<>();
-        command.add("ssh");
-        command.add("-p");
-        command.add(String.valueOf(pinggyPort));
-        command.add("-o");
-        command.add("StrictHostKeyChecking=no");
-        command.add("-o");
-        command.add("UserKnownHostsFile=" + (isWindows() ? "NUL" : "/dev/null"));
-        command.add("-o");
-        command.add("BatchMode=yes");
-        command.add("-o");
-        command.add("ConnectTimeout=15");
-        command.add("-o");
-        command.add("ServerAliveInterval=30");
-        command.add("-o");
-        command.add("ServerAliveCountMax=3");
-        command.add("-R0:127.0.0.1:" + forwarder.getLocalPort());
-        command.add("tcp@" + pinggyServer);
+        List<String> sshArgs = new ArrayList<>();
+        sshArgs.add("-p");
+        sshArgs.add(String.valueOf(pinggyPort));
+        sshArgs.add("-o");
+        sshArgs.add("StrictHostKeyChecking=no");
+        sshArgs.add("-o");
+        sshArgs.add("UserKnownHostsFile=" + sshKnownHostsFile());
+        sshArgs.add("-o");
+        sshArgs.add("BatchMode=yes");
+        sshArgs.add("-o");
+        sshArgs.add("ConnectTimeout=15");
+        sshArgs.add("-o");
+        sshArgs.add("ServerAliveInterval=30");
+        sshArgs.add("-o");
+        sshArgs.add("ServerAliveCountMax=3");
+        sshArgs.add("-R0:127.0.0.1:" + forwarder.getLocalPort());
+        sshArgs.add("tcp@" + pinggyServer);
+        List<String> sshExecutables = sshExecutables();
+        int executableIndex = 0;
         int failures = 0;
         while (!stopped) {
-            Process process;
-            try {
-                ProcessBuilder builder = new ProcessBuilder(command);
-                builder.redirectErrorStream(true);
-                process = builder.start();
-            } catch (Throwable t) {
-                fail("Could not start ssh for the Pinggy tunnel (" + describe(t) + "). Install OpenSSH or use vanillaTunnelMode=direct.");
+            Process process = null;
+            Throwable startError = null;
+            for (int attempt = executableIndex; attempt < sshExecutables.size(); attempt++) {
+                List<String> command = new ArrayList<>();
+                command.add(sshExecutables.get(attempt));
+                command.addAll(sshArgs);
+                try {
+                    ProcessBuilder builder = new ProcessBuilder(command);
+                    builder.redirectErrorStream(true);
+                    process = builder.start();
+                    executableIndex = attempt;
+                    break;
+                } catch (Throwable t) {
+                    startError = t;
+                }
+            }
+            if (process == null) {
+                fail("Could not start ssh for the Pinggy tunnel (" + describe(startError) + "). Install OpenSSH or use vanillaTunnelMode=direct.");
                 return;
             }
             sshProcess = process;

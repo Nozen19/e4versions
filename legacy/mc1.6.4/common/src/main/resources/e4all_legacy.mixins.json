@@ -11,6 +11,9 @@
     "IntegratedServerMixin",
     "netty.NativeLibraryLoaderMixin"
   ],
+  "client": [
+    "GuiShareToLanMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

@@ -5,6 +5,7 @@
   "name": "e4versions (legacy 1.4.7)",
   "description": "e4versions for Minecraft 1.4.7 (Ornithe). Open a LAN world to anyone, anywhere, with built-in cross-version guests and a vanilla join tunnel (router port mapping, Bore or Pinggy; no e4mc relays).",
   "authors": [
+    "Nozen19",
     "skyevg", "xhyrom"
   ],
   "contact": {

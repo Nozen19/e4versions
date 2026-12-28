@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1.1-beta
+
+* Updated the mod icon/logo on every modern and legacy build.
+* Added Nozen19 as an author in all mod metadata.
+* Added a **Tunnel Mode** button to the Open to LAN screen on every build. It cycles `auto` -> `bore` -> `pinggy` -> `direct` -> `off`.
+* Added `boreServer` and `borePort` config options to all legacy builds. Legacy builds previously used the fixed `bore.pub:7835` server.
+* Fixed vanilla join on Minecraft 1.4.7. The LAN address returned by `shareToLAN` is a plain port number, so the tunnel did not start before.
+* Pinggy now also finds `ssh` in the default Windows OpenSSH folder when `ssh` is not on `PATH`. It also writes the temporary SSH known-hosts entry to the system temp folder instead of a `NUL` file in the game folder on Windows.
+* Bumped all builds to 3.1.1-beta.
+* Note: if the public `bore.pub` server is unreachable, `auto` falls back to Pinggy. Use `boreServer`/`borePort` for a self-hosted Bore server, or select Pinggy, Direct or Off with the Tunnel Mode button.
+
 ## 3.1.0-beta
 
 * Added a Bore TCP tunnel (`bore.pub`, port 7835) for vanilla joins. `vanillaTunnelMode=auto` now tries a direct router port mapping first, then Bore, then Pinggy. Modern builds add the `bore` mode and `boreServer`/`borePort` config options. All legacy builds also try Bore before Pinggy (fixed `bore.pub:7835`).

@@ -8,7 +8,7 @@ version = "${version}"
 displayName = "e4versions"
 logoFile = "e4all_icon.png"
 credits = "skyevg (original e4mc)"
-authors = "JustPixel"
+authors = "Nozen19, JustPixel"
 description = '''
 e4versions fork of e4all: open a LAN world to anyone, even with offline accounts. Built-in ViaProxy cross-version support, a relay-free vanilla join tunnel (router port mapping, Bore or Pinggy), and e4all P2P/code compatibility.
 '''

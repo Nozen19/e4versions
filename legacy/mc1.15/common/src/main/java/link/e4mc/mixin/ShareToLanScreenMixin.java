@@ -1,5 +1,6 @@
 package link.e4mc.mixin;
 
+import link.e4all.translate.LegacyTranslate;
 import link.e4mc.Config;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -22,9 +23,18 @@ public abstract class ShareToLanScreenMixin {
                     // Minecraft.getInstance().getSingleplayerServer().setUsesAuthentication(!Config.INSTANCE.offlineMode.value());
                     button.setMessage(e4all$label());
                 }));
+        ((ScreenAccessor) this).e4all$addButton(new Button(
+                screen.width / 2 - 100, screen.height / 4 + 96, 200, 20, e4all$tunnelLabel(), button -> {
+                    Config.INSTANCE.vanillaTunnelMode.setValue(LegacyTranslate.nextTunnelMode(Config.INSTANCE.vanillaTunnelMode.value()));
+                    button.setMessage(e4all$tunnelLabel());
+                }));
     }
 
     private static String e4all$label() {
         return Config.onlineModeButtonLabel();
+    }
+
+    private static String e4all$tunnelLabel() {
+        return LegacyTranslate.tunnelModeButtonLabel(Config.INSTANCE.vanillaTunnelMode.value());
     }
 }

@@ -80,16 +80,22 @@ public class E4mcClient {
             return;
         }
 
-        int separator = address.lastIndexOf(':');
-        if (separator < 0 || separator == address.length() - 1) {
+        String trimmed = address.trim();
+        int separator = trimmed.lastIndexOf(':');
+        String portText = separator < 0 ? trimmed : trimmed.substring(separator + 1);
+        if (portText.isEmpty()) {
             LOGGER.error("failed to parse LAN address: {}", address);
             return;
         }
 
         try {
-            localRelayPort = Integer.parseInt(address.substring(separator + 1));
+            localRelayPort = Integer.parseInt(portText);
         } catch (NumberFormatException e) {
             LOGGER.error(e, "failed to parse LAN port from address: {}", address);
+            return;
+        }
+        if (localRelayPort <= 0 || localRelayPort > 65535) {
+            LOGGER.error("failed to parse LAN port from address: {}", address);
             return;
         }
 

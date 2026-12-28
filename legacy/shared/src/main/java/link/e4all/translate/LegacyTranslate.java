@@ -3,6 +3,7 @@ package link.e4all.translate;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
@@ -14,6 +15,8 @@ public final class LegacyTranslate {
     public static final class Options {
         public final boolean vanillaJoinEnabled;
         public final String vanillaTunnelMode;
+        public final String boreServer;
+        public final int borePort;
         public final String pinggyServer;
         public final int pinggyPort;
         public final boolean crossVersionTranslation;
@@ -26,6 +29,8 @@ public final class LegacyTranslate {
         public Options(
                 boolean vanillaJoinEnabled,
                 String vanillaTunnelMode,
+                String boreServer,
+                int borePort,
                 String pinggyServer,
                 int pinggyPort,
                 boolean crossVersionTranslation,
@@ -37,6 +42,8 @@ public final class LegacyTranslate {
         ) {
             this.vanillaJoinEnabled = vanillaJoinEnabled;
             this.vanillaTunnelMode = vanillaTunnelMode;
+            this.boreServer = boreServer;
+            this.borePort = borePort;
             this.pinggyServer = pinggyServer;
             this.pinggyPort = pinggyPort;
             this.crossVersionTranslation = crossVersionTranslation;
@@ -79,6 +86,8 @@ public final class LegacyTranslate {
         return new Options(
                 true,
                 "auto",
+                "bore.pub",
+                7835,
                 "free.pinggy.io",
                 443,
                 true,
@@ -88,6 +97,48 @@ public final class LegacyTranslate {
                 false,
                 false
         );
+    }
+
+    public static final String[] TUNNEL_MODES = {"auto", "bore", "pinggy", "direct", "off"};
+
+    public static String normalizeTunnelMode(String mode) {
+        if (mode == null) {
+            return "auto";
+        }
+        String trimmed = mode.trim().toLowerCase(Locale.ROOT);
+        for (String candidate : TUNNEL_MODES) {
+            if (candidate.equals(trimmed)) {
+                return candidate;
+            }
+        }
+        return "auto";
+    }
+
+    public static String nextTunnelMode(String current) {
+        String mode = normalizeTunnelMode(current);
+        for (int i = 0; i < TUNNEL_MODES.length; i++) {
+            if (TUNNEL_MODES[i].equals(mode)) {
+                return TUNNEL_MODES[(i + 1) % TUNNEL_MODES.length];
+            }
+        }
+        return TUNNEL_MODES[0];
+    }
+
+    public static String tunnelModeButtonLabel(String current) {
+        String mode = normalizeTunnelMode(current);
+        if ("bore".equals(mode)) {
+            return "Tunnel Mode: Bore";
+        }
+        if ("pinggy".equals(mode)) {
+            return "Tunnel Mode: Pinggy";
+        }
+        if ("direct".equals(mode)) {
+            return "Tunnel Mode: Direct";
+        }
+        if ("off".equals(mode)) {
+            return "Tunnel Mode: Off";
+        }
+        return "Tunnel Mode: Auto";
     }
 
     public static Path rootDir() {

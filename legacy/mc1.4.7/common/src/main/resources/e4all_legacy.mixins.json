@@ -8,6 +8,9 @@
     "ServerCommandManagerMixin",
     "netty.NativeLibraryLoaderMixin"
   ],
+  "client": [
+    "GuiShareToLanMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

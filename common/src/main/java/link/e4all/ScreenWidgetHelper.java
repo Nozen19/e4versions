@@ -57,21 +57,91 @@ public final class ScreenWidgetHelper {
         } catch (Throwable ignored) {}
     }
 
+    public static Component getTunnelModeButtonText() {
+        String mode = normalizeTunnelMode(Config.INSTANCE.vanillaTunnelMode.value());
+        String key;
+        switch (mode) {
+            case "bore":
+                key = "text.e4all_minecraft.tunnelModeBore";
+                break;
+            case "pinggy":
+                key = "text.e4all_minecraft.tunnelModePinggy";
+                break;
+            case "direct":
+                key = "text.e4all_minecraft.tunnelModeDirect";
+                break;
+            case "off":
+                key = "text.e4all_minecraft.tunnelModeOff";
+                break;
+            default:
+                key = "text.e4all_minecraft.tunnelModeAuto";
+                break;
+        }
+        return Mirror.translatable("text.e4all_minecraft.tunnelMode")
+                .copy()
+                .append(Mirror.translatable(key));
+    }
+
+    private static String normalizeTunnelMode(String mode) {
+        if (mode == null) {
+            return "auto";
+        }
+        String normalized = mode.trim().toLowerCase(java.util.Locale.ROOT);
+        if (normalized.equals("bore") || normalized.equals("pinggy")
+                || normalized.equals("direct") || normalized.equals("off")) {
+            return normalized;
+        }
+        return "auto";
+    }
+
+    public static void cycleTunnelModeState() {
+        String next;
+        switch (normalizeTunnelMode(Config.INSTANCE.vanillaTunnelMode.value())) {
+            case "auto":
+                next = "bore";
+                break;
+            case "bore":
+                next = "pinggy";
+                break;
+            case "pinggy":
+                next = "direct";
+                break;
+            case "direct":
+                next = "off";
+                break;
+            default:
+                next = "auto";
+                break;
+        }
+        Config.INSTANCE.vanillaTunnelMode.setValue(next, true);
+    }
+
+    private static int[] rowYs(Screen screen) {
+        int base = screen.height - 75 - 48;
+        for (var child : screen.children()) {
+            if (child instanceof EditBox portField) {
+                base = portField.getY() + portField.getHeight() + 6;
+                break;
+            }
+        }
+        // Server Settings, Online Mode and Tunnel Mode are stacked in three rows.
+        // Squeeze the stack upward when the window is too short for all three rows.
+        int bottom = screen.height - 20 - 28;
+        int tunnelY = Math.min(base + 48, bottom);
+        int onlineY = Math.min(base + 24, tunnelY - 24);
+        int settingsY = Math.min(base, onlineY - 24);
+        return new int[]{
+                Math.max(4, settingsY),
+                Math.max(4, onlineY),
+                Math.max(4, tunnelY)
+        };
+    }
+
     public static Object updateOrCreateOnlineModeButton(Screen screen, Object currentButton, String screenName) {
         try {
             int buttonW = 200, buttonH = 20;
             int centerX = screen.width / 2 - buttonW / 2;
-            int y = screen.height - 75;
-            for (var child : screen.children()) {
-                if (child instanceof EditBox portField) {
-                    y = portField.getY() + portField.getHeight() + 6;
-                    // ShareToLanScreen has room for both e4all controls below the port field.
-                    // Reserve the first row for Server Settings and put Online Mode underneath.
-                    y += 24;
-                    break;
-                }
-            }
-            y = Math.max(0, Math.min(y, screen.height - buttonH - 28));
+            int y = rowYs(screen)[1];
 
             if (currentButton instanceof Button b && screen.children().contains(b)) {
                 b.setX(centerX);
@@ -93,6 +163,33 @@ public final class ScreenWidgetHelper {
             return button;
         } catch (Throwable e) {
             E4allClient.LOGGER.warn("Failed to add Online Mode button to " + screenName, e);
+        }
+        return currentButton;
+    }
+
+    public static Object updateOrCreateTunnelModeButton(Screen screen, Object currentButton, String screenName) {
+        try {
+            int buttonW = 200, buttonH = 20;
+            int centerX = screen.width / 2 - buttonW / 2;
+            int y = rowYs(screen)[2];
+
+            if (currentButton instanceof Button b && screen.children().contains(b)) {
+                b.setX(centerX);
+                b.setY(y);
+                b.setWidth(buttonW);
+                b.setMessage(getTunnelModeButtonText());
+                return b;
+            }
+
+            Button button = Button.builder(getTunnelModeButtonText(), b -> {
+                cycleTunnelModeState();
+                b.setMessage(getTunnelModeButtonText());
+            }).bounds(centerX, y, buttonW, buttonH).build();
+
+            addWidget(screen, button);
+            return button;
+        } catch (Throwable e) {
+            E4allClient.LOGGER.warn("Failed to add Tunnel Mode button to " + screenName, e);
         }
         return currentButton;
     }
@@ -181,16 +278,7 @@ public final class ScreenWidgetHelper {
         try {
             int buttonW = 200, buttonH = 20;
             int centerX = screen.width / 2 - buttonW / 2;
-            int onlineY = screen.height - 75;
-            for (var child : screen.children()) {
-                if (child instanceof EditBox portField) {
-                    onlineY = portField.getY() + portField.getHeight() + 6;
-                    break;
-                }
-            }
-            // The first row starts below the port field; Online Mode is placed on the next row.
-            int maxY = screen.height - buttonH - 28 - 24;
-            int y = Math.max(4, Math.min(onlineY, maxY));
+            int y = rowYs(screen)[0];
             int x = centerX;
 
             if (currentButton instanceof Button b && screen.children().contains(b)) {

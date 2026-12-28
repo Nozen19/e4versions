@@ -1,5 +1,6 @@
 package link.e4mc.mixin;
 
+import link.e4all.translate.LegacyTranslate;
 import link.e4mc.Config;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
@@ -13,12 +14,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GuiShareToLan.class)
 public abstract class GuiShareToLanMixin extends GuiScreen {
     private static final int E4ALL_ONLINE_MODE_BUTTON = 41042;
+    private static final int E4ALL_TUNNEL_MODE_BUTTON = 41043;
 
     @Inject(method = "initGui", at = @At("TAIL"))
     private void e4all$addOnlineModeButton(CallbackInfo ci) {
         this.buttonList.add(
                 new GuiButton(E4ALL_ONLINE_MODE_BUTTON, this.width / 2 - 100,
                 this.height / 4 + 72, 200, 20, e4all$label()));
+        this.buttonList.add(
+                new GuiButton(E4ALL_TUNNEL_MODE_BUTTON, this.width / 2 - 100,
+                this.height / 4 + 96, 200, 20, e4all$tunnelLabel()));
     }
 
     @Inject(method = "actionPerformed", at = @At("HEAD"))
@@ -27,10 +32,17 @@ public abstract class GuiShareToLanMixin extends GuiScreen {
             Config.cycleOnlineModeState();
             // Don't mutate server online-mode here, it will be applied when LAN actually publishes.
             button.displayString = e4all$label();
+        } else if (button.id == E4ALL_TUNNEL_MODE_BUTTON) {
+            Config.INSTANCE.vanillaTunnelMode.setValue(LegacyTranslate.nextTunnelMode(Config.INSTANCE.vanillaTunnelMode.value()));
+            button.displayString = e4all$tunnelLabel();
         }
     }
 
     private static String e4all$label() {
         return Config.onlineModeButtonLabel();
+    }
+
+    private static String e4all$tunnelLabel() {
+        return LegacyTranslate.tunnelModeButtonLabel(Config.INSTANCE.vanillaTunnelMode.value());
     }
 }

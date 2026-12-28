@@ -24,10 +24,10 @@ e4versions is a fork of [Synquox/e4all](https://github.com/Synquox/e4all) that k
 - **Cross-version translation:** When the host opens a LAN world, e4versions starts a local **ViaProxy** process that bundles **ViaVersion**, **ViaBackwards**, **ViaRewind**, **ViaLegacy** and the other ViaVersion add-ons. Tunnel connections go through ViaProxy, so guests on older or newer Minecraft versions can join the same address.
 - **Vanilla join without e4mc relays:** e4versions forwards a local TCP port to ViaProxy (when translation is on) or directly to the LAN world (when it is off), and publishes that port in one of three ways:
   - **Direct router port mapping (first choice):** UPnP IGD, NAT-PMP or PCP adds a temporary TCP port mapping on your router, and the host prints its public IPv4 address plus port. No third-party tunnel is involved. The mapping is removed when hosting stops (lease 24 hours; some routers may expire it earlier). This works only when your router supports UPnP/NAT-PMP/PCP and you are not behind CGNAT.
-  - **Bore TCP tunnel (second choice):** If no direct mapping works, e4versions opens a Bore tunnel through `bore.pub` (control port 7835) and prints the public `host:port` address. Bore uses its own TCP protocol and needs no account or extra program. You can change `boreServer` and `borePort` in the config, including to a self-hosted Bore server. The public `bore.pub` server is a free third-party service, so its availability is not guaranteed.
-  - **Pinggy TCP tunnel (last fallback):** If Bore fails, e4versions runs the system `ssh` client to open a reverse TCP tunnel through Pinggy (`free.pinggy.io`, port 443) and prints an address such as `xxxxxxx-xx-xx-xx-xx.run.pinggy-free.link:33421`. This works behind CGNAT and needs no account, but the free tunnel expires after 60 minutes and e4versions reconnects automatically with a new address. OpenSSH (`ssh`) must be on `PATH`; Windows 10/11, Linux and macOS usually include it.
+  - **Bore TCP tunnel (second choice):** If no direct mapping works, e4versions opens a Bore tunnel through `bore.pub` (control port 7835) and prints the public `host:port` address. Bore uses its own TCP protocol and needs no account or extra program. You can change `boreServer` and `borePort` in the config, including to a self-hosted Bore server. The public `bore.pub` server is a free third-party service, so its availability is not guaranteed; if it is unreachable, `auto` falls back to Pinggy.
+  - **Pinggy TCP tunnel (last fallback):** If Bore fails, e4versions runs the system `ssh` client to open a reverse TCP tunnel through Pinggy (`free.pinggy.io`, port 443) and prints an address such as `xxxxxxx-xx-xx-xx-xx.run.pinggy-free.link:33421`. This works behind CGNAT and needs no account, but the free tunnel expires after 60 minutes and e4versions reconnects automatically with a new address. OpenSSH (`ssh`) must be installed (on `PATH`, or in the default Windows OpenSSH folder); Windows 10/11, Linux and macOS usually include it.
   - Guests with a **vanilla Minecraft client** join the printed `host:port` address with **Multiplayer -> Direct Connect**. They need no mod. For the best results, the host should use **Offline Mode** (or `False + UUID Fix`) when vanilla guests join an online-mode account.
-  - Tunnel modes: `auto` (direct mapping first, then Bore, then Pinggy), `direct` (router mapping only), `bore` (Bore only), `pinggy` (Pinggy only), or `off`.
+  - Tunnel modes: `auto` (direct mapping first, then Bore, then Pinggy), `direct` (router mapping only), `bore` (Bore only), `pinggy` (Pinggy only), or `off`. Use the **Tunnel Mode** button on the Open to LAN screen (or edit `vanillaTunnelMode` in the config) to choose between them; the button is available on every modern and legacy build.
 - **Hosts:** Install this fork on a supported host build and open a LAN world. On first use, e4versions downloads ViaProxy 3.5.1 from the official GitHub release (SHA-256 verified) into `config/e4all/viaproxy/`. Set `autoDownloadViaProxy = false` in the config if you want to place `ViaProxy-3.5.1.jar` there yourself.
 - **Direct P2P:** The `v1_...` / short-code P2P path needs e4versions or e4all on both sides and does not use e4mc relays. The public e4all invite-code and signaling workers are enabled by default (`inviteCodeServiceUrl` and `signalingServiceUrl`), so e4versions and e4all users can join each other with long codes or short `XXXX-XXXX` codes. Blank or retired worker URLs in old configs are updated to these defaults. Game traffic still never goes through the workers, and `v1_...` codes work without any backend. The legacy 1.4.7 and 1.6.4 builds use the vanilla join tunnel only (their e4mc QUIC relay sessions were removed).
 - **Guests with the mod:** Install nothing. Use **Multiplayer -> Direct Connect** and enter the printed `host:port` address. Fork builds are available for Fabric/Forge/Quilt 1.14.2, 1.14.4, 1.15.2 and 1.16.5; Ornithe 1.4.7, 1.6.4, 1.7.10 (1.7.1-1.7.10), 1.8.8, 1.8.9, 1.9, 1.9.4 and 1.12.2; Forge 1.8.9 and 1.12.2; and NeoForge 1.21.1. Fabric and Forge below 1.8.9 were replaced by Ornithe. There is no fork build for Fabric 1.17.x, and e4mc-retro has no 1.5.x branch, so there is no 1.5.2 build.
@@ -54,7 +54,7 @@ It is a fork of **e4mc** with fixes and extra features: **offline account suppor
 1. Put `e4versions` in your `mods` folder and launch Minecraft.
 2. Load your singleplayer world.
 3. Hit Esc and click Open to LAN.
-4. Configure your game mode and cheats as usual.
+4. Configure your game mode and cheats as usual. Optionally click the **Tunnel Mode** button to choose how vanilla clients connect: **Auto** (default), **Bore**, **Pinggy**, **Direct**, or **Off**.
 5. If you or your friends use offline accounts, click the **Online Mode** button to switch to **False (Offline)**, or **False + UUID Fix** so premium players keep their inventories and progress. You can also toggle it in-game via `/e4all uuidfixer`.
 6. Optionally open **e4all Server Settings** to set a password, save your short invite code (up to 30 days), or set a MOTD.
 7. Click Start LAN World.
@@ -76,6 +76,7 @@ It is a fork of **e4mc** with fixes and extra features: **offline account suppor
 | :--- | :---: | :---: | :---: | :--- |
 | **Cross-version support** | ❌ | ❌ | ✅ | Built-in ViaProxy lets vanilla clients on other versions join. |
 | **Vanilla join (no mod)** | ✅ (e4mc relays) | ❌ | ✅ (no e4mc relays) | Direct router port mapping (UPnP/NAT-PMP/PCP), Bore TCP tunnel (bore.pub), or Pinggy TCP tunnel fallback. |
+| **Tunnel Mode button** | ❌ | ❌ | ✅ | Cycles Auto, Bore, Pinggy, Direct and Off in the Open to LAN menu on every build. |
 | **e4mc/e4all relays** | ✅ | ❌ | ❌ removed | No e4mc.link broker or relay is used. |
 | **Offline Mode** | ❌ | ✅ | ✅ | Online Mode toggle right in the Open to LAN menu. |
 | **UUID Fixer** | ❌ | ✅ | ✅ | Resolves real Mojang UUIDs for joining players in False + UUID Fix mode. |
@@ -195,6 +196,7 @@ e4all is licensed under the GNU Lesser General Public License v3.0 or later (`LG
 
 ### Credits & Links
 
+* **e4versions fork author and maintainer:** Nozen19.
 * Forked from [e4all](https://github.com/Synquox/e4all) by Synquox, e4all is a fork of [e4mc](https://modrinth.com/mod/e4mc) by vgskye.
 * Legacy versions are based on [e4mc-retro](https://modrinth.com/mod/e4mc-retro).
 * **GitHub Repository (e4versions):** [https://github.com/Nozen19/e4versions](https://github.com/Nozen19/e4versions)
