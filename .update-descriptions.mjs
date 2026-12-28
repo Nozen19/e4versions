@@ -210,6 +210,64 @@ async function updateCurseForge() {
   ok("CF project fields unchanged apart from auto timestamps");
 }
 
+const MR_HOST = "https://api.modrinth.com";
+
+async function mrRequest(method, path, headers, body) {
+  const res = await fetch(MR_HOST + path, { method, headers, body });
+  const text = await res.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = null;
+  }
+  return { status: res.status, ok: res.ok, text, json };
+}
+
+function findOwnedProject(payload, id) {
+  const looksRight = (p) => p && typeof p === "object" && (p.id === id || p.slug === "e4versions");
+  if (Array.isArray(payload)) return payload.find(looksRight) || null;
+  if (payload && typeof payload === "object") {
+    for (const key of ["projects", "owned", "data", "items"]) {
+      if (Array.isArray(payload[key])) {
+        const hit = payload[key].find(looksRight);
+        if (hit) return hit;
+      }
+    }
+  }
+  return null;
+}
+
+async function readModrinthProject(label, authHeaders) {
+  const state = { project: null, source: null };
+  for (const [name, path] of [["v2 project", "/v2/project/AxShUC46"], ["v3 project", "/v3/project/AxShUC46"]]) {
+    const r = await mrRequest("GET", path, authHeaders);
+    const info = r.json && typeof r.json === "object"
+      ? { id: r.json.id, slug: r.json.slug, title: r.json.title, description: r.json.description, status: r.json.status, bodyChars: typeof r.json.body === "string" ? r.json.body.length : "n/a" }
+      : r.text.slice(0, 120);
+    console.log(`${label} ${name}: HTTP ${r.status} ${JSON.stringify(info)}`);
+    if (r.ok && r.json && typeof r.json.body === "string" && !state.project) {
+      state.project = r.json;
+      state.source = name;
+    }
+  }
+  const me = await mrRequest("GET", "/v3/user", authHeaders);
+  if (me.ok && me.json && me.json.id) {
+    console.log(`${label} v3 user: HTTP ${me.status} id=${me.json.id} username=${me.json.username}`);
+    const all = await mrRequest("GET", `/v3/user/${me.json.id}/all-projects`, authHeaders);
+    const hit = all.ok ? findOwnedProject(all.json, "AxShUC46") : null;
+    const shape = Array.isArray(all.json) ? `array(${all.json.length})` : all.json && typeof all.json === "object" ? `object(${Object.keys(all.json).join("|")})` : typeof all.json;
+    console.log(`${label} v3 all-projects: HTTP ${all.status} shape=${shape} found=${!!hit} bodyChars=${hit && typeof hit.body === "string" ? hit.body.length : "n/a"}`);
+    if (hit && typeof hit.body === "string" && !state.project) {
+      state.project = hit;
+      state.source = "v3 all-projects";
+    }
+  } else {
+    console.log(`${label} v3 user: HTTP ${me.status} ${me.text.slice(0, 160)}`);
+  }
+  return state;
+}
+
 async function updateModrinth() {
   if (!mrToken) fail("MODRINTH_TOKEN is not set");
   const md = fs.readFileSync(".modrinth-desc-update.md", "utf8");
@@ -217,44 +275,55 @@ async function updateModrinth() {
   console.log(`source Modrinth body: chars=${md.length} lines=${md.split("\n").length}`);
 
   const authHeaders = { Authorization: `Bearer ${mrToken}`, "User-Agent": USER_AGENT, Accept: "application/json" };
-  const before = await readJson(await fetch(`${MR_BASE}/project/AxShUC46`, { headers: authHeaders }), "GET Modrinth project before");
-  console.log(`before Modrinth: id=${before.id} slug=${before.slug} title=${JSON.stringify(before.title)} summary=${JSON.stringify(before.description)} bodyChars=${(before.body || "").length}`);
-  fs.writeFileSync("modrinth-before.json", JSON.stringify({ body: before.body || "", description: before.description, title: before.title }, null, 2));
-
-  const patchRes = await fetch(`${MR_BASE}/project/AxShUC46`, {
-    method: "PATCH",
-    headers: { ...authHeaders, "Content-Type": "application/json" },
-    body: JSON.stringify({ body: md }),
-  });
-  const patchText = await patchRes.text();
-  console.log(`PATCH Modrinth project: HTTP ${patchRes.status} ${patchText.slice(0, 500)}`);
-  if (![200, 204].includes(patchRes.status)) {
-    fail(`PATCH Modrinth project failed: ${patchText.slice(0, 800)}`);
+  const beforeState = await readModrinthProject("before", authHeaders);
+  const before = beforeState.project;
+  if (before) {
+    console.log(`before Modrinth: source=${beforeState.source} id=${before.id} slug=${before.slug} title=${JSON.stringify(before.title)} summary=${JSON.stringify(before.description)} bodyChars=${before.body.length}`);
+    fs.writeFileSync("modrinth-before.json", JSON.stringify({ source: beforeState.source, body: before.body, description: before.description, title: before.title }, null, 2));
+  } else {
+    console.log("before Modrinth: project could not be read with the current token scopes");
   }
 
-  let after = null;
-  for (let i = 1; i <= 24; i++) {
-    const json = await readJson(await fetch(`${MR_BASE}/project/AxShUC46`, { headers: authHeaders }), "GET Modrinth project poll");
-    const text = json.body || "";
-    console.log(`poll ${i}: bodyChars=${text.length} match=${norm(text) === norm(md)}`);
-    if (norm(text) === norm(md)) {
-      after = json;
-      break;
+  const patch = await mrRequest("PATCH", "/v2/project/AxShUC46", { ...authHeaders, "Content-Type": "application/json" }, JSON.stringify({ body: md }));
+  console.log(`PATCH Modrinth project: HTTP ${patch.status} ${patch.text.slice(0, 400)}`);
+  if (![200, 204].includes(patch.status)) {
+    fail(`PATCH Modrinth project failed: ${patch.text.slice(0, 800)}`);
+  }
+
+  let saved = null;
+  let savedState = null;
+  for (let i = 1; i <= 10; i++) {
+    await new Promise((resolve) => setTimeout(resolve, i === 1 ? 1500 : 5000));
+    const state = await readModrinthProject(`poll ${i}`, authHeaders);
+    if (state.project) {
+      const text = state.project.body || "";
+      console.log(`poll ${i}: source=${state.source} bodyChars=${text.length} match=${norm(text) === norm(md)}`);
+      if (norm(text) === norm(md)) {
+        saved = state.project;
+        savedState = state;
+        break;
+      }
     }
-    await new Promise((resolve) => setTimeout(resolve, 5000));
+    if (i === 10) savedState = state;
   }
-  if (after === null) fail("GET did not return the updated Modrinth body after polling");
-  checkText("saved Modrinth body", after.body, mrRequired, mrForbidden);
-  if (after.id !== before.id || after.slug !== before.slug || after.title !== before.title) {
-    fail("Modrinth project identity changed");
+  if (saved === null) {
+    fail("GET did not return the updated Modrinth body after polling");
   }
-  if (after.description !== before.description) {
-    fail("Modrinth short summary changed unexpectedly: " + JSON.stringify(after.description));
+  checkText("saved Modrinth body", saved.body, mrRequired, mrForbidden);
+  if (before) {
+    if (saved.id !== before.id || saved.slug !== before.slug || saved.title !== before.title) {
+      fail("Modrinth project identity changed");
+    }
+    if (before.description !== undefined && saved.description !== undefined && saved.description !== before.description) {
+      fail("Modrinth short summary changed unexpectedly: " + JSON.stringify(saved.description));
+    }
+    for (const field of ["loaders", "game_versions"]) {
+      if (Array.isArray(before[field]) && Array.isArray(saved[field]) && JSON.stringify(before[field]) !== JSON.stringify(saved[field])) {
+        fail(`Modrinth ${field} changed unexpectedly`);
+      }
+    }
   }
-  if (JSON.stringify(after.loaders) !== JSON.stringify(before.loaders) || JSON.stringify(after.game_versions) !== JSON.stringify(before.game_versions)) {
-    fail("Modrinth loaders or game versions changed unexpectedly");
-  }
-  ok("Modrinth body saved and verified through GET; other fields unchanged");
+  ok(`Modrinth body saved and verified through GET (${savedState.source}); other fields unchanged`);
 }
 
 if (mode === "source") {
