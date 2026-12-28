@@ -66,20 +66,13 @@ async function checkCurseForge() {
     return;
   }
   console.log(`CF file count: ${files.length}`);
-  console.log("CF file keys:", Object.keys(files[0] || {}).join(","));
   const names = (f) => `${f.displayName || ""} ${f.fileName || ""}`;
-  for (const f of files) {
-    console.log(`  ${f.id} | ${f.displayName} | ${f.fileName} | release=${f.releaseType} | status=${f.status} | ${f.dateCreated}`);
-  }
+  const labels = (f) => (f.gameVersions || []).map((g) => g.Label || g.label || "").join(",");
   const recent = files.filter((f) => String(f.dateCreated || "") >= "2026-12-27T23:50");
   console.log(`CF files created since 2026-12-27T23:50: ${recent.length}`);
   for (const f of recent) {
-    console.log(`  recent keys: ${Object.keys(f).join(",")}`);
-    console.log(`  recent sample: ${JSON.stringify(f).slice(0, 600)}`);
-    break;
+    console.log(`  NEW: ${f.displayName} | ${f.fileName} | gameVersions=[${labels(f)}] | status=${f.status}`);
   }
-  const labels = (f) => (f.gameVersions || []).map((g) => g.Label || g.label || "").join(",");
-  for (const f of recent) console.log(`  NEW: ${f.displayName} | ${f.fileName} | gameVersions=[${labels(f)}] | status=${f.status}`);
   const checks = {
     "CF has 17 new files from this run": recent.length === 17,
     "CF has 1.8.9 Forge": files.some((f) => labels(f).split(",").includes("1.8.9") && /forge/i.test(labels(f)) && !/neoforge/i.test(labels(f))),
@@ -93,17 +86,17 @@ async function checkCurseForge() {
     if (!passed) process.exitCode = 1;
   }
   const expected = [
-    ["1.8.9 Forge", /3.1.0-beta+1.8.9/],
-    ["1.12.2", /3.1.0-beta+1.12.2/],
-    ["1.14.2 Fabric", /3.1.0-beta+1.14.2/],
-    ["1.14.4", /3.1.0-beta+1.14.4/],
-    ["1.15.2", /3.1.0-beta+1.15.2/],
-    ["1.16.5", /3.1.0-beta+1.16.5/],
-    ["Modern NeoForge", /3.1.0-beta-neoforge/],
-    ["Modern Fabric", /[Fabric] 3.1.0-beta-crossversion/],
-    ["Modern Fabric Modern", /[Fabric Modern]/],
-    ["Modern Forge legacy", /forge legacy/],
-    ["Modern Forge modern", /forge modern/],
+    ["1.8.9 Forge", /3\.1\.0-beta\+1\.8\.9/],
+    ["1.12.2", /3\.1\.0-beta\+1\.12\.2/],
+    ["1.14.2 Fabric", /3\.1\.0-beta\+1\.14\.2/],
+    ["1.14.4", /3\.1\.0-beta\+1\.14\.4/],
+    ["1.15.2", /3\.1\.0-beta\+1\.15\.2/],
+    ["1.16.5", /3\.1\.0-beta\+1\.16\.5/],
+    ["Modern NeoForge", /3\.1\.0-beta-neoforge/],
+    ["Modern Fabric", /\[Fabric\] 3\.1\.0-beta-crossversion/],
+    ["Modern Fabric Modern", /\[Fabric Modern\]/],
+    ["Modern Forge legacy", /3\.1\.0-beta-crossversion forge legacy/],
+    ["Modern Forge modern", /3\.1\.0-beta-crossversion forge modern/],
   ];
   console.log("CF expected version names:");
   for (const [name, re] of expected) {
