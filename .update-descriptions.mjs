@@ -274,7 +274,7 @@ async function updateModrinth() {
   checkText("source Modrinth body", md, mrRequired, mrForbidden);
   console.log(`source Modrinth body: chars=${md.length} lines=${md.split("\n").length}`);
 
-  const authHeaders = { Authorization: `Bearer ${mrToken}`, "User-Agent": USER_AGENT, Accept: "application/json" };
+  const authHeaders = { Authorization: mrToken, "User-Agent": USER_AGENT, Accept: "application/json" };
   const beforeState = await readModrinthProject("before", authHeaders);
   const before = beforeState.project;
   if (before) {
