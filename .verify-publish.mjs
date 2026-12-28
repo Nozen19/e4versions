@@ -78,12 +78,14 @@ async function checkCurseForge() {
     console.log(`  recent sample: ${JSON.stringify(f).slice(0, 600)}`);
     break;
   }
+  const labels = (f) => (f.gameVersions || []).map((g) => g.Label || g.label || "").join(",");
+  for (const f of recent) console.log(`  NEW: ${f.displayName} | ${f.fileName} | gameVersions=[${labels(f)}] | status=${f.status}`);
   const checks = {
-    "CF has 1.8.9 Forge": files.some((f) => /1\.8\.9/.test(names(f)) && /forge/i.test(names(f)) && !/neoforge/i.test(names(f))),
-    "CF has 1.21.1 NeoForge": files.some((f) => /1\.21\.1/.test(names(f)) && /neoforge/i.test(names(f))),
-    "CF has 1.14.2 Fabric": files.some((f) => /1\.14\.2/.test(names(f)) && /fabric/i.test(names(f))),
-    "CF has no Ornithe files": !files.some((f) => /ornithe/i.test(names(f))),
-    "CF has 1.21.1 NeoForge in gameVersions field": files.some((f) => JSON.stringify(f).toLowerCase().includes("neoforge")),
+    "CF has 17 new files from this run": recent.length === 17,
+    "CF has 1.8.9 Forge": files.some((f) => labels(f).split(",").includes("1.8.9") && /forge/i.test(labels(f)) && !/neoforge/i.test(labels(f))),
+    "CF has 1.21.1 NeoForge": files.some((f) => labels(f).split(",").includes("1.21.1") && /neoforge/i.test(labels(f))),
+    "CF has 1.14.2 Fabric": files.some((f) => labels(f).split(",").includes("1.14.2") && /fabric/i.test(labels(f))),
+    "CF has no Ornithe files": !files.some((f) => /ornithe/i.test(names(f)) || /ornithe/i.test(labels(f))),
   };
   console.log("CF checks:");
   for (const [name, passed] of Object.entries(checks)) {
@@ -91,20 +93,23 @@ async function checkCurseForge() {
     if (!passed) process.exitCode = 1;
   }
   const expected = [
-    ["1.8.8 Ornithe", /3\.1\.0-beta\+1\.8\.8/],
-    ["1.8.9 Forge", /3\.1\.0-beta\+1\.8\.9/],
-    ["1.9 Ornithe", /3\.1\.0-beta\+1\.9\b/],
-    ["1.9.4 Ornithe", /3\.1\.0-beta\+1\.9\.4/],
-    ["1.12.2", /3\.1\.0-beta\+1\.12\.2/],
-    ["1.14.2 Fabric", /3\.1\.0-beta\+1\.14\.2/],
-    ["1.14.x", /3\.1\.0-beta\+1\.14\.x/],
-    ["1.15.x", /3\.1\.0-beta\+1\.15\.x/],
-    ["1.16.x", /3\.1\.0-beta\+1\.16\.x/],
+    ["1.8.9 Forge", /3.1.0-beta+1.8.9/],
+    ["1.12.2", /3.1.0-beta+1.12.2/],
+    ["1.14.2 Fabric", /3.1.0-beta+1.14.2/],
+    ["1.14.4", /3.1.0-beta+1.14.4/],
+    ["1.15.2", /3.1.0-beta+1.15.2/],
+    ["1.16.5", /3.1.0-beta+1.16.5/],
+    ["Modern NeoForge", /3.1.0-beta-neoforge/],
+    ["Modern Fabric", /[Fabric] 3.1.0-beta-crossversion/],
+    ["Modern Fabric Modern", /[Fabric Modern]/],
+    ["Modern Forge legacy", /forge legacy/],
+    ["Modern Forge modern", /forge modern/],
   ];
   console.log("CF expected version names:");
   for (const [name, re] of expected) {
     const matches = files.filter((f) => re.test(names(f)));
     console.log(`  ${matches.length > 0 ? "PASS" : "MISSING"}: ${name} -> ${matches.map((f) => f.displayName).join(" ; ") || "(none)"}`);
+    if (matches.length === 0) process.exitCode = 1;
   }
 }
 
