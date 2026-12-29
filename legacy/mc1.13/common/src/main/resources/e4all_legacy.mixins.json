@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.7",
+  "package": "link.e4mc.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "BanCommandMixin",
+    "BanListCommandMixin",
+    "PardonCommandMixin",
+    "WhitelistCommandMixin",
+    "IntegratedServerMixin",
+    "CommandsMixin"
+  ],
+  "client": [
+    "PlayerListMixin",
+    "GuiShareToLanMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

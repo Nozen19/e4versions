@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "e4versions Legacy",
+  "description": "e4versions legacy fork: open a LAN world to anyone, with e4all P2P, ViaProxy cross-version guests and a vanilla join tunnel (Playit.gg, Bore, Pinggy, Serveo or P2P; no e4mc relays).",
+  "authors": [
+    "Nozen19",
+    "JustPixel",
+    "skyevg",
+    "xhyrom"
+  ],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/e4versions",
+    "sources": "https://github.com/Nozen19/e4versions"
+  },
+  "license": "MIT",
+  "icon": "assets/${mod_id}/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "link.e4mc.E4mcClientFabric"
+    ],
+    "voicechat": [
+      "link.e4all.voice.E4allVoicechatPlugin"
+    ]
+  },
+  "mixins": [
+    "e4all_legacy.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.14.19",
+    "minecraft": [
+      "1.17",
+      "1.17.1"
+    ]
+  }
+}

@@ -4,7 +4,9 @@ These isolated Gradle builds target Java 8 and use the upstream e4mc Retro platf
 
 | Exact Minecraft version supported | Loader artifacts |
 | --- | --- |
+| 1.3.2 | Ornithe |
 | 1.4.7 | Ornithe |
+| 1.5.2 | Ornithe |
 | 1.6.4 | Ornithe |
 | 1.7.10 (1.7.1-1.7.10 on Ornithe) | Ornithe |
 | 1.8.8 | Ornithe |
@@ -12,12 +14,14 @@ These isolated Gradle builds target Java 8 and use the upstream e4mc Retro platf
 | 1.9 | Ornithe |
 | 1.9.4 | Ornithe |
 | 1.12.2 | Forge, Ornithe |
+| 1.13.2 | Fabric, Forge, Ornithe |
 | 1.14.2 | Fabric |
 | 1.14.4 | Fabric, Forge, Quilt |
 | 1.15.2 | Fabric, Forge, Quilt |
 | 1.16.5 | Forge, Fabric, Quilt |
+| 1.17.1 | Fabric, Forge |
 
-Forge is supported on 1.8.9 and 1.12.2. Every other version below 1.12.2 uses Ornithe only. The 1.6.4 Ornithe build needs the Ornithe Standard Libraries mod (OSL) in `mods`. e4mc-retro has no 1.5.x branch, so there is no 1.5.2 build.
+Forge is supported on 1.8.9, 1.12.2, 1.13.2 and 1.17.1. Fabric is supported on 1.13.2, 1.14.x, 1.15.x, 1.16.x and 1.17.1. Versions below 1.8.9 use Ornithe only. The 1.6.4 Ornithe build needs the Ornithe Standard Libraries mod (OSL) in `mods`. The 1.3.2, 1.5.2 and 1.13.2 families use Calamus gen2 mappings on Ornithe.
 
 Build a family from its directory with `gradlew build` (Windows: `gradlew.bat build`). For example, run `cd legacy/mc1.12` followed by `gradlew.bat build`. The jars are written to the matching loader folder under `legacy/mc1.12/<loader>/build/libs/`; for example, the Forge jar is in `legacy/mc1.12/forge/build/libs/`. The checked-in source is adapted from [xhyrom/e4mc-retro](https://github.com/xhyrom/e4mc-retro) (Apache-2.0) and e4mc (MIT); retain their notices when redistributing. See [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) for the origins, versions and licenses of bundled binaries. Source: https://github.com/Nozen19/e4versions.
 
