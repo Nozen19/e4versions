@@ -3,7 +3,7 @@
   "id": "${mod_id}",
   "version": "${version}",
   "name": "e4versions (legacy 1.4.7)",
-  "description": "e4versions for Minecraft 1.4.7 (Ornithe). Open a LAN world to anyone, anywhere, with built-in cross-version guests and a vanilla join tunnel (router port mapping, Bore or Pinggy; no e4mc relays).",
+  "description": "e4versions for Minecraft 1.4.7 (Ornithe). Open a LAN world to anyone, anywhere, with built-in cross-version guests and a vanilla join tunnel (Playit.gg, Bore, Pinggy, Serveo or P2P; no e4mc relays).",
   "authors": [
     "Nozen19",
     "skyevg", "xhyrom"
@@ -25,6 +25,15 @@
   ],
   "depends": {
     "fabricloader": ">=0.14.19",
-    "minecraft": ["1.4.7"]
+    "minecraft": [
+      "1.4",
+      "1.4.1",
+      "1.4.2",
+      "1.4.3",
+      "1.4.4",
+      "1.4.5",
+      "1.4.6",
+      "1.4.7"
+    ]
   }
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.1.2-beta
+
+* Fixed the modern Open to LAN screen layout on small windows so Server Settings, Online Mode and Tunnel Mode no longer overlap the port field or the Start LAN World buttons.
+* Added Serveo TCP tunnels through the system `ssh` client (`serveo.net`, port 22). New config options: `serveoServer` and `serveoPort`.
+* Added Playit.gg support with unclaimed guest linking. Select Tunnel Mode: Playit.gg, open the printed `https://playit.gg/claim/<code>` link in a browser and continue as a guest; the guest agent key is saved to `playitSecretKey`. e4versions downloads the official Playit.gg `playitd` 2.1.1 agent with SHA-256 verification when no agent is installed. New config options: `playitSecretKey`, `playitAgentPath` and `playitAutoDownload`.
+* Changed the Auto tunnel order to Playit.gg, Bore, Pinggy, Serveo and then P2P (direct router port mapping). The Tunnel Mode button now cycles `auto` -> `playit` -> `bore` -> `pinggy` -> `serveo` -> `direct` (shown as P2P) -> `off`.
+* Added experimental built-in Geyser support for Fabric 1.20.5+ and NeoForge 1.21.1 only. Enable `geyserEnabled` to run a SHA-256 verified Geyser Standalone 2.13.0 build 1359 process for Bedrock clients on port `geyserPort` (default 19132: UDP for Bedrock gameplay and TCP for NetherNet WebRTC signaling). New config options: `geyserEnabled`, `geyserPort` and `autoDownloadGeyser`. Bedrock cross-play is experimental and was not tested with a real Bedrock client.
+* Widened version metadata and published game-version lists for the existing legacy families to list every patch release in their series: 1.4.x, 1.6.x, 1.7.x, 1.8.x, 1.9.x, 1.10.x, 1.11.x, 1.12.x, 1.14.x, 1.15.x and 1.16.x. The jars are still compiled against the base version of each family; other patch releases are not yet verified in-game. Builds for 1.3.x, 1.5.x, 1.13.x and 1.17.x are not included in this release.
+* Bumped all builds to 3.1.2-beta.
+
 ## 3.1.1-beta
 
 * Updated the mod icon/logo on every modern and legacy build.

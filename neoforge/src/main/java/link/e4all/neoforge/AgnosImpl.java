@@ -25,6 +25,10 @@ public class AgnosImpl {
         return FMLPaths.CONFIGDIR.get();
     }
 
+    public static boolean supportsGeyser() {
+        return true;
+    }
+
     public static Path jarPath() {
         var clazz = FMLLoader.class;
         try {

@@ -111,7 +111,7 @@ publishMods {
     require(publishVersion.length <= 32) { "Published version '$publishVersion' exceeds Modrinth's 32-character limit." }
     version = publishVersion
 
-    val versions = listOf(minecraftVersion)
+    val versions = listOf("1.7.1", "1.7.2", "1.7.3", "1.7.4", "1.7.5", "1.7.6", "1.7.7", "1.7.8", "1.7.9", "1.7.10")
 
     val modrinthToken = providers.gradleProperty("modrinth.token")
         .orElse(providers.environmentVariable("MODRINTH_TOKEN"))

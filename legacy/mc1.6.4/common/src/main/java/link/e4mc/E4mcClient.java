@@ -36,6 +36,21 @@ public class E4mcClient {
                         }
                     }
                 });
+        link.e4all.translate.LegacyTranslate.setNoticeConsumer(new java.util.function.Consumer<String>() {
+            @Override
+            public void accept(String message) {
+                if (Services.AGNOS.isClient()) {
+                    net.minecraft.client.Minecraft.getMinecraft().ingameGUI.getChatGUI()
+                            .printChatMessage("[e4versions] " + message);
+                }
+            }
+        });
+        link.e4all.translate.LegacyTranslate.setPlayitSecretSaver(new java.util.function.Consumer<String>() {
+            @Override
+            public void accept(String secret) {
+                Config.INSTANCE.playitSecretKey.setValue(secret);
+            }
+        });
         link.e4all.translate.ViaProxyServer.get().prefetchAsync();
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {

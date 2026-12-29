@@ -20,17 +20,26 @@ public class Config extends ReflectiveConfig {
     public final TrackedValue<Boolean> preventPauseWhileHosting = this.value(true);
     @Comment("Whether to enable Dialtone peer-to-peer connections as the host")
     public final TrackedValue<Boolean> dialtoneHostEnabled = this.value(true);
-    @Comment("Publish the LAN world so vanilla clients need no mod. Uses a router TCP port mapping when possible, then a Bore TCP tunnel, then a Pinggy TCP tunnel. No e4mc relays are used.")
+    @Comment("Publish the LAN world so vanilla clients need no mod. Uses Playit.gg when linked, then a Bore TCP tunnel, then a Pinggy TCP tunnel, then a Serveo TCP tunnel, then a direct P2P router TCP port mapping. No e4mc relays are used.")
     public final TrackedValue<Boolean> vanillaJoinEnabled = this.value(true);
-    @Comment("Vanilla join tunnel mode: auto (direct port mapping first, then bore.pub, then Pinggy), direct (router port mapping only), bore (Bore TCP tunnel), pinggy (SSH tunnel through free.pinggy.io), or off.")
+    @Comment("Vanilla join tunnel mode: auto (Playit.gg, then bore.pub, then Pinggy, then Serveo, then direct P2P router mapping), playit (Playit.gg only; links a guest account when needed), bore (Bore TCP tunnel), pinggy (SSH tunnel through free.pinggy.io), serveo (SSH tunnel through serveo.net), direct (P2P router port mapping only), or off.")
     public final TrackedValue<String> vanillaTunnelMode = this.value("auto");
     @Comment("Bore TCP tunnel server used for vanilla joins. Default is the public bore.pub server; you can also point this at a self-hosted Bore server.")
     public final TrackedValue<String> boreServer = this.value("bore.pub");
     @Comment("Bore TCP tunnel control port. The public Bore protocol uses 7835.")
     public final TrackedValue<Integer> borePort = this.value(7835);
-    @Comment("Pinggy SSH server used for the fallback TCP tunnel.")
+    @Comment("Pinggy SSH server used for the Pinggy TCP tunnel.")
     public final TrackedValue<String> pinggyServer = this.value("free.pinggy.io");
     public final TrackedValue<Integer> pinggyPort = this.value(443);
+    @Comment("Serveo SSH server used for the Serveo TCP tunnel. The default is serveo.net.")
+    public final TrackedValue<String> serveoServer = this.value("serveo.net");
+    public final TrackedValue<Integer> serveoPort = this.value(22);
+    @Comment("Playit.gg agent secret key (64 hex characters). Leave empty to link a Playit.gg guest account from the Playit.gg tunnel mode.")
+    public final TrackedValue<String> playitSecretKey = this.value("");
+    @Comment("Optional full path to a Playit.gg playitd agent executable. Leave empty to download the official Playit.gg agent (SHA-256 verified) into config/e4all/playit.")
+    public final TrackedValue<String> playitAgentPath = this.value("");
+    @Comment("Allow e4versions to download the Playit.gg agent from GitHub on first use (SHA-256 verified).")
+    public final TrackedValue<Boolean> playitAutoDownload = this.value(true);
     @Comment("Whether to enable Dialtone peer-to-peer connections as the player")
     public final TrackedValue<Boolean> dialtonePlayerEnabled = this.value(true);
     @Comment("Optional Mainline DHT lookup for short codes. OFF by default because enabling it publishes your host IP address.")
@@ -67,6 +76,12 @@ public class Config extends ReflectiveConfig {
     public final TrackedValue<Boolean> autoDownloadViaProxy = this.value(true);
     @Comment("Maximum memory (in MB) for the ViaProxy translation process (128-4096).")
     public final TrackedValue<Integer> viaProxyMemoryMb = this.value(512);
+    @Comment("Experimental built-in Geyser support for Fabric 1.20.5+ and NeoForge 1.21.1 only. Runs Geyser Standalone so Minecraft Bedrock players can join the LAN world over UDP on geyserPort.")
+    public final TrackedValue<Boolean> geyserEnabled = this.value(false);
+    @Comment("Bedrock UDP port used by the built-in Geyser Standalone server (1024-65535).")
+    public final TrackedValue<Integer> geyserPort = this.value(19132);
+    @Comment("Allow e4versions to download Geyser Standalone from GeyserMC on first use (SHA-256 verified).")
+    public final TrackedValue<Boolean> autoDownloadGeyser = this.value(true);
 
     @Comment("Whether to enable offline mode (disables Microsoft authentication for ALL LAN connections, including both tunneled and direct). Toggle via the 'Online Mode' button on the Open to LAN screen.")
     public final TrackedValue<Boolean> offlineMode = this.value(false);

@@ -3,7 +3,7 @@
   "id": "${mod_id}",
   "version": "${version}",
   "name": "e4versions Legacy",
-  "description": "e4versions legacy fork: open a LAN world to anyone, with e4all P2P, ViaProxy cross-version guests and a vanilla join tunnel (router port mapping, Bore or Pinggy; no e4mc relays).",
+  "description": "e4versions legacy fork: open a LAN world to anyone, with e4all P2P, ViaProxy cross-version guests and a vanilla join tunnel (Playit.gg, Bore, Pinggy, Serveo or P2P; no e4mc relays).",
   "authors": [
     "Nozen19",
     "JustPixel",
@@ -29,6 +29,10 @@
   "depends": {
     "fabricloader": ">=0.14.19",
     "minecraft": [
+      "1.9",
+      "1.9.1",
+      "1.9.2",
+      "1.9.3",
       "1.9.4"
     ]
   }

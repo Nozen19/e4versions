@@ -51,12 +51,20 @@ public final class LegacyCrossVersion {
             String mode = options.vanillaTunnelMode == null ? "auto" : options.vanillaTunnelMode.trim();
             if (port > 0 && options.vanillaJoinEnabled && !mode.isEmpty() && !mode.equalsIgnoreCase("off")) {
                 final int fallbackPort = port;
+                final VanillaTunnel.Settings settings = new VanillaTunnel.Settings();
+                settings.mode = mode;
+                settings.boreServer = options.boreServer;
+                settings.borePort = options.borePort;
+                settings.pinggyServer = options.pinggyServer;
+                settings.pinggyPort = options.pinggyPort;
+                settings.serveoServer = options.serveoServer;
+                settings.serveoPort = options.serveoPort;
+                settings.playitSecretKey = options.playitSecretKey;
+                settings.playitAgentPath = options.playitAgentPath;
+                settings.playitAutoDownload = options.playitAutoDownload;
+                settings.playitDir = LegacyTranslate.rootDir().resolve("playit").toString();
                 VanillaTunnel created = new VanillaTunnel(
-                        mode,
-                        options.boreServer,
-                        options.borePort,
-                        options.pinggyServer,
-                        options.pinggyPort,
+                        settings,
                         new IntSupplier() {
                             @Override
                             public int getAsInt() {
@@ -73,6 +81,24 @@ public final class LegacyCrossVersion {
                             @Override
                             public void accept(String reason) {
                                 LOGGER.warn("e4versions: vanilla join tunnel unavailable: {}", reason);
+                                LegacyTranslate.notifyNotice("Vanilla join tunnel unavailable: " + reason);
+                            }
+                        },
+                        new Consumer<String>() {
+                            @Override
+                            public void accept(String message) {
+                                LOGGER.info("e4versions: {}", message);
+                                LegacyTranslate.notifyNotice(message);
+                            }
+                        },
+                        new Consumer<String>() {
+                            @Override
+                            public void accept(String secret) {
+                                if (LegacyTranslate.savePlayitSecret(secret)) {
+                                    LOGGER.info("e4versions: saved the Playit.gg guest agent key to the config");
+                                } else {
+                                    LOGGER.warn("e4versions: could not save the Playit.gg guest agent key");
+                                }
                             }
                         },
                         new Consumer<String>() {

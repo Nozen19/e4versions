@@ -16,4 +16,8 @@ public class Agnos {
     public static Path jarPath() {
         return AgnosImpl.jarPath();
     }
+
+    public static boolean supportsGeyser() {
+        return AgnosImpl.supportsGeyser();
+    }
 }

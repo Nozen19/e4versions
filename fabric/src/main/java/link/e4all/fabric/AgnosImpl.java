@@ -18,4 +18,8 @@ public class AgnosImpl {
     public static Path jarPath() {
         return FabricLoader.getInstance().getModContainer(E4allClient.MOD_ID).get().getOrigin().getPaths().get(0);
     }
+
+    public static boolean supportsGeyser() {
+        return link.e4all.Agnos.supportsGeyser();
+    }
 }

@@ -9,7 +9,7 @@ displayName = "e4versions"
 logoFile = "e4all_icon.png"
 credits = "skyevg (Original e4mc infrastructure)"
 authors = "Nozen19, JustPixel"
-description = "e4versions fork of e4all: open a LAN world to anyone, even with offline accounts. Built-in ViaProxy cross-version support, a relay-free vanilla join tunnel (router port mapping, Bore or Pinggy), and e4all P2P/code compatibility."
+description = "e4versions fork of e4all: open a LAN world to anyone, even with offline accounts. Built-in ViaProxy cross-version support, a relay-free vanilla join tunnel (Playit.gg, Bore, Pinggy, Serveo or P2P), and e4all P2P/code compatibility."
 
 [[mixins]]
 config = "e4all.mixins.json"

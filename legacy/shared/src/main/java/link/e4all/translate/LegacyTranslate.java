@@ -19,6 +19,11 @@ public final class LegacyTranslate {
         public final int borePort;
         public final String pinggyServer;
         public final int pinggyPort;
+        public final String serveoServer;
+        public final int serveoPort;
+        public final String playitSecretKey;
+        public final String playitAgentPath;
+        public final boolean playitAutoDownload;
         public final boolean crossVersionTranslation;
         public final boolean autoDownloadViaProxy;
         public final int viaProxyMemoryMb;
@@ -33,6 +38,11 @@ public final class LegacyTranslate {
                 int borePort,
                 String pinggyServer,
                 int pinggyPort,
+                String serveoServer,
+                int serveoPort,
+                String playitSecretKey,
+                String playitAgentPath,
+                boolean playitAutoDownload,
                 boolean crossVersionTranslation,
                 boolean autoDownloadViaProxy,
                 int viaProxyMemoryMb,
@@ -46,6 +56,11 @@ public final class LegacyTranslate {
             this.borePort = borePort;
             this.pinggyServer = pinggyServer;
             this.pinggyPort = pinggyPort;
+            this.serveoServer = serveoServer;
+            this.serveoPort = serveoPort;
+            this.playitSecretKey = playitSecretKey;
+            this.playitAgentPath = playitAgentPath;
+            this.playitAutoDownload = playitAutoDownload;
             this.crossVersionTranslation = crossVersionTranslation;
             this.autoDownloadViaProxy = autoDownloadViaProxy;
             this.viaProxyMemoryMb = viaProxyMemoryMb;
@@ -61,6 +76,8 @@ public final class LegacyTranslate {
 
     private static volatile OptionsProvider optionsProvider;
     private static volatile Consumer<String> domainConsumer;
+    private static volatile Consumer<String> noticeConsumer;
+    private static volatile Consumer<String> playitSecretSaver;
     private static volatile Path configDir;
 
     private LegacyTranslate() {
@@ -70,6 +87,27 @@ public final class LegacyTranslate {
         configDir = dir;
         optionsProvider = provider;
         LegacyTranslate.domainConsumer = domainConsumer;
+    }
+
+    public static void setNoticeConsumer(Consumer<String> consumer) {
+        noticeConsumer = consumer;
+    }
+
+    public static void setPlayitSecretSaver(Consumer<String> saver) {
+        playitSecretSaver = saver;
+    }
+
+    public static boolean savePlayitSecret(String secret) {
+        Consumer<String> saver = playitSecretSaver;
+        if (saver == null || secret == null) {
+            return false;
+        }
+        try {
+            saver.accept(secret);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     public static Options options() {
@@ -90,6 +128,11 @@ public final class LegacyTranslate {
                 7835,
                 "free.pinggy.io",
                 443,
+                "serveo.net",
+                22,
+                "",
+                "",
+                true,
                 true,
                 true,
                 512,
@@ -99,7 +142,7 @@ public final class LegacyTranslate {
         );
     }
 
-    public static final String[] TUNNEL_MODES = {"auto", "bore", "pinggy", "direct", "off"};
+    public static final String[] TUNNEL_MODES = {"auto", "playit", "bore", "pinggy", "serveo", "direct", "off"};
 
     public static String normalizeTunnelMode(String mode) {
         if (mode == null) {
@@ -126,14 +169,20 @@ public final class LegacyTranslate {
 
     public static String tunnelModeButtonLabel(String current) {
         String mode = normalizeTunnelMode(current);
+        if ("playit".equals(mode)) {
+            return "Tunnel Mode: Playit.gg";
+        }
         if ("bore".equals(mode)) {
             return "Tunnel Mode: Bore";
         }
         if ("pinggy".equals(mode)) {
             return "Tunnel Mode: Pinggy";
         }
+        if ("serveo".equals(mode)) {
+            return "Tunnel Mode: Serveo";
+        }
         if ("direct".equals(mode)) {
-            return "Tunnel Mode: Direct";
+            return "Tunnel Mode: P2P";
         }
         if ("off".equals(mode)) {
             return "Tunnel Mode: Off";
@@ -163,6 +212,16 @@ public final class LegacyTranslate {
         if (consumer != null && domain != null) {
             try {
                 consumer.accept(domain);
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    public static void notifyNotice(String message) {
+        Consumer<String> consumer = noticeConsumer;
+        if (consumer != null && message != null) {
+            try {
+                consumer.accept(message);
             } catch (Throwable ignored) {
             }
         }

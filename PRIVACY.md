@@ -18,11 +18,19 @@ If direct P2P port mapping is enabled, e4versions also talks to your router usin
 
 To let vanilla Minecraft clients join without a mod, e4versions publishes a local TCP port:
 
-- **Direct router port mapping:** e4versions asks your router (UPnP IGD, NAT-PMP or PCP) to map a TCP port, and prints your public IPv4 address and port in chat. Traffic goes directly to your machine; no third-party service is involved. The mapping is removed when hosting stops, with a 24-hour lease.
-- **Bore tunnel:** If no direct mapping works (for example behind CGNAT), e4versions opens a Bore TCP tunnel through `bore.pub` (port 7835). Guest connections then pass through that Bore server under the server operator's terms. No Bore binary is bundled. Modern builds let you change the server with `boreServer` and `borePort` in the config, including to a self-hosted Bore server; legacy builds use `bore.pub:7835`.
-- **Pinggy fallback:** If Bore fails too, e4versions runs the system OpenSSH `ssh` client to open a reverse TCP tunnel through Pinggy (`free.pinggy.io`). Guest connections then pass through Pinggy's servers under Pinggy's terms (https://pinggy.io). No Pinggy binary is bundled. The free tunnel expires after 60 minutes and e4versions reconnects with a new address.
+In `auto` mode e4versions tries these methods in order: Playit.gg, Bore, Pinggy, Serveo, then a direct P2P router mapping.
 
-You can disable or choose these modes with `vanillaJoinEnabled` and `vanillaTunnelMode` (`auto`, `direct`, `bore`, `pinggy`, `off`).
+- **Playit.gg (first):** If a Playit.gg guest agent key is saved, e4versions talks to the Playit.gg API (`api.playit.gg`) and runs the official `playitd` agent (downloaded with SHA-256 verification when missing). Guest connections pass through Playit.gg under Playit.gg's terms (https://playit.gg). If no key is saved, e4versions prints a `https://playit.gg/claim/<code>` link; opening it in a browser and continuing as a guest links the account and saves the agent key in `playitSecretKey`. Auto skips Playit.gg when no key is saved.
+- **Bore tunnel (second):** e4versions opens a Bore TCP tunnel through `bore.pub` (port 7835). Guest connections then pass through that Bore server under the server operator's terms. No Bore binary is bundled. You can change the server with `boreServer` and `borePort` in the config, including to a self-hosted Bore server.
+- **Pinggy tunnel (third):** e4versions runs the system OpenSSH `ssh` client to open a reverse TCP tunnel through Pinggy (`free.pinggy.io`). Guest connections then pass through Pinggy's servers under Pinggy's terms (https://pinggy.io). No Pinggy binary is bundled. The free tunnel expires after 60 minutes and e4versions reconnects with a new address.
+- **Serveo tunnel (fourth):** e4versions runs the system OpenSSH `ssh` client to open a reverse TCP tunnel through Serveo (`serveo.net`, port 22). Guest connections then pass through Serveo's servers under Serveo's terms (https://serveo.net). Serveo public TCP needs a free Serveo account with your SSH public key added in the Serveo console. No Serveo binary is bundled.
+- **P2P direct router port mapping (last):** e4versions asks your router (UPnP IGD, NAT-PMP or PCP) to map a TCP port, and prints your public IPv4 address and port in chat. Traffic goes directly to your machine; no third-party service is involved. The mapping is removed when hosting stops, with a 24-hour lease.
+
+You can disable or choose these modes with `vanillaJoinEnabled` and `vanillaTunnelMode` (`auto`, `playit`, `bore`, `pinggy`, `serveo`, `direct`, `off`).
+
+## Optional Geyser Bedrock cross-play (Fabric 1.20.5+ and NeoForge 1.21.1 only)
+
+When `geyserEnabled` is true, e4versions downloads Geyser Standalone 2.13.0 build 1359 from `download.geysermc.org` (SHA-256 verified) into the config folder and runs it as a local Java process. Geyser opens a listening port (`geyserPort`, default 19132) for Bedrock clients and connects locally to the LAN/ViaProxy port. Bedrock connections and NetherNet WebRTC signaling pass through Geyser locally; the host also needs to make `geyserPort` reachable (UDP for Bedrock gameplay and TCP for NetherNet signaling, for example through your router).
 
 ## P2P invite-code and signaling workers (enabled by default for e4all compatibility)
 

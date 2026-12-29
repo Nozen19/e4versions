@@ -24,6 +24,10 @@ public class AgnosImpl {
         return FMLPaths.CONFIGDIR.get();
     }
 
+    public static boolean supportsGeyser() {
+        return false;
+    }
+
     public static Path jarPath() {
         try {
             Class<?> lml = Class.forName("net.minecraftforge.fml.loading.LoadingModList");

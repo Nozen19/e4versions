@@ -19,5 +19,10 @@ public class Agnos {
     public static Path jarPath() {
         return null;
     }
+
+    @ExpectPlatform
+    public static boolean supportsGeyser() {
+        return false;
+    }
 }
 

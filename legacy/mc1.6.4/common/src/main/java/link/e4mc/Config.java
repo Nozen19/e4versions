@@ -38,9 +38,9 @@ public class Config extends ReflectiveConfig {
         Config.class
     );
 
-    @Comment("Publish the LAN world so vanilla clients need no mod. Uses a router TCP port mapping when possible, then a Bore TCP tunnel (bore.pub), then a Pinggy TCP tunnel. No e4mc relays are used.")
+    @Comment("Publish the LAN world so vanilla clients need no mod. Uses Playit.gg when linked, then a Bore TCP tunnel (bore.pub), then a Pinggy TCP tunnel, then a Serveo TCP tunnel, then a direct P2P router TCP port mapping. No e4mc relays are used.")
     public final TrackedValue<Boolean> vanillaJoinEnabled = this.value(true);
-    @Comment("Vanilla join tunnel mode: auto (direct port mapping first, then Bore, then Pinggy), direct (router port mapping only), bore (Bore TCP tunnel), pinggy (SSH tunnel through Pinggy), or off. Use the Tunnel Mode button on the Open to LAN screen to change this.")
+    @Comment("Vanilla join tunnel mode: auto (Playit.gg, then Bore, then Pinggy, then Serveo, then direct P2P router mapping), playit (Playit.gg only), bore (Bore TCP tunnel), pinggy (SSH tunnel through Pinggy), serveo (SSH tunnel through Serveo), direct (P2P router port mapping only), or off. Use the Tunnel Mode button on the Open to LAN screen to change this.")
     public final TrackedValue<String> vanillaTunnelMode = this.value("auto");
     @Comment("Bore TCP tunnel server used for vanilla joins. The default is the public bore.pub server; point this at a self-hosted Bore server if you run one.")
     public final TrackedValue<String> boreServer = this.value("bore.pub");
@@ -49,6 +49,16 @@ public class Config extends ReflectiveConfig {
     @Comment("Pinggy SSH server used for the fallback TCP tunnel.")
     public final TrackedValue<String> pinggyServer = this.value("free.pinggy.io");
     public final TrackedValue<Integer> pinggyPort = this.value(443);
+    @Comment("Serveo SSH server used for the Serveo TCP tunnel.")
+    public final TrackedValue<String> serveoServer = this.value("serveo.net");
+    @Comment("Serveo SSH port. The default is 22.")
+    public final TrackedValue<Integer> serveoPort = this.value(22);
+    @Comment("Playit.gg agent secret key (64 hex characters). Leave empty to link a Playit.gg guest account from the Playit.gg tunnel mode.")
+    public final TrackedValue<String> playitSecretKey = this.value("");
+    @Comment("Optional full path to a Playit.gg playitd agent executable. Leave empty to download the official agent (SHA-256 verified) into config/e4all/playit.")
+    public final TrackedValue<String> playitAgentPath = this.value("");
+    @Comment("Allow e4versions to download the Playit.gg agent from GitHub on first use (SHA-256 verified).")
+    public final TrackedValue<Boolean> playitAutoDownload = this.value(true);
     @Comment("Allow guests on older or newer Minecraft versions to join by running ViaProxy (ViaVersion + ViaBackwards) in front of the LAN world.")
     public final TrackedValue<Boolean> crossVersionTranslation = this.value(true);
     @Comment("Allow e4all to download ViaProxy from GitHub on first use (SHA-256 verified). If disabled, put ViaProxy-3.5.1.jar into config/e4all/viaproxy manually.")
@@ -71,6 +81,11 @@ public class Config extends ReflectiveConfig {
                 INSTANCE.borePort.value(),
                 INSTANCE.pinggyServer.value(),
                 INSTANCE.pinggyPort.value(),
+                INSTANCE.serveoServer.value(),
+                INSTANCE.serveoPort.value(),
+                INSTANCE.playitSecretKey.value(),
+                INSTANCE.playitAgentPath.value(),
+                INSTANCE.playitAutoDownload.value(),
                 INSTANCE.crossVersionTranslation.value(),
                 INSTANCE.autoDownloadViaProxy.value(),
                 INSTANCE.viaProxyMemoryMb.value(),

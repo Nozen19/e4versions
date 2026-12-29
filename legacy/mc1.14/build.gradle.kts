@@ -112,7 +112,7 @@ publishMods {
     require(publishVersion.length <= 32) { "Published version '$publishVersion' exceeds Modrinth's 32-character limit." }
     version = publishVersion
 
-    val versions = listOf(minecraftVersion)
+    val versions = listOf("1.14", "1.14.1", "1.14.2", "1.14.3", "1.14.4")
 
     val curseforgeToken = providers.gradleProperty("curseforge.token")
         .orElse(providers.environmentVariable("CURSEFORGE_TOKEN"))

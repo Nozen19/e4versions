@@ -50,6 +50,18 @@ public class E4mcClient {
                         sendClientMessage(new ChatComponentText("[e4versions] No mod needed for guests. Vanilla Minecraft can join at " + domain + "."));
                     }
                 });
+        link.e4all.translate.LegacyTranslate.setNoticeConsumer(new java.util.function.Consumer<String>() {
+            @Override
+            public void accept(String message) {
+                sendClientMessage(new ChatComponentText("[e4versions] " + message));
+            }
+        });
+        link.e4all.translate.LegacyTranslate.setPlayitSecretSaver(new java.util.function.Consumer<String>() {
+            @Override
+            public void accept(String secret) {
+                Config.INSTANCE.playitSecretKey.setValue(secret);
+            }
+        });
         link.e4all.translate.ViaProxyServer.get().prefetchAsync();
         migrateRetiredInviteCodeUrl();
         link.e4all.UuidFixer.configure(Services.AGNOS.configDir(), null);

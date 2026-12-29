@@ -76,6 +76,7 @@ public final class SessionManager {
                     + "owns the tunnel and has a player in it (login ready timeout: {} ms)", readyTimeout);
             created.startAsync();
             startVanillaTunnel(localPort);
+            startGeyser(localPort);
             return true;
         }
     }
@@ -83,35 +84,80 @@ public final class SessionManager {
     private static void startVanillaTunnel(final int localPort) {
         stopVanillaTunnel();
         boolean enabled = false;
-        String mode = "auto";
-        String boreServer = "bore.pub";
-        int borePort = 7835;
-        String pinggyServer = "free.pinggy.io";
-        int pinggyPort = 443;
+        VanillaTunnel.Settings settings = new VanillaTunnel.Settings();
         try {
             enabled = Config.INSTANCE.vanillaJoinEnabled.value();
-            mode = Config.INSTANCE.vanillaTunnelMode.value();
-            boreServer = Config.INSTANCE.boreServer.value();
-            borePort = Config.INSTANCE.borePort.value();
-            pinggyServer = Config.INSTANCE.pinggyServer.value();
-            pinggyPort = Config.INSTANCE.pinggyPort.value();
+            settings.mode = Config.INSTANCE.vanillaTunnelMode.value();
+            settings.boreServer = Config.INSTANCE.boreServer.value();
+            settings.borePort = Config.INSTANCE.borePort.value();
+            settings.pinggyServer = Config.INSTANCE.pinggyServer.value();
+            settings.pinggyPort = Config.INSTANCE.pinggyPort.value();
+            settings.serveoServer = Config.INSTANCE.serveoServer.value();
+            settings.serveoPort = Config.INSTANCE.serveoPort.value();
+            settings.playitSecretKey = Config.INSTANCE.playitSecretKey.value();
+            settings.playitAgentPath = Config.INSTANCE.playitAgentPath.value();
+            settings.playitAutoDownload = Config.INSTANCE.playitAutoDownload.value();
+            java.nio.file.Path configDir = Agnos.configDir();
+            if (configDir != null) {
+                settings.playitDir = configDir.resolve("e4all").resolve("playit").toString();
+            }
         } catch (Throwable ignored) {}
+        String mode = settings.mode;
         if (!enabled || mode == null || mode.trim().isEmpty() || mode.trim().equalsIgnoreCase("off")) {
             return;
         }
         VanillaTunnel tunnel = new VanillaTunnel(
-                mode,
-                boreServer,
-                borePort,
-                pinggyServer,
-                pinggyPort,
+                settings,
                 () -> resolveVanillaTargetPort(localPort),
                 address -> notifyVanillaAddress(address),
                 reason -> notifyVanillaFailure(reason),
+                message -> notifyTunnelNotice(message),
+                secret -> savePlayitSecret(secret),
                 message -> E4allClient.LOGGER.info(message)
         );
         vanillaTunnel = tunnel;
         tunnel.startAsync();
+    }
+
+    private static void savePlayitSecret(String secret) {
+        try {
+            Config.INSTANCE.playitSecretKey.setValue(secret, true);
+            E4allClient.LOGGER.info("e4versions: saved the Playit.gg guest agent key to the config");
+        } catch (Throwable t) {
+            E4allClient.LOGGER.warn("e4versions: could not save the Playit.gg guest agent key", t);
+        }
+    }
+
+    private static void notifyTunnelNotice(String message) {
+        if (!Agnos.isClient()) {
+            return;
+        }
+        try {
+            Mirror.addMessage(Mirror.style(
+                    Mirror.literal("[e4versions] " + message),
+                    ChatFormatting.GOLD, null, null, null));
+        } catch (Throwable t) {
+            E4allClient.LOGGER.debug("e4all: could not send tunnel notice", t);
+        }
+    }
+
+    private static void startGeyser(final int localPort) {
+        try {
+            if (link.e4all.translate.GeyserManager.isEnabled()) {
+                link.e4all.translate.GeyserManager.get().startAsync(() -> resolveVanillaTargetPort(localPort));
+            } else {
+                link.e4all.translate.GeyserManager.get().stop();
+            }
+        } catch (Throwable t) {
+            E4allClient.LOGGER.warn("e4versions geyser: could not start: {}", t.getMessage());
+        }
+    }
+
+    private static void stopGeyser() {
+        try {
+            link.e4all.translate.GeyserManager.get().stop();
+        } catch (Throwable ignored) {
+        }
     }
 
     private static int resolveVanillaTargetPort(int localPort) {
@@ -195,6 +241,7 @@ public final class SessionManager {
             }
             session = null;
             stopVanillaTunnel();
+            stopGeyser();
             try { ViaTranslationServer.get().stop(); } catch (Throwable ignored) {}
             try { link.e4all.voice.HostVoiceNegotiator.INSTANCE.stop(); } catch (Throwable ignored) {}
             LOCK.notifyAll();
@@ -210,6 +257,7 @@ public final class SessionManager {
                     current.stop();
                 }
                 stopVanillaTunnel();
+                stopGeyser();
                 if (active) {
                     try { ViaTranslationServer.get().stop(); } catch (Throwable ignored) {}
                     try { link.e4all.voice.HostVoiceNegotiator.INSTANCE.stop(); } catch (Throwable ignored) {}
@@ -243,6 +291,7 @@ public final class SessionManager {
             session = restarted;
             restarted.startAsync();
             startVanillaTunnel(port);
+            startGeyser(port);
             return true;
         }
     }

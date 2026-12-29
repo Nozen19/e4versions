@@ -61,11 +61,17 @@ public final class ScreenWidgetHelper {
         String mode = normalizeTunnelMode(Config.INSTANCE.vanillaTunnelMode.value());
         String key;
         switch (mode) {
+            case "playit":
+                key = "text.e4all_minecraft.tunnelModePlayit";
+                break;
             case "bore":
                 key = "text.e4all_minecraft.tunnelModeBore";
                 break;
             case "pinggy":
                 key = "text.e4all_minecraft.tunnelModePinggy";
+                break;
+            case "serveo":
+                key = "text.e4all_minecraft.tunnelModeServeo";
                 break;
             case "direct":
                 key = "text.e4all_minecraft.tunnelModeDirect";
@@ -87,8 +93,8 @@ public final class ScreenWidgetHelper {
             return "auto";
         }
         String normalized = mode.trim().toLowerCase(java.util.Locale.ROOT);
-        if (normalized.equals("bore") || normalized.equals("pinggy")
-                || normalized.equals("direct") || normalized.equals("off")) {
+        if (normalized.equals("playit") || normalized.equals("bore") || normalized.equals("pinggy")
+                || normalized.equals("serveo") || normalized.equals("direct") || normalized.equals("off")) {
             return normalized;
         }
         return "auto";
@@ -98,12 +104,18 @@ public final class ScreenWidgetHelper {
         String next;
         switch (normalizeTunnelMode(Config.INSTANCE.vanillaTunnelMode.value())) {
             case "auto":
+                next = "playit";
+                break;
+            case "playit":
                 next = "bore";
                 break;
             case "bore":
                 next = "pinggy";
                 break;
             case "pinggy":
+                next = "serveo";
+                break;
+            case "serveo":
                 next = "direct";
                 break;
             case "direct":

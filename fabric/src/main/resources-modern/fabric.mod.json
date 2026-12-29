@@ -3,7 +3,7 @@
   "id": "e4all",
   "version": "${version}+modern",
   "name": "e4versions",
-  "description": "e4versions fork of e4all: open a LAN world to anyone, including vanilla clients. Embeds ViaProxy for cross-version guests. Vanilla join uses a direct router port mapping, a Bore TCP tunnel (bore.pub), or Pinggy. P2P and invite codes work with e4all users; no e4mc relays.",
+  "description": "e4versions fork of e4all: open a LAN world to anyone, including vanilla clients. Embeds ViaProxy for cross-version guests. Vanilla join uses Playit.gg, Bore, Pinggy, Serveo, or a direct P2P router mapping, plus optional experimental Geyser Bedrock cross-play on 1.20.5+. P2P and invite codes work with e4all users; no e4mc relays.",
   "authors": [
     "Nozen19",
     "JustPixel"
