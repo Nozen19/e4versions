@@ -124,43 +124,115 @@ public final class ScreenWidgetHelper {
                 break;
             }
         }
-        int base = portField != null
-                ? portField.getY() + portField.getHeight() + 6
-                : screen.height - 75 - 48;
+        if (portField != null) {
+            return lanScreenRows(screen, portField);
+        }
         // Server Settings, Online Mode and Tunnel Mode are stacked in three rows.
         // Squeeze the stack upward when the window is too short for all three rows.
+        int base = screen.height - 75 - 48;
         int bottom = screen.height - 20 - 28;
         int tunnelY = Math.min(base + 48, bottom);
         int onlineY = Math.min(base + 24, tunnelY - 24);
         int settingsY = Math.min(base, onlineY - 24);
-        if (portField != null && settingsY < base) {
-            if (onlineY < portField.getY() + portField.getHeight()) {
-                // Not enough room below the port field even for two rows: put
-                // Server Settings and Online Mode just above the port field.
-                onlineY = portField.getY() - 20;
-                settingsY = portField.getY() - 40;
-            } else {
-                // Put Server Settings in the free row above the port field.
-                settingsY = portField.getY() - 20 - 6;
-            }
-        }
         return new int[]{
                 Math.max(4, settingsY),
                 Math.max(4, onlineY),
-                Math.max(4, tunnelY)
+                Math.max(4, tunnelY),
+                20
         };
+    }
+
+    private static int[] lanScreenRows(Screen screen, EditBox portField) {
+        int portTop = portField.getY();
+        int portBottom = portTop + portField.getHeight();
+        int startTop = screen.height - 28;
+
+        // Three full-size rows below the port field fit with normal spacing.
+        int bottomRowY = Math.min(portBottom + 6 + 48, startTop - 20);
+        int onlineY = bottomRowY - 24;
+        int settingsY = onlineY - 24;
+        if (settingsY >= portBottom + 2) {
+            return new int[]{
+                    Math.max(4, settingsY),
+                    Math.max(4, onlineY),
+                    Math.max(4, bottomRowY),
+                    20
+            };
+        }
+
+        // Window is short: Server Settings goes in the free row above the port
+        // number label (the vanilla label is drawn at portTop - 18). Online Mode
+        // and Tunnel Mode go below the port field and shrink when needed so they
+        // never cover the label, the port field or the Start LAN World buttons.
+        int availableBelow = startTop - portBottom;
+        int rowH = 20;
+        int onlineBelowY;
+        int tunnelBelowY;
+        if (availableBelow >= 50) {
+            onlineBelowY = portBottom + 6;
+            tunnelBelowY = onlineBelowY + 24;
+        } else if (availableBelow >= 42) {
+            onlineBelowY = portBottom;
+            tunnelBelowY = onlineBelowY + 20 + Math.min(4, availableBelow - 40);
+        } else {
+            rowH = Math.max(4, (availableBelow - 2) / 2);
+            int gap = Math.max(0, availableBelow - rowH * 2);
+            onlineBelowY = portBottom;
+            tunnelBelowY = onlineBelowY + rowH + gap;
+        }
+        settingsY = portTop - 20 - rowH;
+        return new int[]{
+                Math.max(4, settingsY),
+                Math.max(4, onlineBelowY),
+                Math.max(4, tunnelBelowY),
+                rowH
+        };
+    }
+
+    private static void setButtonHeight(Button button, int height) {
+        if (button.getHeight() == height) {
+            return;
+        }
+        try {
+            button.setHeight(height);
+            return;
+        } catch (Throwable ignored) {
+            // Minecraft before 1.20.2 has no setHeight method.
+        }
+        Class<?> type = button.getClass();
+        while (type != null && type != Object.class) {
+            for (String name : new String[]{"height", "field_22759", "f_93619_"}) {
+                try {
+                    java.lang.reflect.Field field = type.getDeclaredField(name);
+                    if (field.getType() != int.class) {
+                        continue;
+                    }
+                    field.setAccessible(true);
+                    field.setInt(button, height);
+                    return;
+                } catch (NoSuchFieldException ignored) {
+                } catch (Throwable e) {
+                    E4allClient.LOGGER.warn("e4all: could not resize button to " + height + " px", e);
+                    return;
+                }
+            }
+            type = type.getSuperclass();
+        }
     }
 
     public static Object updateOrCreateOnlineModeButton(Screen screen, Object currentButton, String screenName) {
         try {
-            int buttonW = 200, buttonH = 20;
+            int buttonW = 200;
             int centerX = screen.width / 2 - buttonW / 2;
-            int y = rowYs(screen)[1];
+            int[] rows = rowYs(screen);
+            int y = rows[1];
+            int buttonH = rows[3];
 
             if (currentButton instanceof Button b && screen.children().contains(b)) {
                 b.setX(centerX);
                 b.setY(y);
                 b.setWidth(buttonW);
+                setButtonHeight(b, buttonH);
                 b.setMessage(getOnlineModeButtonText());
                 applyOnlineModeTooltip(b);
                 return b;
@@ -183,14 +255,17 @@ public final class ScreenWidgetHelper {
 
     public static Object updateOrCreateTunnelModeButton(Screen screen, Object currentButton, String screenName) {
         try {
-            int buttonW = 200, buttonH = 20;
+            int buttonW = 200;
             int centerX = screen.width / 2 - buttonW / 2;
-            int y = rowYs(screen)[2];
+            int[] rows = rowYs(screen);
+            int y = rows[2];
+            int buttonH = rows[3];
 
             if (currentButton instanceof Button b && screen.children().contains(b)) {
                 b.setX(centerX);
                 b.setY(y);
                 b.setWidth(buttonW);
+                setButtonHeight(b, buttonH);
                 b.setMessage(getTunnelModeButtonText());
                 return b;
             }
@@ -290,15 +365,18 @@ public final class ScreenWidgetHelper {
 
     public static Object updateOrCreateServerSettingsButton(Screen screen, Object currentButton, String screenName) {
         try {
-            int buttonW = 200, buttonH = 20;
+            int buttonW = 200;
             int centerX = screen.width / 2 - buttonW / 2;
-            int y = rowYs(screen)[0];
+            int[] rows = rowYs(screen);
+            int y = rows[0];
+            int buttonH = rows[3];
             int x = centerX;
 
             if (currentButton instanceof Button b && screen.children().contains(b)) {
                 b.setX(x);
                 b.setY(y);
                 b.setWidth(buttonW);
+                setButtonHeight(b, buttonH);
                 return b;
             }
 
