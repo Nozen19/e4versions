@@ -170,24 +170,6 @@ publishMods {
         requires("fabric-api")
     }
 
-    modrinth("modrinthFabric") {
-        from(mrOptions)
-
-        val proj = project(":fabric")
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.asJar.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4versions Legacy Fabric ${modVersion}+${minecraftVersion}"
-
-        modLoaders.add("fabric")
-
-        requires("fabric-api")
-    }
-
     modrinth("modrinthForge") {
         from(mrOptions)
 
@@ -223,7 +205,9 @@ publishMods {
     }
 }
 
-val orderedPublishTaskNames = listOf("publishCurseforgeForge", "publishCurseforgeFabric", "publishModrinthFabric", "publishModrinthForge", "publishModrinthOrnithe")
+// Modrinth rejects the fabric loader for Minecraft 1.13 (it requires 18w43b or later),
+// so the 1.13 Fabric build is published to CurseForge only.
+val orderedPublishTaskNames = listOf("publishCurseforgeForge", "publishCurseforgeFabric", "publishModrinthForge", "publishModrinthOrnithe")
 tasks.register("publishAllOrdered") {
     group = "publishing"
     description = "Publishes all Minecraft ${minecraftVersion} files to CurseForge then Modrinth."

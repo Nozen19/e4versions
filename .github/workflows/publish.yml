@@ -4,6 +4,20 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      legacy_families:
+        description: 'Legacy families to publish (space-separated), or all'
+        required: false
+        default: 'all'
+      legacy_excludes:
+        description: 'Gradle tasks to exclude from each legacy family (space-separated)'
+        required: false
+        default: ''
+      skip_modern:
+        description: 'Skip the modern build publish step'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,6 +61,7 @@ jobs:
         run: chmod +x gradlew legacy/*/gradlew
 
       - name: Publish modern builds (Fabric, Forge and NeoForge) to Modrinth and CurseForge
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.skip_modern }}
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
@@ -56,13 +71,34 @@ jobs:
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          LEGACY_FAMILIES: ${{ inputs.legacy_families }}
+          LEGACY_EXCLUDES: ${{ inputs.legacy_excludes }}
         run: |
           set -euo pipefail
+          all_families="mc1.3 mc1.4.7 mc1.5 mc1.6.4 mc1.7.10 mc1.8 mc1.8.8 mc1.9 mc1.9.4 mc1.12 mc1.13 mc1.14 mc1.14.2 mc1.15 mc1.16 mc1.17"
+          if [ -z "${LEGACY_FAMILIES:-}" ] || [ "$LEGACY_FAMILIES" = "all" ]; then
+            families="$all_families"
+          else
+            families="$LEGACY_FAMILIES"
+          fi
+          extra_args=()
+          for task in ${LEGACY_EXCLUDES:-}; do
+            case "$task" in
+              publish[A-Za-z0-9]*) extra_args+=("-x" "$task") ;;
+              *) echo "::error::Invalid Gradle task name: $task"; exit 1 ;;
+            esac
+          done
           # Ornithe-only builds (1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2) go to Modrinth only.
-          # Forge 1.8.9 and 1.12.2 and every 1.13+ build go to both CurseForge and Modrinth.
-          for family in mc1.3 mc1.4.7 mc1.5 mc1.6.4 mc1.7.10 mc1.8 mc1.8.8 mc1.9 mc1.9.4 mc1.12 mc1.13 mc1.14 mc1.14.2 mc1.15 mc1.16 mc1.17; do
+          # Forge 1.8.9 and 1.12.2 go to both CurseForge and Modrinth.
+          # 1.13+ builds go to CurseForge and Modrinth, except 1.13 Fabric which is CurseForge only
+          # because Modrinth rejects the fabric loader for Minecraft 1.13.
+          for family in $families; do
+            case " $all_families " in
+              *" $family "*) ;;
+              *) echo "::error::Unknown legacy family: $family"; exit 1 ;;
+            esac
             echo "::group::Publish $family"
-            if ! (cd "legacy/$family" && ./gradlew publishAllOrdered --no-parallel --no-daemon --stacktrace); then
+            if ! (cd "legacy/$family" && ./gradlew publishAllOrdered "${extra_args[@]}" --no-parallel --no-daemon --stacktrace); then
               echo "::endgroup::"
               exit 1
             fi
