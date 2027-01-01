@@ -151,7 +151,9 @@ Output jars are in `legacy/<mc version>/<loader>/build/libs/`. Publishable jars 
 
 | Folder | Versions | Loaders built |
 | :--- | :--- | :--- |
+| `legacy/mc1.3` | 1.3.2 | Ornithe |
 | `legacy/mc1.4.7` | 1.4.7 | Ornithe |
+| `legacy/mc1.5` | 1.5.2 | Ornithe |
 | `legacy/mc1.6.4` | 1.6.4 | Ornithe |
 | `legacy/mc1.7.10` | 1.7.1 - 1.7.10 | Ornithe |
 | `legacy/mc1.8` | 1.8.9 | Ornithe, Forge |
@@ -159,10 +161,12 @@ Output jars are in `legacy/<mc version>/<loader>/build/libs/`. Publishable jars 
 | `legacy/mc1.9` | 1.9 | Ornithe |
 | `legacy/mc1.9.4` | 1.9.4 | Ornithe |
 | `legacy/mc1.12` | 1.12.2 | Ornithe, Forge |
+| `legacy/mc1.13` | 1.13.2 | Fabric, Ornithe |
 | `legacy/mc1.14` | 1.14.4 | Fabric, Forge, Quilt |
 | `legacy/mc1.14.2` | 1.14.2 | Fabric |
 | `legacy/mc1.15` | 1.15.2 | Fabric, Forge, Quilt |
 | `legacy/mc1.16` | 1.16.5 | Fabric, Forge, Quilt |
+| `legacy/mc1.17` | 1.17.1 | Fabric, Forge |
 
 ### Build automation and binary verification
 
@@ -177,8 +181,8 @@ Both workflows can be started manually from the Actions tab ("Run workflow") and
 
 `.github/workflows/publish.yml` builds every variant and publishes it when you publish a GitHub Release, or when you run the **Publish to Modrinth and CurseForge** workflow manually from the Actions tab.
 
-- **Modrinth:** every build is published. This includes modern Fabric, Forge and NeoForge (1.21.1), legacy Ornithe (1.4.7, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2), and legacy Fabric, Forge and Quilt (1.14.2, 1.14.4, 1.15.2, 1.16.5).
-- **CurseForge:** Forge 1.8.9 and 1.12.2, NeoForge 1.21.1, and every build for 1.14 and newer are published. This includes legacy Fabric, Forge and Quilt (1.14.2, 1.14.4, 1.15.2, 1.16.5) and modern Fabric, Forge and NeoForge. Ornithe builds are not sent to CurseForge because CurseForge does not recognize Ornithe.
+- **Modrinth:** every build is published. This includes modern Fabric, Forge and NeoForge (1.21.1), legacy Ornithe (1.4.7, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2), and legacy Fabric, Forge and Quilt (1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1; each family publishes only the loaders it builds).
+- **CurseForge:** Forge 1.8.9 and 1.12.2, NeoForge 1.21.1, and every build for 1.14 and newer are published. This includes legacy Fabric, Forge and Quilt (1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1; each family publishes only the loaders it builds) and modern Fabric, Forge and NeoForge. Ornithe builds are not sent to CurseForge because CurseForge does not recognize Ornithe.
 
 Add these repository secrets in GitHub under **Settings -> Secrets and variables -> Actions**:
 

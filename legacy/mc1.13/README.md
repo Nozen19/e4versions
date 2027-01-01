@@ -2,7 +2,7 @@
 
 This legacy build targets **Minecraft 1.13.2** and provides **Fabric** and **Ornithe** artifacts. Other 1.13.x releases are not supported yet.
 
-Install the jar for your loader in the Minecraft `mods` folder, then open a singleplayer world to LAN. On the tested builds, the LAN screen has an **Online Mode** button and a **Tunnel Mode** button. Use `/e4all offline` as a chat command; `/e4mc offline` remains as a compatibility alias.
+Install the jar for your loader in the Minecraft `mods` folder, then open a singleplayer world to LAN. The LAN screen has a **Tunnel Mode** button; an **Online Mode** button was added for 1.13 and is not yet confirmed in-game. Use `/e4all offline` as a chat command; `/e4mc offline` remains as a compatibility alias.
 
 Test status: both the Fabric and Ornithe builds were tested in-game with a vanilla Minecraft 1.8.9 guest joining through the vanilla join tunnel (ViaProxy). The 1.13.2 Forge project was removed.
 
