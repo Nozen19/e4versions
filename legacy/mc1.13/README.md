@@ -1,17 +1,11 @@
-<h1 align="center">
-  <img src=".github/logo.png" alt="e4mc thumbnail" width="300">
-</h1>
+# e4all for Minecraft 1.13.2
 
-**e4mc Retro** is a backport of [e4mc](https://modrinth.com/mod/e4mc) mod, allowing you to open your Minecraft LAN world to anyone over the internet — even on older Minecraft versions.
+This legacy build targets **Minecraft 1.13.2** and provides **Fabric** and **Ornithe** artifacts. Other 1.13.x releases are not supported yet.
 
-## What is e4mc?
+Install the jar for your loader in the Minecraft `mods` folder, then open a singleplayer world to LAN. On the tested builds, the LAN screen has an **Online Mode** button and a **Tunnel Mode** button. Use `/e4all offline` as a chat command; `/e4mc offline` remains as a compatibility alias.
 
-e4mc is a reverse tunneling reverse proxy for Minecraft. In simpler terms, it's a software that allows you to temporarily expose a local Minecraft server to the internet.
+Test status: both the Fabric and Ornithe builds were tested in-game with a vanilla Minecraft 1.8.9 guest joining through the vanilla join tunnel (ViaProxy). The 1.13.2 Forge project was removed.
 
-## How do I use it?
+Build from this directory with `gradlew build` (Windows: `gradlew.bat build`). Loader jars are in each loader project's `build/libs` directory.
 
-Simply install the mod, and Open to LAN as normal. A public domain will appear alongside the local port. Others can simply connect to the public domain to connect to your LAN server.
-
-## Version Support
-
-Please refer to the [default branch](https://github.com/xhyrom/e4mc-retro/blob/HEAD/README.md#version-support) for the most up-to-date version compatibility table.
+The legacy platform adapters are adapted from [xhyrom/e4mc-retro](https://github.com/xhyrom/e4mc-retro). See this directory's `LICENSE.e4mc-retro` and `LICENSE.e4mc` files for license notices.

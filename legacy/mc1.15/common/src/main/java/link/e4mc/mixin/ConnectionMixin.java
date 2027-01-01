@@ -213,8 +213,18 @@ public abstract class ConnectionMixin extends SimpleChannelInboundHandler<Packet
         }
     }
 
-    @Inject(method = "send", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "send(Lnet/minecraft/network/protocol/Packet;)V", at = @At("HEAD"), cancellable = true)
     private void e4all$suppressDialtoneCompressionPacket(
+            Packet<?> packet,
+            CallbackInfo ci) {
+        if (channel instanceof DialtoneChannel && packet instanceof ClientboundLoginCompressionPacket) {
+            E4mcClient.LOGGER.info("e4all: suppressed login compression packet for Dialtone connection");
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/util/concurrent/GenericFutureListener;)V", at = @At("HEAD"), cancellable = true)
+    private void e4all$suppressDialtoneCompressionPacketWithListener(
             Packet<?> packet,
             GenericFutureListener<? extends Future<? super Void>> listener,
             CallbackInfo ci) {

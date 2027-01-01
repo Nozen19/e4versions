@@ -172,7 +172,7 @@ public class QuiclimeSession {
             TextComponent codeComp = new TextComponent(display);
             codeComp.setStyle(Style.EMPTY.withColor(ChatFormatting.GREEN)
                     .withUnderlined(true)
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, shareCode))
+                    .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, shareCode))
                     .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
                             new TextComponent("Click to copy direct P2P Long Connection Code"))));
             TextComponent msg = new TextComponent("[e4all] Direct P2P ready (no relays). Share code: ");
@@ -193,7 +193,7 @@ public class QuiclimeSession {
                 TextComponent shortComp = new TextComponent(displayShort);
                 shortComp.setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA)
                         .withUnderlined(true)
-                        .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, reg.shortCode))
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, reg.shortCode))
                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
                                 new TextComponent("Click to copy short invite code"))));
                 TextComponent shortMsg = new TextComponent("[e4all] Short code: ");

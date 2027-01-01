@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class DialtoneServerChannel extends AbstractServerChannel {
     private static final TaggedLogger LOGGER = Logger.tag("e4all_legacy");
-    public static final ChannelOption<Boolean> VOICE_MODE = ChannelOption.valueOf("e4all:voice_mode");
+    public static final ChannelOption<Boolean> VOICE_MODE = new ChannelOption<Boolean>("e4all:voice_mode") { };
 
     private final ChannelConfig config = new DefaultChannelConfig(this) {
         @Override

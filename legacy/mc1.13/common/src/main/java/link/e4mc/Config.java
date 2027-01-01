@@ -72,6 +72,9 @@ public class Config extends ReflectiveConfig {
     @Comment("Allow offline profiles to join the hosted LAN world (also makes the cross-version proxy frontend accept offline clients).")
     public final TrackedValue<Boolean> offlineMode = this.value(false);
 
+    public static void cycleOnlineModeState() {
+        INSTANCE.offlineMode.setValue(!INSTANCE.offlineMode.value());
+    }
 
     public static link.e4all.translate.LegacyTranslate.Options translateOptions() {
         return new link.e4all.translate.LegacyTranslate.Options(

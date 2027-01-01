@@ -29,6 +29,10 @@ subprojects {
     project.version = rootProject.version
     project.group = rootProject.group
 
+    tasks.withType<ShadowJar>().configureEach {
+        addMultiReleaseAttribute.set(false)
+    }
+
     tasks.register<Jar>("sourcesJar") {
         archiveClassifier.set("sources")
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE

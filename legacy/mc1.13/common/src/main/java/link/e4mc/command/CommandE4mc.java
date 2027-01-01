@@ -39,6 +39,7 @@ public class CommandE4mc {
                         })
                         .then(Commands.literal("offline")
                                 .executes(context -> {
+                                    Config.INSTANCE.offlineMode.setValue(true);
                                     Minecraft.getInstance().getIntegratedServer().setOnlineMode(false);
                                     context.getSource().sendFeedback(new TextComponentString("[e4versions] Offline mode enabled for this LAN world."), true);
                                     return 1;

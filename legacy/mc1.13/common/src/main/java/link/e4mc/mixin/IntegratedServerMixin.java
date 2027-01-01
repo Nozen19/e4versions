@@ -1,5 +1,6 @@
 package link.e4mc.mixin;
 
+import link.e4mc.Config;
 import link.e4mc.E4mcClient;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.world.GameType;
@@ -12,8 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(IntegratedServer.class)
 public abstract class IntegratedServerMixin {
     @Inject(method = "shareToLAN", at = @At("RETURN"))
-    private void e4all$onShareToLan(GameType gameType, boolean allowCommands, CallbackInfoReturnable<Boolean> cir) {
+    private void e4all$onShareToLan(GameType gameType, boolean allowCommands, int port, CallbackInfoReturnable<Boolean> cir) {
         if (cir.getReturnValue()) {
+            ((IntegratedServer) (Object) this).setOnlineMode(!Config.INSTANCE.offlineMode.value());
             E4mcClient.onLanOpened(((IntegratedServer) (Object) this).getServerPort());
         }
     }

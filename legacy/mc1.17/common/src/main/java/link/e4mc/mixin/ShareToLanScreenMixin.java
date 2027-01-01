@@ -17,14 +17,14 @@ public abstract class ShareToLanScreenMixin {
     @Inject(method = "init", at = @At("TAIL"))
     private void e4all$addOnlineModeButton(CallbackInfo ci) {
         ShareToLanScreen screen = (ShareToLanScreen) (Object) this;
-        ((ScreenAccessor) this).e4all$addButton(new Button(
+        ((ScreenAccessor) this).e4all$addRenderableWidget(new Button(
                 screen.width / 2 - 100, screen.height / 4 + 72, 200, 20, e4all$label(), button -> {
                     Config.cycleOnlineModeState();
                     // Don't mutate server online-mode here, it will be applied when LAN actually publishes.
                     // Minecraft.getInstance().getSingleplayerServer().setUsesAuthentication(!Config.INSTANCE.offlineMode.value());
                     button.setMessage(e4all$label());
                 }));
-        ((ScreenAccessor) this).e4all$addButton(new Button(
+        ((ScreenAccessor) this).e4all$addRenderableWidget(new Button(
                 screen.width / 2 - 100, screen.height / 4 + 96, 200, 20, e4all$tunnelLabel(), button -> {
                     Config.INSTANCE.vanillaTunnelMode.setValue(LegacyTranslate.nextTunnelMode(Config.INSTANCE.vanillaTunnelMode.value()));
                     button.setMessage(e4all$tunnelLabel());

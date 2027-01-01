@@ -13,6 +13,10 @@ val forgeVersion: String = property("forge_version") as String
 
 val shadowBundle = configurations.create("shadowBundle")
 
+configurations.configureEach {
+    resolutionStrategy.force("com.google.code.gson:gson:2.8.0")
+}
+
 unimined.minecraft {
     version(minecraftVersion)
 
@@ -27,15 +31,37 @@ unimined.minecraft {
     }
 
     defaultRemapJar = true
+
+    runs {
+        config("client") {
+            javaVersion = JavaVersion.VERSION_17
+        }
+    }
 }
 
 repositories {
     maven("https://jitpack.io")
 }
 
+val unpackCommonForDev = tasks.register<Copy>("unpackCommonForDev") {
+    from(zipTree(project(":common").tasks.named<org.gradle.jvm.tasks.Jar>("shadowJar").get().archiveFile))
+    into(sourceSets.main.get().java.classesDirectory)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude("META-INF/**", "com/electronwill/**")
+}
+
+
 dependencies {
     implementation(project(":common", configuration = "noRemap"))
     shadowBundle(project(":common", configuration = "noRemap"))
+}
+
+tasks.named("runClient") {
+    dependsOn(unpackCommonForDev)
+}
+
+tasks.withType<org.gradle.jvm.tasks.Jar>().configureEach {
+    manifest.attributes["MixinConfigs"] = "${modId}.mixins.json"
 }
 
 tasks.named<RemapJarTask>("remapJar") {

@@ -22,7 +22,8 @@ loom {
     runConfigs {
         "client" {
             property("mixin.debug", "true")
-            vmArg("--tweakClass=org.spongepowered.asm.launch.MixinTweaker")
+            programArg("--tweakClass")
+            programArg("org.spongepowered.asm.launch.MixinTweaker")
 
             if (SystemUtils.IS_OS_MAC_OSX) {
                 vmArgs.remove("-XstartOnFirstThread")

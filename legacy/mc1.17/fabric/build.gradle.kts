@@ -26,6 +26,12 @@ unimined.minecraft {
     }
 
     defaultRemapJar = true
+
+    runs {
+        config("client") {
+            javaVersion = JavaVersion.VERSION_17
+        }
+    }
 }
 
 dependencies {

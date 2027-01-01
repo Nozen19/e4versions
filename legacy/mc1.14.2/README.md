@@ -1,8 +1,10 @@
-# e4all for Minecraft 1.16.5
+# e4all for Minecraft 1.14.2
 
-This legacy build targets **Minecraft 1.16.5 only** and provides Forge, Fabric, and Quilt artifacts. Other 1.16.x releases are not supported by this build.
+This legacy build targets **Minecraft 1.14.2** and provides a **Fabric** artifact. Other 1.14.x releases are not supported yet.
 
-Install the jar for your loader in the Minecraft `mods` folder, then open a singleplayer world to LAN. The Online Mode button on the LAN screen controls whether joining players need authenticated accounts. Use `/e4all offline` as a chat command; `/e4mc offline` remains as a compatibility alias.
+Install the jar for your loader in the Minecraft `mods` folder, then open a singleplayer world to LAN. The LAN screen has an **Online Mode** button and a **Tunnel Mode** button. Use `/e4all offline` as a chat command; `/e4mc offline` remains as a compatibility alias.
+
+Test status: the Fabric build was tested in-game with a vanilla Minecraft 1.8.9 guest joining through the vanilla join tunnel (ViaProxy).
 
 Build from this directory with `gradlew build` (Windows: `gradlew.bat build`). Loader jars are in each loader project's `build/libs` directory.
 

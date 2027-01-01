@@ -134,24 +134,6 @@ publishMods {
         minecraftVersions.addAll(versions)
     }
 
-    curseforge("curseforgeForge") {
-        from(cfOptions)
-
-        val proj = project(":forge")
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.asJar.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4versions Legacy Forge ${modVersion}+${minecraftVersion}"
-
-        modLoaders.add("forge")
-
-        requires("mixinbootstrap")
-    }
-
     curseforge("curseforgeFabric") {
         from(cfOptions)
 
@@ -168,24 +150,6 @@ publishMods {
         modLoaders.add("fabric")
 
         requires("fabric-api")
-    }
-
-    modrinth("modrinthForge") {
-        from(mrOptions)
-
-        val proj = project(":forge")
-        val remapJarProvider = proj.provider {
-            proj.tasks.named<RemapJarTask>("remapJar")
-                .flatMap { it.asJar.archiveFile }
-        }.flatMap { it }
-
-        file.set(remapJarProvider)
-        additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        displayName = "e4versions Legacy Forge ${modVersion}+${minecraftVersion}"
-
-        modLoaders.add("forge")
-
-        requires("mixinbootstrap")
     }
 
     modrinth("modrinthOrnithe") {
@@ -207,7 +171,8 @@ publishMods {
 
 // Modrinth rejects the fabric loader for Minecraft 1.13 (it requires 18w43b or later),
 // so the 1.13 Fabric build is published to CurseForge only.
-val orderedPublishTaskNames = listOf("publishCurseforgeForge", "publishCurseforgeFabric", "publishModrinthForge", "publishModrinthOrnithe")
+// Forge 1.13.2 has no Mixin support (ModLauncher 2.1.5 is too old), so 1.13 has no Forge build.
+val orderedPublishTaskNames = listOf("publishCurseforgeFabric", "publishModrinthOrnithe")
 tasks.register("publishAllOrdered") {
     group = "publishing"
     description = "Publishes all Minecraft ${minecraftVersion} files to CurseForge then Modrinth."

@@ -15,7 +15,7 @@ public abstract class CommandsMixin {
     @Shadow public abstract CommandDispatcher<CommandSourceStack> getDispatcher();
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    public void init(boolean dedicated, CallbackInfo ci) {
+    public void init(Commands.CommandSelection selection, CallbackInfo ci) {
         E4mcClient.registerCommands(getDispatcher());
     }
 }

@@ -34,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import javax.crypto.SecretKey;
+import javax.crypto.Cipher;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 
@@ -84,7 +84,7 @@ public abstract class ConnectionMixin extends SimpleChannelInboundHandler<Packet
     }
 
     @Inject(method = "connectToServer", at = @At("HEAD"))
-    private static void e4all$capturePendingTarget(InetAddress address, int port, boolean useNativeTransport, CallbackInfoReturnable<Connection> cir) {
+    private static void e4all$capturePendingTarget(InetSocketAddress address, boolean useNativeTransport, CallbackInfoReturnable<Connection> cir) {
         DialtoneTicketResolver.PendingTarget target = DialtoneTicketResolver.consumePendingTarget();
         e4mc$pendingTarget.set(target);
         VoiceBridge.setPendingDialtoneTicket(target != null ? target.ticket : null);
@@ -190,7 +190,7 @@ public abstract class ConnectionMixin extends SimpleChannelInboundHandler<Packet
     }
 
     @Inject(method = "connectToServer", at = @At("RETURN"))
-    private static void e4all$cleanupConnectLocals(InetAddress address, int port, boolean useNativeTransport, CallbackInfoReturnable<Connection> cir) {
+    private static void e4all$cleanupConnectLocals(InetSocketAddress address, boolean useNativeTransport, CallbackInfoReturnable<Connection> cir) {
         e4mc$pendingTarget.remove();
         e4mc$originalChannelClass.remove();
         e4mc$originalGroup.remove();
@@ -199,22 +199,32 @@ public abstract class ConnectionMixin extends SimpleChannelInboundHandler<Packet
     }
 
     @Inject(method = "setEncryptionKey", at = @At("HEAD"), cancellable = true)
-    private void e4all$killDoubleEncryption(SecretKey secretKey, CallbackInfo ci) {
+    private void e4all$killDoubleEncryption(Cipher decryptCipher, Cipher encryptCipher, CallbackInfo ci) {
         if (channel instanceof DialtoneChannel) {
             ci.cancel();
         }
     }
 
     @Inject(method = "setupCompression", at = @At("HEAD"), cancellable = true)
-    private void e4all$disableDialtoneCompression(int threshold, CallbackInfo ci) {
+    private void e4all$disableDialtoneCompression(int threshold, boolean validateDecompressed, CallbackInfo ci) {
         if (channel instanceof DialtoneChannel) {
             E4mcClient.LOGGER.info("e4all: disabled Minecraft compression for Dialtone connection");
             ci.cancel();
         }
     }
 
-    @Inject(method = "send", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "send(Lnet/minecraft/network/protocol/Packet;)V", at = @At("HEAD"), cancellable = true)
     private void e4all$suppressDialtoneCompressionPacket(
+            Packet<?> packet,
+            CallbackInfo ci) {
+        if (channel instanceof DialtoneChannel && packet instanceof ClientboundLoginCompressionPacket) {
+            E4mcClient.LOGGER.info("e4all: suppressed login compression packet for Dialtone connection");
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/util/concurrent/GenericFutureListener;)V", at = @At("HEAD"), cancellable = true)
+    private void e4all$suppressDialtoneCompressionPacketWithListener(
             Packet<?> packet,
             GenericFutureListener<? extends Future<? super Void>> listener,
             CallbackInfo ci) {

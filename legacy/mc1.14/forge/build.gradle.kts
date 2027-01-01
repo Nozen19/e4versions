@@ -38,6 +38,10 @@ dependencies {
     shadowBundle(project(":common", configuration = "noRemap"))
 }
 
+tasks.withType<org.gradle.jvm.tasks.Jar>().configureEach {
+    manifest.attributes["MixinConfigs"] = "${modId}.mixins.json"
+}
+
 tasks.named<RemapJarTask>("remapJar") {
     dependsOn(tasks.shadowJar)
     asJar {

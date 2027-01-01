@@ -29,6 +29,10 @@ subprojects {
     project.version = rootProject.version
     project.group = rootProject.group
 
+    tasks.withType<ShadowJar>().configureEach {
+        addMultiReleaseAttribute.set(false)
+    }
+
     tasks.register<Jar>("sourcesJar") {
         archiveClassifier.set("sources")
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
@@ -103,6 +107,7 @@ subprojects {
 
         toolchain.languageVersion = JavaLanguageVersion.of(17)
     }
+
 }
 
 publishMods {
@@ -148,8 +153,6 @@ publishMods {
         displayName = "e4versions Legacy Forge ${modVersion}+${minecraftVersion}"
 
         modLoaders.add("forge")
-
-        requires("mixinbootstrap")
     }
 
     curseforge("curseforgeFabric") {
@@ -202,8 +205,6 @@ publishMods {
         displayName = "e4versions Legacy Forge ${modVersion}+${minecraftVersion}"
 
         modLoaders.add("forge")
-
-        requires("mixinbootstrap")
     }
 }
 
