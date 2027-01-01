@@ -122,7 +122,8 @@ publishMods {
     val cfOptions = curseforgeOptions {
         accessToken.set(curseforgeToken)
         projectId.set("1907231")
-        minecraftVersions.addAll(versions)
+        // CurseForge rejects some 1.7.x patch entries, so list the compiled release only.
+        minecraftVersions.add("1.7.10")
         clientRequired.set(true)
         serverRequired.set(true)
     }

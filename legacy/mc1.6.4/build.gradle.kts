@@ -111,7 +111,8 @@ publishMods {
     val cfOptions = curseforgeOptions {
         accessToken.set(curseforgeToken)
         projectId.set("1907231")
-        minecraftVersions.addAll(versions)
+        // CurseForge has no "1.6" game version entry, so list the compiled release only.
+        minecraftVersions.add("1.6.4")
         clientRequired.set(true)
         serverRequired.set(true)
     }
