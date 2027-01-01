@@ -1,0 +1,1 @@
+This module builds the e4all Legacy mod for MinecraftForge 1.6.4. Place the built jar in the `mods` folder. The jar bundles Mixin 0.7.11 and a coremod that downgrades the bundled Mixin classes to Java 7 bytecode for Minecraft 1.6.4.

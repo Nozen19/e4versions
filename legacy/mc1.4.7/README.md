@@ -2,7 +2,7 @@
 
 This legacy build targets **Minecraft 1.4.7** and provides **Forge** and **Ornithe** artifacts.
 
-Install the Ornithe jar in the instance `mods` folder, or place the Forge jar in the Forge `coremods` folder. Then open a singleplayer world to LAN. The build includes ViaProxy cross-version guests and the relay-free vanilla join tunnel. The Forge build is a coremod and bundles Mixin's ASM library.
+Install the Ornithe jar in the instance `mods` folder, or place the Forge jar in the Forge `coremods` folder. Then open a singleplayer world to LAN. The build includes ViaProxy cross-version guests and the relay-free vanilla join tunnel. The Forge build is a coremod and bundles Mixin 0.7.11 (shaded); its RelaunchClassLoader cannot bootstrap Mixin, so only the bundled ASM library is used.
 
 Test status: the Ornithe build opened a LAN world with the tunnel active in a Prism Launcher client (no guest join). The Forge build passed Gradle only and was not run in-game.
 

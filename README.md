@@ -183,7 +183,7 @@ Both workflows can be started manually from the Actions tab ("Run workflow") and
 
 `.github/workflows/publish.yml` builds every variant and publishes it when you publish a GitHub Release, or when you run the **Publish to Modrinth and CurseForge** workflow manually from the Actions tab.
 
-- **Modrinth:** every build is published. This includes modern Fabric, Forge and NeoForge (1.20.2 - 1.20.4 and 1.20.5 - 26.4.1), legacy Ornithe (1.4.7, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2), and legacy Fabric, Forge and Quilt (1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1; each family publishes only the loaders it builds).
+- **Modrinth:** every build is published. This includes modern Fabric, Forge and NeoForge (1.20.2 - 1.20.4 and 1.20.5 - 26.4.1), legacy Ornithe (1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2, 1.13.2), legacy Forge (1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.12.2, 1.13.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1), legacy Rift (1.13.2), and legacy Fabric and Quilt (1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1; each family publishes only the loaders it builds).
 - **CurseForge:** Forge 1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.12.2 and 1.13.2, Rift 1.13.2, NeoForge 1.20.2 - 26.4.1, and every build for 1.14 and newer are published. This includes legacy Fabric, Forge, Rift and Quilt (1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1; each family publishes only the loaders it builds) and modern Fabric, Forge and NeoForge. Ornithe builds are not sent to CurseForge because CurseForge does not recognize Ornithe.
 
 Each loader publishes one main jar to Modrinth and CurseForge; sources jars are built but no longer uploaded as extra release files.

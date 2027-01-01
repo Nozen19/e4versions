@@ -64,7 +64,7 @@ The dependency versions are in `legacy/mc*/neth/build.gradle.kts`.
 | `io.netty.incubator:netty-incubator-codec-classes-quic` | 0.0.74.Final.e4mc.1 | Modern builds (`io/netty/incubator/codec/quic`) | https://github.com/vgskye/netty-incubator-codec-quic, commit `adb76feb04d014ad5fd00e5727b78ac5ada9e1fb` (Apache-2.0) | Apache-2.0 |
 | `folk.sisby:kaleido-config` | 0.3.3+1.3.2 (modern, nested jar); 0.3.1+1.3.1 (legacy, shaded) | Modern and legacy builds | https://github.com/sleepingdragoninn/kaleido-config | LGPL-3.0 |
 | MixinExtras (`io.github.llamalad7:mixinextras-forge`) | 0.5.4 | Forge builds (nested jar `META-INF/jars/mixinextras-forge-0.5.4.jar`) | https://github.com/LlamaLad7/MixinExtras | MIT |
-| Sponge Mixin (`org.spongepowered:mixin`) | 0.7.11-SNAPSHOT | Legacy 1.12.2, 1.6.4 and 1.4.7 Forge builds (shaded; the 1.4.7 build bundles only the shaded ASM library) | https://github.com/SpongePowered/Mixin | MIT |
+| Sponge Mixin (`org.spongepowered:mixin`) | 0.7.11-SNAPSHOT | Legacy 1.12.2, 1.6.4 and 1.4.7 Forge builds (shaded) | https://github.com/SpongePowered/Mixin | MIT |
 | tinylog (`org.tinylog:tinylog-api`, `tinylog-impl`) | 2.7.0 | Legacy builds (shaded) | https://github.com/tinylog-org/tinylog | Apache-2.0 |
 | `dev.dirs:directories` (directories-jvm) | 26 | Modern and legacy builds (relocated) | https://github.com/dirs-dev/directories-jvm | MPL-2.0 |
 | `com.google.code.gson:gson` | 2.2.4 | Legacy 1.4.7 and 1.6.4 builds (shaded `com/google/gson`) | https://github.com/google/gson | Apache-2.0 |

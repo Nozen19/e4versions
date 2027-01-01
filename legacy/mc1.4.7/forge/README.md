@@ -1,0 +1,1 @@
+This module builds the e4all Legacy coremod for MinecraftForge 1.4.7. Place the built jar in the Forge `coremods` folder. The coremod bundles Mixin 0.7.11 (shaded) and uses its ASM library to patch `IntegratedServer` and Netty's `NativeLibraryLoader`; it does not bootstrap Mixin.
