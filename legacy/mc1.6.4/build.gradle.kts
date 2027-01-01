@@ -105,10 +105,53 @@ publishMods {
     val modrinthToken = providers.gradleProperty("modrinth.token")
         .orElse(providers.environmentVariable("MODRINTH_TOKEN"))
 
+    val curseforgeToken = providers.gradleProperty("curseforge.token")
+        .orElse(providers.environmentVariable("CURSEFORGE_TOKEN"))
+
+    val cfOptions = curseforgeOptions {
+        accessToken.set(curseforgeToken)
+        projectId.set("1907231")
+        minecraftVersions.addAll(versions)
+        clientRequired.set(true)
+        serverRequired.set(true)
+    }
+
     val mrOptions = modrinthOptions {
         accessToken.set(modrinthToken)
         projectId.set("AxShUC46")
         minecraftVersions.addAll(versions)
+    }
+
+    curseforge("curseforgeForge") {
+        from(cfOptions)
+
+        val proj = project(":forge")
+        val remapJarProvider = proj.provider {
+            proj.tasks.named<RemapJarTask>("remapJar")
+                .flatMap { it.asJar.archiveFile }
+        }.flatMap { it }
+
+        file.set(remapJarProvider)
+        version = "${modVersion}+${minecraftVersion}"
+        displayName = "e4versions Legacy Forge ${modVersion}+${minecraftVersion}"
+
+        modLoaders.add("forge")
+    }
+
+    modrinth("modrinthForge") {
+        from(mrOptions)
+
+        val proj = project(":forge")
+        val remapJarProvider = proj.provider {
+            proj.tasks.named<RemapJarTask>("remapJar")
+                .flatMap { it.asJar.archiveFile }
+        }.flatMap { it }
+
+        file.set(remapJarProvider)
+        version = "${modVersion}+${minecraftVersion}"
+        displayName = "e4versions Legacy Forge ${modVersion}+${minecraftVersion}"
+
+        modLoaders.add("forge")
     }
 
     modrinth("modrinthOrnithe") {
@@ -130,10 +173,10 @@ publishMods {
     }
 }
 
-val orderedPublishTaskNames = listOf("publishModrinthOrnithe")
+val orderedPublishTaskNames = listOf("publishCurseforgeForge", "publishModrinthForge", "publishModrinthOrnithe")
 tasks.register("publishAllOrdered") {
     group = "publishing"
-    description = "Publishes all Minecraft $minecraftVersion files to Modrinth (CurseForge does not support Ornithe)."
+    description = "Publishes Minecraft ${minecraftVersion}: Forge to CurseForge and Modrinth, Ornithe to Modrinth (CurseForge does not support Ornithe)."
     dependsOn(orderedPublishTaskNames)
 }
 

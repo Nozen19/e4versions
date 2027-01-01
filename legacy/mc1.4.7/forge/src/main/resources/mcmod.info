@@ -1,0 +1,21 @@
+[
+  {
+    "modid": "${mod_id}",
+    "name": "e4all Legacy",
+    "description": "e4versions legacy fork: open a LAN world to anyone, with ViaProxy cross-version guests and a vanilla join tunnel (Playit.gg, Bore, Pinggy, Serveo or P2P; no e4mc relays). For Forge 1.4.7, place this jar in the coremods folder.",
+    "version": "${version}",
+    "mcversion": "1.4,1.4.1,1.4.2,1.4.3,1.4.4,1.4.5,1.4.6,1.4.7",
+    "url": "https://modrinth.com/mod/e4versions",
+    "updateUrl": "",
+    "authorList": [
+      "Nozen19",
+      "JustPixel",
+      "skyevg",
+      "xhyrom"
+    ],
+    "credits": "skyevg (original e4mc infrastructure), xhyrom (original e4mc retro backport)",
+    "logoFile": "assets/${mod_id}/icon.png",
+    "screenshots": [],
+    "dependencies": []
+  }
+]

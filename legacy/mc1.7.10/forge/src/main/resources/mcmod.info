@@ -1,0 +1,21 @@
+[
+  {
+    "modid": "${mod_id}",
+    "name": "e4all Legacy",
+    "description": "e4versions legacy fork: open a LAN world to anyone, with e4all P2P, ViaProxy cross-version guests and a vanilla join tunnel (Playit.gg, Bore, Pinggy, Serveo or P2P; no e4mc relays).",
+    "version": "${version}",
+    "mcversion": "1.7.1,1.7.2,1.7.3,1.7.4,1.7.5,1.7.6,1.7.7,1.7.8,1.7.9,1.7.10",
+    "url": "https://modrinth.com/mod/e4versions",
+    "updateUrl": "",
+    "authorList": [
+      "Nozen19",
+      "JustPixel",
+      "skyevg",
+      "xhyrom"
+    ],
+    "credits": "skyevg (original e4mc infrastructure), xhyrom (original e4mc retro backport)",
+    "logoFile": "assets/${mod_id}/icon.png",
+    "screenshots": [],
+    "dependencies": []
+  }
+]

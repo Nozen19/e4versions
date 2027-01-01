@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.2.1-beta
+
+* Added a **Forge** build for Minecraft 1.7.10 (`legacy/mc1.7.10/forge`). It does not bundle Mixin and needs the **UniMixins** mod in `mods` (declared as a Modrinth dependency).
+* Added a **Forge** build for Minecraft 1.6.4 (`legacy/mc1.6.4/forge`). It bundles Mixin 0.7.11 and a coremod; install the jar in `mods`.
+* Added a **Forge** build for Minecraft 1.4.7 (`legacy/mc1.4.7/forge`). It is a coremod that bundles Mixin's ASM library; install the jar in the Forge `coremods` folder.
+* Added **Forge** and **Rift** builds for Minecraft 1.13.2 (`legacy/mc1.13/forge`, `legacy/mc1.13/rift`). The Forge build does not bundle Mixin (ModLauncher 2.1.5 is too old) and needs the **Modern Mixins** mod in `mods` (declared as a Modrinth dependency). The Rift build declares no extra dependency.
+* The new Forge and Rift builds are published to Modrinth, and the Forge and Rift builds for 1.7.10, 1.6.4, 1.4.7 and 1.13.2 are also published to CurseForge. Forge 1.13.2 declares Modern Mixins as a Modrinth dependency.
+* Forge 1.3.2, Forge 1.5.2 and LiteLoader are not included in this release. Minecraft 1.3.2 and 1.5.2 still provide Ornithe only.
+* Test status: the new Forge 1.7.10, 1.6.4, 1.4.7 and 1.13.2 builds and the Rift 1.13.2 build passed their Gradle builds. They were not run in-game, so their screens, tunnels, Mixin application and commands are unverified.
+* Bumped all builds to 3.2.1-beta.
+
 ## 3.2.0-beta
 
 * Added a **NeoForge** build for Minecraft 1.20.2 - 1.20.4 (`neoforge-legacy`, compiled against 1.20.2 with NeoForge 20.2.93, Java 17). Widened the existing NeoForge build to list Minecraft 1.20.5 - 1.21.11 and 26.1 - 26.4.1 (compiled against 1.21.1 with NeoForge 21.1.269). Geyser is enabled only on the NeoForge 1.20.5+ build. The NeoForge 1.21.1 and NeoForge 1.20.2 dev clients were tested in-game; the other NeoForge versions passed the Gradle build only.

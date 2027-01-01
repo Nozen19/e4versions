@@ -1,0 +1,13 @@
+{
+  "id": "${mod_id}",
+  "name": "e4all Legacy",
+  "authors": [
+    "Nozen19",
+    "JustPixel",
+    "skyevg",
+    "xhyrom"
+  ],
+  "listeners": [
+    "link.e4mc.E4mcClientRift"
+  ]
+}

@@ -35,6 +35,7 @@ jobs:
             legacy/${{ matrix.family }}/fabric/build/libs/*.jar
             legacy/${{ matrix.family }}/forge/build/libs/*.jar
             legacy/${{ matrix.family }}/quilt/build/libs/*.jar
+            legacy/${{ matrix.family }}/rift/build/libs/*.jar
             !legacy/${{ matrix.family }}/**/*-all.jar
             !legacy/${{ matrix.family }}/**/*-dev.jar
             !legacy/${{ matrix.family }}/**/*-sources.jar

@@ -5,23 +5,23 @@ These isolated Gradle builds target Java 8 and use the upstream e4mc Retro platf
 | Exact Minecraft version supported | Loader artifacts |
 | --- | --- |
 | 1.3.2 | Ornithe |
-| 1.4.7 | Ornithe |
+| 1.4.7 | Forge (coremod), Ornithe |
 | 1.5.2 | Ornithe |
-| 1.6.4 | Ornithe |
-| 1.7.10 (1.7.1-1.7.10 on Ornithe) | Ornithe |
+| 1.6.4 | Forge, Ornithe |
+| 1.7.10 (1.7.1-1.7.10 on Ornithe) | Forge, Ornithe |
 | 1.8.8 | Ornithe |
 | 1.8.9 | Forge, Ornithe |
 | 1.9 | Ornithe |
 | 1.9.4 | Ornithe |
 | 1.12.2 | Forge, Ornithe |
-| 1.13.2 | Fabric, Ornithe |
+| 1.13.2 | Fabric, Forge, Ornithe, Rift |
 | 1.14.2 | Fabric |
 | 1.14.4 | Fabric, Forge, Quilt |
 | 1.15.2 | Fabric, Forge, Quilt |
 | 1.16.5 | Forge, Fabric, Quilt |
 | 1.17.1 | Fabric, Forge |
 
-Forge builds exist for 1.8.9, 1.12.2, 1.14.4, 1.15.2, 1.16.5 and 1.17.1. Fabric builds exist for 1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5 and 1.17.1, and Quilt builds exist for 1.14.4, 1.15.2 and 1.16.5. Versions below 1.8.9 use Ornithe only. The 1.6.4 Ornithe build needs the Ornithe Standard Libraries mod (OSL) in `mods`. The 1.3.2, 1.5.2 and 1.13.2 families use Calamus gen2 mappings on Ornithe. The 1.14.4 Forge build does not bundle Mixin and needs MixinBootstrap in a real Forge 1.14.4 install.
+Forge builds exist for 1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.12.2, 1.13.2, 1.14.4, 1.15.2, 1.16.5 and 1.17.1. Fabric builds exist for 1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5 and 1.17.1, Quilt builds exist for 1.14.4, 1.15.2 and 1.16.5, and a Rift build exists for 1.13.2. Versions 1.3.2 and 1.5.2 use Ornithe only. LiteLoader is not supported. Place the Forge 1.4.7 coremod jar in the Forge `coremods` folder; place all other loader jars in `mods`. The 1.6.4 Ornithe build needs the Ornithe Standard Libraries mod (OSL) in `mods`. The 1.7.10 Forge build does not bundle Mixin and needs UniMixins in `mods`. The 1.13.2 Forge build does not bundle Mixin and needs Modern Mixins in `mods` (ModLauncher 2.1.5 is too old for Mixin alone). The Rift 1.13.2 build declares no extra dependency. The 1.3.2, 1.5.2 and 1.13.2 families use Calamus gen2 mappings on Ornithe. The 1.14.4 Forge build does not bundle Mixin and needs MixinBootstrap in a real Forge 1.14.4 install.
 
 Build a family from its directory with `gradlew build` (Windows: `gradlew.bat build`). For example, run `cd legacy/mc1.12` followed by `gradlew.bat build`. The jars are written to the matching loader folder under `legacy/mc1.12/<loader>/build/libs/`; for example, the Forge jar is in `legacy/mc1.12/forge/build/libs/`. The checked-in source is adapted from [xhyrom/e4mc-retro](https://github.com/xhyrom/e4mc-retro) (Apache-2.0) and e4mc (MIT); retain their notices when redistributing. See [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) for the origins, versions and licenses of bundled binaries. Source: https://github.com/Nozen19/e4versions.
 
@@ -61,7 +61,7 @@ Legacy config keys (`e4all-legacy` TOML in the config folder):
 
 ## Other legacy features
 
-These supported builds do not include e4all's Android natives. On the Open to LAN screen of the builds tested in-game (1.7.10 Ornithe, 1.8.8 Ornithe, 1.8.9 Ornithe, 1.9 Ornithe, 1.9.4 Ornithe, 1.12.2 Forge and Ornithe, 1.14.2 Fabric, 1.14.4 Fabric, 1.15.2 Fabric, 1.16.5 Fabric and 1.17.1 Fabric/Forge), the **Online Mode** button chooses whether joining players must authenticate with online accounts, and the **Tunnel Mode** button cycles Auto, Playit.gg, Bore, Pinggy, Serveo, P2P and Off. The buttons default to Online Mode ON and Tunnel Mode Auto, and `/e4all offline` (`/e4mc offline` remains as a compatibility alias) is also available while hosting. The 1.13.2 builds joined by a guest, but an Online Mode button was added there later and is not yet confirmed in-game. The 1.4.7 build opened a LAN world with the tunnel active in an earlier test; the 1.3.2, 1.5.2 and 1.6.4 builds were not run in-game, so their screens are not verified. Dialtone P2P and Simple Voice Chat are present on the 1.7.10-1.16.5 builds; both players need e4all/e4versions and, for voice chat, Simple Voice Chat. The 1.7.10 P2P session previously failed to start with a Netty `ChannelOption` error; after the fix, a 1.7.10 dev run bound the direct P2P endpoint, showed a Long Connection Code and registered a short invite code. A full P2P guest join, P2P on the other versions and voice chat were not tested. The 1.4.7 and 1.6.4 builds are based directly on e4mc-retro: they provide the vanilla join tunnel and ViaProxy, but no Simple Voice Chat and no Online Mode button. The 1.7.10-1.16.5 legacy builds also include e4mc's **hide domain in chat** option. Set `hideDomainInChat=true` in the generated `e4all-legacy` config to hide the address in the LAN announcement. The clickable label still makes the address available for copying (by suggesting it in chat on 1.8/1.12 and copying it directly on 1.16). Android natives are not included.
+These supported builds do not include e4all's Android natives. On the Open to LAN screen of the builds tested in-game (1.7.10 Ornithe, 1.8.8 Ornithe, 1.8.9 Ornithe, 1.9 Ornithe, 1.9.4 Ornithe, 1.12.2 Forge and Ornithe, 1.14.2 Fabric, 1.14.4 Fabric, 1.15.2 Fabric, 1.16.5 Fabric and 1.17.1 Fabric/Forge), the **Online Mode** button chooses whether joining players must authenticate with online accounts, and the **Tunnel Mode** button cycles Auto, Playit.gg, Bore, Pinggy, Serveo, P2P and Off. The buttons default to Online Mode ON and Tunnel Mode Auto, and `/e4all offline` (`/e4mc offline` remains as a compatibility alias) is also available while hosting. The 1.13.2 builds joined by a guest, but an Online Mode button was added there later and is not yet confirmed in-game. The 1.4.7 build opened a LAN world with the tunnel active in an earlier test; the 1.3.2, 1.5.2 and 1.6.4 builds were not run in-game, so their screens are not verified. Dialtone P2P and Simple Voice Chat are present on the 1.7.10-1.16.5 builds; both players need e4all/e4versions and, for voice chat, Simple Voice Chat. The 1.7.10 P2P session previously failed to start with a Netty `ChannelOption` error; after the fix, a 1.7.10 dev run bound the direct P2P endpoint, showed a Long Connection Code and registered a short invite code. A full P2P guest join, P2P on the other versions and voice chat were not tested. The 1.4.7 and 1.6.4 builds (Ornithe and Forge) are based directly on e4mc-retro: they provide the vanilla join tunnel and ViaProxy, but no Simple Voice Chat and no Online Mode button. The Forge 1.7.10 and the Forge/Rift 1.13.2 builds use the same common code as the Ornithe/Fabric builds of their family, but were not run in-game. The 1.7.10-1.16.5 legacy builds also include e4mc's **hide domain in chat** option. Set `hideDomainInChat=true` in the generated `e4all-legacy` config to hide the address in the LAN announcement. The clickable label still makes the address available for copying (by suggesting it in chat on 1.8/1.12 and copying it directly on 1.16). Android natives are not included.
 
 ## Live test status
 
@@ -82,7 +82,7 @@ Tested in-game with a vanilla Minecraft 1.8.9 guest (offline account `Guest189`,
 
 Tested only as a host (LAN world opened with the tunnel active or ready, no guest join): 1.4.7 Ornithe (Prism Launcher).
 
-Only built with Gradle, not run in-game: 1.3.2, 1.5.2 and 1.6.4 Ornithe; 1.8.9 Forge; 1.14.4 Forge and Quilt; 1.15.2 Forge and Quilt; 1.16.5 Forge and Quilt. The 1.6.4 dev client failed during startup in the OSL lifecycle-events mixin (mapping mismatch on the dev classpath); a real 1.6.4 install needs the Ornithe Standard Libraries mod in `mods`.
+Only built with Gradle, not run in-game: 1.3.2, 1.5.2 and 1.6.4 Ornithe; Forge 1.4.7, 1.6.4, 1.7.10, 1.8.9 and 1.13.2; Rift 1.13.2; 1.14.4 Forge and Quilt; 1.15.2 Forge and Quilt; 1.16.5 Forge and Quilt. The 1.6.4 dev client failed during startup in the OSL lifecycle-events mixin (mapping mismatch on the dev classpath); a real 1.6.4 install needs the Ornithe Standard Libraries mod in `mods`.
 
 The 1.14.4 Forge dev client loads without Mixin because Forge 1.14.4 does not bundle Mixin. The Forge jar declares `MixinConfigs` in its manifest and needs MixinBootstrap in a real Forge 1.14.4 install. The 1.15.2 Forge dev client started, but opening a world failed in the Gradle dev launcher with a class loader constraint violation between the app class loader and ModLauncher's transforming class loader. No production Forge 1.15.2 or 1.16.5 install, and no Quilt install, was tested.
 

@@ -52,7 +52,7 @@ subprojects {
         inputs.property("version", modVersion)
         inputs.property("mod_id", modId)
 
-        filesMatching(listOf("META-INF/mods.toml", "fabric.mod.json", "${modId}.*.mixins.json", "${modId}.mixins.json")) {
+        filesMatching(listOf("META-INF/mods.toml", "fabric.mod.json", "riftmod.json", "${modId}.*.mixins.json", "${modId}.mixins.json")) {
             expand(inputs.properties)
         }
     }
@@ -151,6 +151,68 @@ publishMods {
         requires("fabric-api")
     }
 
+    curseforge("curseforgeForge") {
+        from(cfOptions)
+
+        val proj = project(":forge")
+        val remapJarProvider = proj.provider {
+            proj.tasks.named<RemapJarTask>("remapJar")
+                .flatMap { it.asJar.archiveFile }
+        }.flatMap { it }
+
+        file.set(remapJarProvider)
+        displayName = "e4versions Legacy Forge ${modVersion}+${minecraftVersion}"
+
+        modLoaders.add("forge")
+    }
+
+    modrinth("modrinthForge") {
+        from(mrOptions)
+
+        val proj = project(":forge")
+        val remapJarProvider = proj.provider {
+            proj.tasks.named<RemapJarTask>("remapJar")
+                .flatMap { it.asJar.archiveFile }
+        }.flatMap { it }
+
+        file.set(remapJarProvider)
+        displayName = "e4versions Legacy Forge ${modVersion}+${minecraftVersion}"
+
+        modLoaders.add("forge")
+
+        requires("modernmixins")
+    }
+
+    curseforge("curseforgeRift") {
+        from(cfOptions)
+
+        val proj = project(":rift")
+        val remapJarProvider = proj.provider {
+            proj.tasks.named<RemapJarTask>("remapJar")
+                .flatMap { it.asJar.archiveFile }
+        }.flatMap { it }
+
+        file.set(remapJarProvider)
+        displayName = "e4versions Legacy Rift ${modVersion}+${minecraftVersion}"
+
+        modLoaders.add("rift")
+    }
+
+    modrinth("modrinthRift") {
+        from(mrOptions)
+
+        val proj = project(":rift")
+        val remapJarProvider = proj.provider {
+            proj.tasks.named<RemapJarTask>("remapJar")
+                .flatMap { it.asJar.archiveFile }
+        }.flatMap { it }
+
+        file.set(remapJarProvider)
+        displayName = "e4versions Legacy Rift ${modVersion}+${minecraftVersion}"
+
+        modLoaders.add("rift")
+    }
+
     modrinth("modrinthOrnithe") {
         from(mrOptions)
 
@@ -169,8 +231,15 @@ publishMods {
 
 // Modrinth rejects the fabric loader for Minecraft 1.13 (it requires 18w43b or later),
 // so the 1.13 Fabric build is published to CurseForge only.
-// Forge 1.13.2 has no Mixin support (ModLauncher 2.1.5 is too old), so 1.13 has no Forge build.
-val orderedPublishTaskNames = listOf("publishCurseforgeFabric", "publishModrinthOrnithe")
+// Forge 1.13.2 needs the Modern Mixins mod (ModLauncher 2.1.5 is too old for Mixin alone).
+val orderedPublishTaskNames = listOf(
+    "publishCurseforgeFabric",
+    "publishCurseforgeForge",
+    "publishModrinthForge",
+    "publishCurseforgeRift",
+    "publishModrinthRift",
+    "publishModrinthOrnithe"
+)
 tasks.register("publishAllOrdered") {
     group = "publishing"
     description = "Publishes all Minecraft ${minecraftVersion} files to CurseForge then Modrinth."
