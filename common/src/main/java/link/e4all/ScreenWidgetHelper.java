@@ -128,6 +128,26 @@ public final class ScreenWidgetHelper {
         Config.INSTANCE.vanillaTunnelMode.setValue(next, true);
     }
 
+    private static final int ROW_STEP = 24;
+
+    private static boolean supportsGeyserSafe() {
+        try {
+            return Agnos.supportsGeyser();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static int[] packRows(int[] ys, int rowH) {
+        int[] out = new int[5];
+        out[0] = Math.max(4, ys[0]);
+        out[1] = Math.max(4, ys[1]);
+        out[2] = Math.max(4, ys[2]);
+        out[3] = Math.max(4, ys.length > 3 ? ys[3] : ys[2]);
+        out[4] = rowH;
+        return out;
+    }
+
     private static int[] rowYs(Screen screen) {
         EditBox portField = null;
         for (var child : screen.children()) {
@@ -137,68 +157,66 @@ public final class ScreenWidgetHelper {
             }
         }
         if (portField != null) {
-            return lanScreenRows(screen, portField);
+            // Only LAN screens get the Geyser toggle; other screens keep 3 rows.
+            return lanScreenRows(screen, portField, supportsGeyserSafe() ? 4 : 3);
         }
-        // Server Settings, Online Mode and Tunnel Mode are stacked in three rows.
-        // Squeeze the stack upward when the window is too short for all three rows.
-        int base = screen.height - 75 - 48;
-        int bottom = screen.height - 20 - 28;
-        int tunnelY = Math.min(base + 48, bottom);
-        int onlineY = Math.min(base + 24, tunnelY - 24);
-        int settingsY = Math.min(base, onlineY - 24);
-        return new int[]{
-                Math.max(4, settingsY),
-                Math.max(4, onlineY),
-                Math.max(4, tunnelY),
-                20
-        };
+        int rows = 3;
+        // Server Settings, Online Mode and Tunnel Mode are stacked in three rows
+        // on non-LAN screens.
+        int top = screen.height - 75 - (rows - 1) * ROW_STEP;
+        int[] ys = new int[rows];
+        for (int i = 0; i < rows; i++) {
+            ys[i] = top + i * ROW_STEP;
+        }
+        return packRows(ys, 20);
     }
 
-    private static int[] lanScreenRows(Screen screen, EditBox portField) {
+    private static int[] lanScreenRows(Screen screen, EditBox portField, int rows) {
         int portTop = portField.getY();
         int portBottom = portTop + portField.getHeight();
         int startTop = screen.height - 28;
+        int span = (rows - 1) * ROW_STEP;
 
-        // Three full-size rows below the port field fit with normal spacing.
-        int bottomRowY = Math.min(portBottom + 6 + 48, startTop - 20);
-        int onlineY = bottomRowY - 24;
-        int settingsY = onlineY - 24;
-        if (settingsY >= portBottom + 2) {
-            return new int[]{
-                    Math.max(4, settingsY),
-                    Math.max(4, onlineY),
-                    Math.max(4, bottomRowY),
-                    20
-            };
+        // All rows fit below the port field with normal spacing.
+        int bottomRowY = Math.min(portBottom + 6 + span, startTop - 20);
+        int topY = bottomRowY - span;
+        if (topY >= portBottom + 2) {
+            int[] ys = new int[rows];
+            for (int i = 0; i < rows; i++) {
+                ys[i] = topY + i * ROW_STEP;
+            }
+            return packRows(ys, 20);
         }
 
         // Window is short: Server Settings goes in the free row above the port
-        // number label (the vanilla label is drawn at portTop - 18). Online Mode
-        // and Tunnel Mode go below the port field and shrink when needed so they
-        // never cover the label, the port field or the Start LAN World buttons.
+        // number label (the vanilla label is drawn at portTop - 18). The other
+        // rows go below the port field and shrink when needed so they never
+        // cover the label, the port field or the Start LAN World buttons.
+        int belowCount = rows - 1;
         int availableBelow = startTop - portBottom;
         int rowH = 20;
-        int onlineBelowY;
-        int tunnelBelowY;
-        if (availableBelow >= 50) {
-            onlineBelowY = portBottom + 6;
-            tunnelBelowY = onlineBelowY + 24;
-        } else if (availableBelow >= 42) {
-            onlineBelowY = portBottom;
-            tunnelBelowY = onlineBelowY + 20 + Math.min(4, availableBelow - 40);
+        int firstBelowY;
+        int step;
+        if (availableBelow >= 6 + (belowCount - 1) * ROW_STEP + 20) {
+            firstBelowY = portBottom + 6;
+            step = ROW_STEP;
+        } else if (availableBelow >= belowCount * 20 + 2) {
+            rowH = 20;
+            int gap = Math.min(4, (availableBelow - belowCount * 20) / Math.max(1, belowCount - 1));
+            firstBelowY = portBottom;
+            step = 20 + gap;
         } else {
-            rowH = Math.max(4, (availableBelow - 2) / 2);
-            int gap = Math.max(0, availableBelow - rowH * 2);
-            onlineBelowY = portBottom;
-            tunnelBelowY = onlineBelowY + rowH + gap;
+            rowH = Math.max(4, (availableBelow - 2) / Math.max(1, belowCount));
+            int gap = Math.max(0, availableBelow - rowH * belowCount);
+            firstBelowY = portBottom;
+            step = rowH + gap / Math.max(1, belowCount - 1);
         }
-        settingsY = portTop - 20 - rowH;
-        return new int[]{
-                Math.max(4, settingsY),
-                Math.max(4, onlineBelowY),
-                Math.max(4, tunnelBelowY),
-                rowH
-        };
+        int[] ys = new int[rows];
+        ys[0] = portTop - 20 - rowH;
+        for (int i = 1; i < rows; i++) {
+            ys[i] = firstBelowY + (i - 1) * step;
+        }
+        return packRows(ys, rowH);
     }
 
     private static void setButtonHeight(Button button, int height) {
@@ -238,7 +256,7 @@ public final class ScreenWidgetHelper {
             int centerX = screen.width / 2 - buttonW / 2;
             int[] rows = rowYs(screen);
             int y = rows[1];
-            int buttonH = rows[3];
+            int buttonH = rows[4];
 
             if (currentButton instanceof Button b && screen.children().contains(b)) {
                 b.setX(centerX);
@@ -271,7 +289,7 @@ public final class ScreenWidgetHelper {
             int centerX = screen.width / 2 - buttonW / 2;
             int[] rows = rowYs(screen);
             int y = rows[2];
-            int buttonH = rows[3];
+            int buttonH = rows[4];
 
             if (currentButton instanceof Button b && screen.children().contains(b)) {
                 b.setX(centerX);
@@ -291,6 +309,53 @@ public final class ScreenWidgetHelper {
             return button;
         } catch (Throwable e) {
             E4allClient.LOGGER.warn("Failed to add Tunnel Mode button to " + screenName, e);
+        }
+        return currentButton;
+    }
+
+    public static Component getGeyserButtonText() {
+        boolean enabled = Config.INSTANCE.geyserEnabled.value();
+        return Mirror.translatable("text.e4all_minecraft.geyserMode")
+                .copy()
+                .append(Mirror.translatable(enabled ? "text.e4all_minecraft.geyserOn" : "text.e4all_minecraft.geyserOff"));
+    }
+
+    public static void toggleGeyserState() {
+        Config.INSTANCE.geyserEnabled.setValue(!Config.INSTANCE.geyserEnabled.value(), true);
+    }
+
+    public static Object updateOrCreateGeyserButton(Screen screen, Object currentButton, String screenName) {
+        try {
+            if (!supportsGeyserSafe()) {
+                return currentButton;
+            }
+            int buttonW = 200;
+            int centerX = screen.width / 2 - buttonW / 2;
+            int[] rows = rowYs(screen);
+            int y = rows[3];
+            int buttonH = rows[4];
+
+            if (currentButton instanceof Button b && screen.children().contains(b)) {
+                b.setX(centerX);
+                b.setY(y);
+                b.setWidth(buttonW);
+                setButtonHeight(b, buttonH);
+                b.setMessage(getGeyserButtonText());
+                applyGeyserTooltip(b);
+                return b;
+            }
+
+            Button button = Button.builder(getGeyserButtonText(), b -> {
+                toggleGeyserState();
+                b.setMessage(getGeyserButtonText());
+                applyGeyserTooltip(b);
+            }).bounds(centerX, y, buttonW, buttonH).build();
+            applyGeyserTooltip(button);
+
+            addWidget(screen, button);
+            return button;
+        } catch (Throwable e) {
+            E4allClient.LOGGER.warn("Failed to add Geyser button to " + screenName, e);
         }
         return currentButton;
     }
@@ -334,20 +399,28 @@ public final class ScreenWidgetHelper {
         }
     }
 
-    public static void applyOnlineModeTooltip(Button button) {
+    private static void applyTooltip(Button button, String key) {
         if (button == null || TooltipSupport.CREATE_METHOD == null || TooltipSupport.SET_TOOLTIP_METHOD == null) {
             return;
         }
         try {
-            boolean offline = Config.INSTANCE.offlineMode.value();
-            boolean uuidFixer = Config.INSTANCE.uuidFixer.value();
-            String key = !offline
-                    ? "text.e4all_minecraft.onlineMode.tooltip.online"
-                    : (uuidFixer ? "text.e4all_minecraft.onlineMode.tooltip.uuidFix" : "text.e4all_minecraft.onlineMode.tooltip");
             Object tooltip = TooltipSupport.CREATE_METHOD.invoke(null, Mirror.translatable(key));
             TooltipSupport.SET_TOOLTIP_METHOD.invoke(button, tooltip);
         } catch (Throwable ignored) {
         }
+    }
+
+    public static void applyGeyserTooltip(Button button) {
+        applyTooltip(button, "text.e4all_minecraft.geyser.tooltip");
+    }
+
+    public static void applyOnlineModeTooltip(Button button) {
+        boolean offline = Config.INSTANCE.offlineMode.value();
+        boolean uuidFixer = Config.INSTANCE.uuidFixer.value();
+        String key = !offline
+                ? "text.e4all_minecraft.onlineMode.tooltip.online"
+                : (uuidFixer ? "text.e4all_minecraft.onlineMode.tooltip.uuidFix" : "text.e4all_minecraft.onlineMode.tooltip");
+        applyTooltip(button, key);
     }
 
     public static Object updateOrCreateJoinButton(Screen screen, Object currentButton) {
@@ -381,7 +454,7 @@ public final class ScreenWidgetHelper {
             int centerX = screen.width / 2 - buttonW / 2;
             int[] rows = rowYs(screen);
             int y = rows[0];
-            int buttonH = rows[3];
+            int buttonH = rows[4];
             int x = centerX;
 
             if (currentButton instanceof Button b && screen.children().contains(b)) {

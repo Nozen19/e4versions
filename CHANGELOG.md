@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+* Added a **Bedrock (Geyser)** toggle button to the modern Open to LAN screen (Fabric 1.20.5+ and NeoForge 1.21.1). It switches `geyserEnabled` on or off; the setting applies when you start hosting. The button is only shown on builds where Geyser is supported.
+* Fixed Fabric Geyser support detection. The Fabric build now reports Geyser as supported on Minecraft 1.20.5 and newer instead of always returning false. This change was compiled but not run in a Fabric 1.20.5+ client.
+* Added `kaleido-config` to the platform dev runtime classpaths (`developmentNeoForge` and `developmentForge`) so dev clients do not fail with a missing `TrackedValue` class. The NeoForge 1.21.1 dev client was run with this; the Forge dev clients were not run.
+* Verified the Geyser toggle on the NeoForge 1.21.1 dev client: the Open to LAN screen showed `Bedrock (Geyser): Off`, the button switched it to `On`, the setting was saved as `geyserEnabled = true`, and starting the LAN world started Geyser Standalone 2.13.0 build 1359 on port 19132. A Bedrock client join was not tested.
+* Verified the 1.7.10 Ornithe P2P session start after the Dialtone fix: the dev run bound the direct P2P endpoint, printed a Long Connection Code and registered a legacy short invite code. A full P2P guest join was not tested.
+
 ## 3.1.2-beta
 
 * Fixed the modern Open to LAN screen layout on small windows so Server Settings, Online Mode and Tunnel Mode no longer overlap the port field or the Start LAN World buttons.

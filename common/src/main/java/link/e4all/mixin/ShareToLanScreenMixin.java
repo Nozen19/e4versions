@@ -17,6 +17,8 @@ public abstract class ShareToLanScreenMixin extends Screen {
     private Object e4all$settingsButton = null;
     @Unique
     private Object e4all$tunnelButton = null;
+    @Unique
+    private Object e4all$geyserButton = null;
 
     protected ShareToLanScreenMixin(Component component) {
         super(component);
@@ -27,6 +29,7 @@ public abstract class ShareToLanScreenMixin extends Screen {
         this.e4all$button = ScreenWidgetHelper.updateOrCreateOnlineModeButton(this, this.e4all$button, "ShareToLanScreen");
         this.e4all$settingsButton = ScreenWidgetHelper.updateOrCreateServerSettingsButton(this, this.e4all$settingsButton, "ShareToLanScreen");
         this.e4all$tunnelButton = ScreenWidgetHelper.updateOrCreateTunnelModeButton(this, this.e4all$tunnelButton, "ShareToLanScreen");
+        this.e4all$geyserButton = ScreenWidgetHelper.updateOrCreateGeyserButton(this, this.e4all$geyserButton, "ShareToLanScreen");
         try {
             link.e4all.translate.ViaTranslationServer.get().prefetchAsync();
         } catch (Throwable ignored) {}
@@ -37,5 +40,6 @@ public abstract class ShareToLanScreenMixin extends Screen {
         this.e4all$button = ScreenWidgetHelper.updateOrCreateOnlineModeButton(this, this.e4all$button, "ShareToLanScreen");
         this.e4all$settingsButton = ScreenWidgetHelper.updateOrCreateServerSettingsButton(this, this.e4all$settingsButton, "ShareToLanScreen");
         this.e4all$tunnelButton = ScreenWidgetHelper.updateOrCreateTunnelModeButton(this, this.e4all$tunnelButton, "ShareToLanScreen");
+        this.e4all$geyserButton = ScreenWidgetHelper.updateOrCreateGeyserButton(this, this.e4all$geyserButton, "ShareToLanScreen");
     }
 }

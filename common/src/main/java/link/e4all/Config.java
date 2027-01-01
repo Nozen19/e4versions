@@ -76,7 +76,7 @@ public class Config extends ReflectiveConfig {
     public final TrackedValue<Boolean> autoDownloadViaProxy = this.value(true);
     @Comment("Maximum memory (in MB) for the ViaProxy translation process (128-4096).")
     public final TrackedValue<Integer> viaProxyMemoryMb = this.value(512);
-    @Comment("Experimental built-in Geyser support for Fabric 1.20.5+ and NeoForge 1.21.1 only. Runs Geyser Standalone so Minecraft Bedrock players can join the LAN world over UDP on geyserPort.")
+    @Comment("Experimental built-in Geyser support for Fabric 1.20.5+ and NeoForge 1.21.1 only. Runs Geyser Standalone so Minecraft Bedrock players can join the LAN world over UDP on geyserPort. Toggle via the 'Bedrock (Geyser)' button on the Open to LAN screen.")
     public final TrackedValue<Boolean> geyserEnabled = this.value(false);
     @Comment("Bedrock UDP port used by the built-in Geyser Standalone server (1024-65535).")
     public final TrackedValue<Integer> geyserPort = this.value(19132);
