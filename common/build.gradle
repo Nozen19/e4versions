@@ -1,5 +1,5 @@
 architectury {
-    common(rootProject.enabled_platforms.split(",").collect { it.startsWith("forge") ? "forge" : it }.unique())
+    common(rootProject.enabled_platforms.split(",").collect { it.startsWith("forge") ? "forge" : (it.startsWith("neoforge") ? "neoforge" : it) }.unique())
 }
 
 repositories {

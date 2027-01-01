@@ -6,7 +6,7 @@ e4versions is a fork of [Synquox/e4all](https://github.com/Synquox/e4all) at htt
 
 This repository contains the source code for every e4versions build:
 
-- Modern builds (Fabric 1.18+, Fabric 26.x+, Forge Legacy 1.18-1.20.4, Forge Modern 1.20.6+, NeoForge 1.21.1): `common/`, `fabric/`, `forge-shared/`, `forge-legacy/`, `forge-modern/`, `neoforge/`.
+- Modern builds (Fabric 1.18+, Fabric 26.x+, Forge Legacy 1.18-1.20.4, Forge Modern 1.20.6+, NeoForge 1.20.2 - 1.20.4 and 1.20.5+): `common/`, `fabric/`, `forge-shared/`, `forge-legacy/`, `forge-modern/`, `neoforge/`, `neoforge-legacy/`.
 - Legacy builds (1.4.7, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5): `legacy/shared/` and `legacy/mc1.4.7/`, `legacy/mc1.6.4/`, `legacy/mc1.7.10/`, `legacy/mc1.8/`, `legacy/mc1.8.8/`, `legacy/mc1.9/`, `legacy/mc1.9.4/`, `legacy/mc1.12/`, `legacy/mc1.14/`, `legacy/mc1.14.2/`, `legacy/mc1.15/`, `legacy/mc1.16/`.
 
 Legacy builds are adapted from [xhyrom/e4mc-retro](https://github.com/xhyrom/e4mc-retro) (Apache-2.0) and [e4mc](https://github.com/vgskye/e4mc-minecraft-architectury) (MIT). The license texts are included in the legacy folders: `LICENSE.e4mc` (MIT) in every legacy folder, plus `LICENSE.e4mc-retro` (Apache-2.0) in `legacy/mc1.7.10` to `legacy/mc1.16`, or `LICENSE` (Apache-2.0) in `legacy/mc1.4.7` and `legacy/mc1.6.4`.
@@ -15,7 +15,7 @@ Legacy builds are adapted from [xhyrom/e4mc-retro](https://github.com/xhyrom/e4m
 
 Every jar published to Modrinth is built from this repository by Gradle:
 
-- Modern builds: `.github/workflows/build-modern.yml` runs `./gradlew :fabric:assemble :forge-legacy:assemble :forge-modern:assemble :neoforge:assemble` and uploads the built jars and their sources jars.
+- Modern builds: `.github/workflows/build-modern.yml` runs `./gradlew :fabric:assemble :forge-legacy:assemble :forge-modern:assemble :neoforge:assemble :neoforge-legacy:assemble` and uploads the built jars (without sources jars).
 - Legacy builds: `.github/workflows/build-legacy.yml` runs `./gradlew build` in each `legacy/mc*` folder.
 
 Both workflows run on GitHub Actions and upload the built jars as workflow artifacts. The local build commands are in the "Building" section of `README.md`.
@@ -84,7 +84,7 @@ Fabric API, Simple Voice Chat API and Minecraft itself are compile-time or runti
 
 - **ViaProxy 3.5.1** - downloaded on first use from https://github.com/ViaVersion/ViaProxy/releases/tag/v3.5.1 (GPL-3.0). The SHA-256 hash `d2e5a69bea90e3b5d9e1c8be182070f9af22b008d1ba2ddae998bd3961be660c` is pinned in `common/src/main/java/link/e4all/translate/ViaProxyProvisioner.java` and `legacy/shared/src/main/java/link/e4all/translate/ViaProxyProvisioner.java`. ViaProxy includes ViaVersion, ViaBackwards, ViaRewind, ViaLegacy, ViaBedrock, ViaAprilFools and other add-ons under their own licenses (https://github.com/ViaVersion).
 - **Playit.gg `playitd` agent 2.1.1** - downloaded on first Playit.gg use from https://github.com/playit-cloud/playit-agent/releases/tag/v2.1.1. e4versions pins these SHA-256 hashes in `common/.../VanillaTunnel.java` and `legacy/shared/.../VanillaTunnel.java`: Windows x86_64 `386ac5b8a10d21fa249f7a5698b14a1770266ef820eed7d84f687f1ea7324ed3`, Windows x86 `aff80f94eade9d469a6054a797e96c438a4a211ed3b22f481cf4c30adca3be55`, Linux amd64 `b7ec3d5894257881b47b0955f67c5e23961338c934e5fdbbabfe44ad9330eb09`, Linux aarch64 `99e3ad83e8c84976be530cd16f08edf952319cb4f3a3e84d2a2117e689c6373f`, Linux armv7 `0ecfa2fb75d829ee25a1f75a488fd45bb1d4828cd7b3a99092ea1257235be843`, Linux i686 `78dd23b3b40c1367d92768a477b7a6c4f4c1bfd79bf02a7bbd009094e9ad6c7e`, macOS archive `14191c18c754abd67c5ab3cfa25215f8a1c0d847c9e6cfdb6ff65cc97d557e01` and extracted `playitd` `7ce0131713d8574be2d1ccab158db39993cae4b44807d1e105fe21243cbfae04`. The Playit.gg agent is licensed under its own repository license; see https://github.com/playit-cloud/playit-agent.
-- **Geyser Standalone 2.13.0 build 1359** - downloaded on first Geyser use on Fabric 1.20.5+ and NeoForge 1.21.1 from https://download.geysermc.org/v2/projects/geyser/versions/2.13.0/builds/1359/downloads/standalone. The SHA-256 hash `507d90811ba94cdea772153e7c107129721d535f45b850af2f23ae68607ac6ff` is pinned in `common/src/main/java/link/e4all/translate/GeyserManager.java`. GeyserMC Geyser is MIT-licensed; see https://github.com/GeyserMC/Geyser.
+- **Geyser Standalone 2.13.0 build 1359** - downloaded on first Geyser use on Fabric 1.20.5+ and NeoForge 1.20.5+ from https://download.geysermc.org/v2/projects/geyser/versions/2.13.0/builds/1359/downloads/standalone. The SHA-256 hash `507d90811ba94cdea772153e7c107129721d535f45b850af2f23ae68607ac6ff` is pinned in `common/src/main/java/link/e4all/translate/GeyserManager.java`. GeyserMC Geyser is MIT-licensed; see https://github.com/GeyserMC/Geyser.
  SHA-256 hashes for every platform are pinned in `legacy/mc1.4.7/cloudflared/.../CloudflaredWrapper.java` and `legacy/mc1.6.4/cloudflared/.../CloudflaredWrapper.java`.
 
 ## Build-only tools

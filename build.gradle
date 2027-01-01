@@ -31,7 +31,8 @@ ext {
     ]
     forgeLegacyMcVersions = legacyMcVersions
     forgeMcVersions = legacyMcVersions + modernForgeMcVersions
-    neoforgeMcVersions = ["1.21.1"]
+    neoforgeLegacyMcVersions = ["1.20.2", "1.20.3", "1.20.4"]
+    neoforgeMcVersions = modernForgeMcVersions
 }
 
 ext.publishVersionBase = rootProject.property("mod_version").toString().replace("-crossversion", "")
@@ -41,7 +42,8 @@ ext.publishVersionBase = rootProject.property("mod_version").toString().replace(
     "fabric-modern",
     "forge-legacy",
     "forge-modern",
-    "neoforge"
+    "neoforge",
+    "neoforge-legacy"
 ].each { suffix ->
     def publishedVersion = "${rootProject.ext.publishVersionBase}-${suffix}"
     if (publishedVersion.length() > 32) {
@@ -155,16 +157,18 @@ gradle.projectsEvaluated {
     def t3 = project.findProject(":forge-modern")?.tasks?.findByName("publishModrinthForgeModern")
     def t4 = project.findProject(":fabric")?.tasks?.findByName("publishModrinthFabric")
     def t5 = project.findProject(":fabric")?.tasks?.findByName("publishModrinthFabricModern")
+    def t6 = project.findProject(":neoforge-legacy")?.tasks?.findByName("publishModrinthNeoForgeLegacy")
 
     def curseforgeOrder = [
         project.findProject(":neoforge")?.tasks?.findByName("publishCurseforge"),
+        project.findProject(":neoforge-legacy")?.tasks?.findByName("publishCurseforge"),
         project.findProject(":forge-legacy")?.tasks?.findByName("publishCurseforge"),
         project.findProject(":forge-modern")?.tasks?.findByName("publishCurseforge"),
         project.findProject(":fabric")?.tasks?.findByName("publishCurseforge"),
         project.findProject(":fabric")?.tasks?.findByName("publishCurseforgeModern")
     ].findAll { it != null }
 
-    def publishOrder = [t1, t2, t3, t4, t5].findAll { it != null }
+    def publishOrder = [t1, t6, t2, t3, t4, t5].findAll { it != null }
 
     for (int i = 1; i < publishOrder.size(); i++) {
         publishOrder[i].mustRunAfter(publishOrder[i - 1])

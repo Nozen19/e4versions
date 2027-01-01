@@ -126,7 +126,6 @@ publishMods {
         accessToken = providers.environmentVariable("CURSEFORGE_TOKEN").orElse(providers.gradleProperty("curseforgeApiToken")).orElse("")
         projectId = rootProject.curseforgeId
         file = (tasks.findByName("remapJar") != null) ? remapJar.archiveFile : shadowJar.archiveFile
-        additionalFiles.from(sourcesJar.archiveFile)
         displayName = "e4versions ${project.version} forge modern"
         version = "${publishedVersion}-forge-modern"
         modLoaders.add("forge")
@@ -139,7 +138,6 @@ publishMods {
         accessToken = providers.environmentVariable("MODRINTH_TOKEN").orElse(providers.gradleProperty("modrinthApiToken")).orElse("")
         projectId = rootProject.modrinthId
         file = (tasks.findByName("remapJar") != null) ? remapJar.archiveFile : shadowJar.archiveFile
-        additionalFiles.from(sourcesJar.archiveFile)
         displayName = "e4versions ${project.version} forge modern"
         version = "${publishedVersion}-forge-modern"
         modLoaders.addAll("forge")

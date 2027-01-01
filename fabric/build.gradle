@@ -164,7 +164,6 @@ publishMods {
     curseforge {
         accessToken = providers.environmentVariable("CURSEFORGE_TOKEN").orElse(providers.gradleProperty("curseforgeApiToken")).orElse("")
         projectId = rootProject.curseforgeId
-        additionalFiles.from(sourcesJar.archiveFile)
         modLoaders.addAll("fabric", "quilt")
         version = "${publishedVersion}-fabric"
         displayName = "e4versions [Fabric] ${project.version}"
@@ -185,7 +184,6 @@ publishMods {
         accessToken = providers.environmentVariable("CURSEFORGE_TOKEN").orElse(providers.gradleProperty("curseforgeApiToken")).orElse("")
         projectId = rootProject.curseforgeId
         file = modernRemapJar.archiveFile
-        additionalFiles.from(sourcesJar.archiveFile)
         version = "${publishedVersion}-fabric-modern"
         displayName = "e4versions [Fabric Modern] ${project.version}"
         modLoaders.addAll("fabric", "quilt")
@@ -205,7 +203,6 @@ publishMods {
         accessToken = providers.environmentVariable("MODRINTH_TOKEN").orElse(providers.gradleProperty("modrinthApiToken")).orElse("")
         projectId = rootProject.modrinthId
         file = remapJar.archiveFile
-        additionalFiles.from(sourcesJar.archiveFile)
         displayName = "e4versions ${project.version} fabric"
         version = "${publishedVersion}-fabric"
         modLoaders.addAll("fabric")
@@ -219,7 +216,6 @@ publishMods {
         accessToken = providers.environmentVariable("MODRINTH_TOKEN").orElse(providers.gradleProperty("modrinthApiToken")).orElse("")
         projectId = rootProject.modrinthId
         file = modernRemapJar.archiveFile
-        additionalFiles.from(sourcesJar.archiveFile)
         displayName = "e4versions ${project.version} fabric modern"
         version = "${publishedVersion}-fabric-modern"
         modLoaders.addAll("fabric", "quilt")

@@ -99,7 +99,6 @@ publishMods {
         accessToken = providers.environmentVariable("CURSEFORGE_TOKEN").orElse(providers.gradleProperty("curseforgeApiToken")).orElse("")
         projectId = rootProject.curseforgeId
         file = remapJar.archiveFile
-        additionalFiles.from(sourcesJar.archiveFile)
         displayName = "e4versions ${publishedVersion} NeoForge"
         version = publishedVersion
         modLoaders.add("neoforge")
@@ -112,7 +111,6 @@ publishMods {
         accessToken = providers.environmentVariable("MODRINTH_TOKEN").orElse(providers.gradleProperty("modrinthApiToken")).orElse("")
         projectId = rootProject.modrinthId
         file = remapJar.archiveFile
-        additionalFiles.from(sourcesJar.archiveFile)
         displayName = "e4versions ${publishedVersion} NeoForge"
         version = publishedVersion
         modLoaders.addAll("neoforge")

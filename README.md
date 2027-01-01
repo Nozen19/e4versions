@@ -31,9 +31,9 @@ e4versions is a fork of [Synquox/e4all](https://github.com/Synquox/e4all) that k
   - Guests with a **vanilla Minecraft client** join the printed `host:port` address with **Multiplayer -> Direct Connect**. They need no mod. For the best results, the host should use **Offline Mode** (or `False + UUID Fix`) when vanilla guests join an online-mode account.
   - Tunnel modes: `auto` (Playit.gg, then Bore, then Pinggy, then Serveo, then P2P direct mapping), `playit` (Playit.gg only), `bore`, `pinggy`, `serveo`, `direct` (P2P router mapping only, shown as P2P), or `off`. Use the **Tunnel Mode** button on the Open to LAN screen (or edit `vanillaTunnelMode` in the config) to choose between them; the button cycles `auto` -> `playit` -> `bore` -> `pinggy` -> `serveo` -> `direct` (P2P) -> `off` and is available on every modern build and on the legacy builds tested in-game (see [legacy/README.md](legacy/README.md)).
 - **Hosts:** Install this fork on a supported host build and open a LAN world. On first use, e4versions downloads ViaProxy 3.5.1 from the official GitHub release (SHA-256 verified) into `config/e4all/viaproxy/`. Set `autoDownloadViaProxy = false` in the config if you want to place `ViaProxy-3.5.1.jar` there yourself.
-- **Experimental Geyser (Bedrock) support:** On Fabric 1.20.5+ and NeoForge 1.21.1 only, use the **Bedrock (Geyser)** button on the Open to LAN screen (or set `geyserEnabled = true`) to run SHA-256 verified Geyser Standalone 2.13.0 build 1359. The button is only shown on builds where Geyser is supported. The toggle was verified on the NeoForge 1.21.1 dev client; Fabric 1.20.5+ was compiled but not run in-game. It listens on port `geyserPort` (default 19132) and connects to the LAN/ViaProxy port. Bedrock players join the host's LAN IP on UDP port 19132; NetherNet WebRTC signaling also opens TCP on the same port, so forward both UDP and TCP if you use a manual port forward. This feature is experimental and off by default; `autoDownloadGeyser` controls the first-use download.
+- **Experimental Geyser (Bedrock) support:** On Fabric 1.20.5+ and NeoForge 1.20.5+ only, use the **Bedrock (Geyser)** button on the Open to LAN screen (or set `geyserEnabled = true`) to run SHA-256 verified Geyser Standalone 2.13.0 build 1359. The button is only shown on builds where Geyser is supported. The toggle was verified on the NeoForge 1.21.1 dev client; Fabric 1.20.5+ and the other NeoForge versions were compiled but not run in-game. It listens on port `geyserPort` (default 19132) and connects to the LAN/ViaProxy port. Bedrock players join the host's LAN IP on UDP port 19132; NetherNet WebRTC signaling also opens TCP on the same port, so forward both UDP and TCP if you use a manual port forward. This feature is experimental and off by default; `autoDownloadGeyser` controls the first-use download.
 - **Direct P2P:** The `v1_...` / short-code P2P path needs e4versions or e4all on both sides and does not use e4mc relays. The public e4all invite-code and signaling workers are enabled by default (`inviteCodeServiceUrl` and `signalingServiceUrl`), so e4versions and e4all users can join each other with long codes or short `XXXX-XXXX` codes. Blank or retired worker URLs in old configs are updated to these defaults. Game traffic still never goes through the workers, and `v1_...` codes work without any backend. The legacy 1.4.7 and 1.6.4 builds use the vanilla join tunnel only (their e4mc QUIC relay sessions were removed).
-- **Guests with the mod:** Install nothing. Use **Multiplayer -> Direct Connect** and enter the printed `host:port` address. Fork builds are available for Fabric/Forge/Quilt 1.14.4, 1.15.2 and 1.16.5; Fabric 1.14.2; Fabric and Forge 1.17.1; Fabric and Ornithe 1.13.2; Ornithe 1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10 (1.7.1-1.7.10), 1.8.8, 1.8.9, 1.9, 1.9.4 and 1.12.2; Forge 1.8.9 and 1.12.2; and NeoForge 1.21.1. Fabric and Forge below 1.8.9 were replaced by Ornithe.
+- **Guests with the mod:** Install nothing. Use **Multiplayer -> Direct Connect** and enter the printed `host:port` address. Fork builds are available for Fabric/Forge/Quilt 1.14.4, 1.15.2 and 1.16.5; Fabric 1.14.2; Fabric and Forge 1.17.1; Fabric and Ornithe 1.13.2; Ornithe 1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10 (1.7.1-1.7.10), 1.8.8, 1.8.9, 1.9, 1.9.4 and 1.12.2; Forge 1.8.9 and 1.12.2; and NeoForge 1.20.2 - 1.20.4 and 1.20.5 - 26.4.1. Fabric and Forge below 1.8.9 were replaced by Ornithe.
 - **Short codes for legacy P2P guests:** Minecraft 1.12.2 limits the Direct Connect address to 128 characters, but a long `v1_...` code is longer. When cross-version translation is on, the host automatically creates a short `XXXX-XXXX` invite code. Legacy guests that use e4versions should enter the short code.
 - **Protocol translation errors:** e4versions starts ViaProxy with `--ignore-protocol-translation-errors`. With ViaProxy 3.5.1, packets that fail translation are dropped instead of disconnecting the guest.
 - **Config:** `crossVersionTranslation` turns the feature on or off (default on), and `viaProxyMemoryMb` sets the proxy memory limit (default 512 MB). Vanilla join settings are `vanillaJoinEnabled` (default on), `vanillaTunnelMode` (`auto`), `boreServer` (`bore.pub`), `borePort` (`7835`), `pinggyServer` (`free.pinggy.io`), `pinggyPort` (`443`), `serveoServer` (`serveo.net`), `serveoPort` (`22`), `playitSecretKey`, `playitAgentPath` and `playitAutoDownload`. Geyser settings are `geyserEnabled` (default off), `geyserPort` (`19132`) and `autoDownloadGeyser`. `inviteCodeServiceUrl` and `signalingServiceUrl` default to the public e4all workers for e4all compatibility; set them to empty to disable backend workers. Use `/e4all status` to see the translation server state.
@@ -97,7 +97,7 @@ This table lists the supported builds in this fork.
 | Loader | Supported Minecraft Versions | Status |
 | :--- | :--- | :---: |
 | **Fabric** | 1.18.x - 26.4.1 | Supported |
-| **NeoForge** | 1.21.1 | Supported |
+| **NeoForge** | 1.20.2 - 26.4.1 | Supported (1.20.2 - 1.20.4 via `neoforge-legacy`; NeoForge 1.20.2 and 1.21.1 tested in-game) |
 | **Forge** | 1.18.x - 26.4.1 | Supported (26.4 needs Forge 67.0.0+, 26.4.1 needs Forge 68.0.0+) |
 | **Legacy Ornithe** | 1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2, 1.13.2 | Supported (cross-version + vanilla join tunnel; the 1.6.4 build also needs Ornithe Standard Libraries) |
 | **Legacy Forge** | 1.8.9, 1.12.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1 | Supported (cross-version + vanilla join tunnel; the 1.14.4 build needs MixinBootstrap) |
@@ -127,7 +127,7 @@ Gradle is used to build e4versions.
 ```
 git clone https://github.com/Nozen19/e4versions
 cd e4versions/
-./gradlew :fabric:assemble :forge-legacy:assemble :forge-modern:assemble :neoforge:assemble
+./gradlew :fabric:assemble :forge-legacy:assemble :forge-modern:assemble :neoforge:assemble :neoforge-legacy:assemble
 ```
 
 On Windows use `gradlew.bat`. This builds every modern jar without running tests:
@@ -136,7 +136,8 @@ On Windows use `gradlew.bat`. This builds every modern jar without running tests
 - `fabric/build/libs/e4versions-fabric-<version>-modern.jar` (Fabric 26.1+)
 - `forge-legacy/build/libs/e4versions-forge-legacy-<version>.jar` (Forge 1.18.x - 1.20.4)
 - `forge-modern/build/libs/e4versions-forge-modern-<version>.jar` (Forge 1.20.6+)
-- `neoforge/build/libs/e4versions-neoforge-<version>.jar` (NeoForge 1.21.1)
+- `neoforge/build/libs/e4versions-neoforge-<version>.jar` (NeoForge 1.20.5 - 26.4.1)
+- `neoforge-legacy/build/libs/e4versions-neoforge-legacy-<version>.jar` (NeoForge 1.20.2 - 1.20.4)
 
 `./gradlew build` also runs the tests. The build downloads the pinned native libraries from https://github.com/Synquox/e4all-natives/releases/tag/natives-5 and verifies their SHA-256 hashes against `gradle/natives.lock`; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -172,7 +173,7 @@ Output jars are in `legacy/<mc version>/<loader>/build/libs/`. Publishable jars 
 
 GitHub Actions rebuilds every jar from this repository:
 
-- `.github/workflows/build-modern.yml` builds the Fabric, Forge and NeoForge jars and their sources jars, and uploads them as workflow artifacts.
+- `.github/workflows/build-modern.yml` builds the Fabric, Forge and NeoForge jars and uploads them as workflow artifacts (sources jars are not uploaded).
 - `.github/workflows/build-legacy.yml` builds all legacy families (every loader) and uploads the jars as workflow artifacts.
 
 Both workflows can be started manually from the Actions tab ("Run workflow") and also run on `v*` tags. The origins, exact versions, hashes and licenses of the bundled native libraries and third-party libraries are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
@@ -181,8 +182,10 @@ Both workflows can be started manually from the Actions tab ("Run workflow") and
 
 `.github/workflows/publish.yml` builds every variant and publishes it when you publish a GitHub Release, or when you run the **Publish to Modrinth and CurseForge** workflow manually from the Actions tab.
 
-- **Modrinth:** every build is published. This includes modern Fabric, Forge and NeoForge (1.21.1), legacy Ornithe (1.4.7, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2), and legacy Fabric, Forge and Quilt (1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1; each family publishes only the loaders it builds).
-- **CurseForge:** Forge 1.8.9 and 1.12.2, NeoForge 1.21.1, and every build for 1.14 and newer are published. This includes legacy Fabric, Forge and Quilt (1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1; each family publishes only the loaders it builds) and modern Fabric, Forge and NeoForge. Ornithe builds are not sent to CurseForge because CurseForge does not recognize Ornithe.
+- **Modrinth:** every build is published. This includes modern Fabric, Forge and NeoForge (1.20.2 - 1.20.4 and 1.20.5 - 26.4.1), legacy Ornithe (1.4.7, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2), and legacy Fabric, Forge and Quilt (1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1; each family publishes only the loaders it builds).
+- **CurseForge:** Forge 1.8.9 and 1.12.2, NeoForge 1.20.2 - 26.4.1, and every build for 1.14 and newer are published. This includes legacy Fabric, Forge and Quilt (1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1; each family publishes only the loaders it builds) and modern Fabric, Forge and NeoForge. Ornithe builds are not sent to CurseForge because CurseForge does not recognize Ornithe.
+
+Each loader publishes one main jar to Modrinth and CurseForge; sources jars are built but no longer uploaded as extra release files.
 
 Add these repository secrets in GitHub under **Settings -> Secrets and variables -> Actions**:
 

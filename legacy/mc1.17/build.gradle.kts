@@ -149,7 +149,6 @@ publishMods {
         }.flatMap { it }
 
         file.set(remapJarProvider)
-        additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
         displayName = "e4versions Legacy Forge ${modVersion}+${minecraftVersion}"
 
         modLoaders.add("forge")
@@ -165,7 +164,6 @@ publishMods {
         }.flatMap { it }
 
         file.set(remapJarProvider)
-        additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
         displayName = "e4versions Legacy Fabric ${modVersion}+${minecraftVersion}"
 
         modLoaders.add("fabric")
@@ -183,7 +181,6 @@ publishMods {
         }.flatMap { it }
 
         file.set(remapJarProvider)
-        additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
         displayName = "e4versions Legacy Fabric ${modVersion}+${minecraftVersion}"
 
         modLoaders.add("fabric")
@@ -201,7 +198,6 @@ publishMods {
         }.flatMap { it }
 
         file.set(remapJarProvider)
-        additionalFiles.from(proj.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
         displayName = "e4versions Legacy Forge ${modVersion}+${minecraftVersion}"
 
         modLoaders.add("forge")

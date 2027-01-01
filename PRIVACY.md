@@ -28,7 +28,7 @@ In `auto` mode e4versions tries these methods in order: Playit.gg, Bore, Pinggy,
 
 You can disable or choose these modes with `vanillaJoinEnabled` and `vanillaTunnelMode` (`auto`, `playit`, `bore`, `pinggy`, `serveo`, `direct`, `off`).
 
-## Optional Geyser Bedrock cross-play (Fabric 1.20.5+ and NeoForge 1.21.1 only)
+## Optional Geyser Bedrock cross-play (Fabric 1.20.5+ and NeoForge 1.20.5+ only)
 
 When `geyserEnabled` is true, e4versions downloads Geyser Standalone 2.13.0 build 1359 from `download.geysermc.org` (SHA-256 verified) into the config folder and runs it as a local Java process. Geyser opens a listening port (`geyserPort`, default 19132) for Bedrock clients and connects locally to the LAN/ViaProxy port. Bedrock connections and NetherNet WebRTC signaling pass through Geyser locally; the host also needs to make `geyserPort` reachable (UDP for Bedrock gameplay and TCP for NetherNet signaling, for example through your router).
 

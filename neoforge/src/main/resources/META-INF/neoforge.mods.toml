@@ -17,13 +17,13 @@ config = "e4all.mixins.json"
 [[dependencies.e4all]]
 modId = "neoforge"
 mandatory = true
-versionRange = "[21.1.0,)"
+versionRange = "[20.5.0,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.e4all]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[1.21.1,1.21.2)"
+versionRange = "[1.20.5,)"
 ordering = "NONE"
 side = "BOTH"

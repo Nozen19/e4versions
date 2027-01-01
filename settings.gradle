@@ -13,7 +13,7 @@ plugins {
 }
 
 include("common")
-for (String platform : providers.gradleProperty("enabled_platforms").getOrElse("fabric,forge-legacy,forge-modern,neoforge").split(",")) {
+for (String platform : providers.gradleProperty("enabled_platforms").getOrElse("fabric,forge-legacy,forge-modern,neoforge,neoforge-legacy").split(",")) {
     if (!platform.trim().isEmpty()) {
         include(platform.trim())
     }

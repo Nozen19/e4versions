@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 3.2.0-beta
 
-* Added a **Bedrock (Geyser)** toggle button to the modern Open to LAN screen (Fabric 1.20.5+ and NeoForge 1.21.1). It switches `geyserEnabled` on or off; the setting applies when you start hosting. The button is only shown on builds where Geyser is supported.
+* Added a **NeoForge** build for Minecraft 1.20.2 - 1.20.4 (`neoforge-legacy`, compiled against 1.20.2 with NeoForge 20.2.93, Java 17). Widened the existing NeoForge build to list Minecraft 1.20.5 - 1.21.11 and 26.1 - 26.4.1 (compiled against 1.21.1 with NeoForge 21.1.269). Geyser is enabled only on the NeoForge 1.20.5+ build. The NeoForge 1.21.1 and NeoForge 1.20.2 dev clients were tested in-game; the other NeoForge versions passed the Gradle build only.
+* Changed publishing to stop uploading extra sources jars to Modrinth and CurseForge. Each loader now publishes one main jar per version. The modern and legacy build workflows also leave sources jars out of their uploaded artifacts.
+* Verified the new NeoForge 1.20.2 (`neoforge-legacy`) dev client in-game: the client started, mixins applied, the Open to LAN screen showed `e4all Server Settings`, `Online Mode` and `Tunnel Mode` with no Bedrock (Geyser) button, and **Start LAN World** started the LAN session, ViaProxy 3.5.1 and the direct P2P session with a Long Connection Code and a registered short invite code. A guest join and NeoForge 1.20.3, 1.20.4 and 1.20.5+ were not tested in-game.
+* Bumped all builds to 3.2.0-beta.
+* Added a **Bedrock (Geyser)** toggle button to the modern Open to LAN screen (Fabric 1.20.5+ and NeoForge 1.20.5+). It switches `geyserEnabled` on or off; the setting applies when you start hosting. The button is only shown on builds where Geyser is supported.
 * Fixed Fabric Geyser support detection. The Fabric build now reports Geyser as supported on Minecraft 1.20.5 and newer instead of always returning false. This change was compiled but not run in a Fabric 1.20.5+ client.
 * Added `kaleido-config` to the platform dev runtime classpaths (`developmentNeoForge` and `developmentForge`) so dev clients do not fail with a missing `TrackedValue` class. The NeoForge 1.21.1 dev client was run with this; the Forge dev clients were not run.
 * Verified the Geyser toggle on the NeoForge 1.21.1 dev client: the Open to LAN screen showed `Bedrock (Geyser): Off`, the button switched it to `On`, the setting was saved as `geyserEnabled = true`, and starting the LAN world started Geyser Standalone 2.13.0 build 1359 on port 19132. A Bedrock client join was not tested.

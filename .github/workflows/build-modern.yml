@@ -19,8 +19,8 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
       - name: Build Fabric, Forge and NeoForge jars
-        run: ./gradlew :fabric:assemble :forge-legacy:assemble :forge-modern:assemble :neoforge:assemble --no-daemon
-      - name: Upload modern jars and sources
+        run: ./gradlew :fabric:assemble :forge-legacy:assemble :forge-modern:assemble :neoforge:assemble :neoforge-legacy:assemble --no-daemon
+      - name: Upload modern jars
         uses: actions/upload-artifact@v4
         with:
           name: e4versions-modern
@@ -29,7 +29,9 @@ jobs:
             forge-legacy/build/libs/*.jar
             forge-modern/build/libs/*.jar
             neoforge/build/libs/*.jar
+            neoforge-legacy/build/libs/*.jar
             !**/*-dev-shadow.jar
             !**/*-dev-shadow-modern.jar
             !**/*-dev.jar
+            !**/*-sources.jar
           if-no-files-found: error
