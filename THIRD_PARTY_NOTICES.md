@@ -7,9 +7,9 @@ e4versions is a fork of [Synquox/e4all](https://github.com/Synquox/e4all) at htt
 This repository contains the source code for every e4versions build:
 
 - Modern builds (Fabric 1.18+, Fabric 26.x+, Forge Legacy 1.18-1.20.4, Forge Modern 1.20.6+, NeoForge 1.20.2 - 1.20.4 and 1.20.5+): `common/`, `fabric/`, `forge-shared/`, `forge-legacy/`, `forge-modern/`, `neoforge/`, `neoforge-legacy/`.
-- Legacy builds (1.4.7, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5): `legacy/shared/` and `legacy/mc1.4.7/`, `legacy/mc1.6.4/`, `legacy/mc1.7.10/`, `legacy/mc1.8/`, `legacy/mc1.8.8/`, `legacy/mc1.9/`, `legacy/mc1.9.4/`, `legacy/mc1.12/`, `legacy/mc1.14/`, `legacy/mc1.14.2/`, `legacy/mc1.15/`, `legacy/mc1.16/`.
+- Legacy builds (1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2, 1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1): `legacy/shared/` and `legacy/mc1.3/`, `legacy/mc1.4.7/`, `legacy/mc1.5/`, `legacy/mc1.6.4/`, `legacy/mc1.7.10/`, `legacy/mc1.8/`, `legacy/mc1.8.8/`, `legacy/mc1.9/`, `legacy/mc1.9.4/`, `legacy/mc1.12/`, `legacy/mc1.13/`, `legacy/mc1.14/`, `legacy/mc1.14.2/`, `legacy/mc1.15/`, `legacy/mc1.16/`, `legacy/mc1.17/`.
 
-Legacy builds are adapted from [xhyrom/e4mc-retro](https://github.com/xhyrom/e4mc-retro) (Apache-2.0) and [e4mc](https://github.com/vgskye/e4mc-minecraft-architectury) (MIT). The license texts are included in the legacy folders: `LICENSE.e4mc` (MIT) in every legacy folder, plus `LICENSE.e4mc-retro` (Apache-2.0) in `legacy/mc1.7.10` to `legacy/mc1.16`, or `LICENSE` (Apache-2.0) in `legacy/mc1.4.7` and `legacy/mc1.6.4`.
+Legacy builds are adapted from [xhyrom/e4mc-retro](https://github.com/xhyrom/e4mc-retro) (Apache-2.0) and [e4mc](https://github.com/vgskye/e4mc-minecraft-architectury) (MIT). The license texts are included in the legacy folders: `LICENSE.e4mc` (MIT) in every legacy folder, plus `LICENSE.e4mc-retro` (Apache-2.0) in `legacy/mc1.7.10` to `legacy/mc1.16`, or `LICENSE` (Apache-2.0) in `legacy/mc1.3`, `legacy/mc1.4.7`, `legacy/mc1.5`, `legacy/mc1.6.4` and `legacy/mc1.13`.
 
 ## Build automation
 
@@ -64,11 +64,11 @@ The dependency versions are in `legacy/mc*/neth/build.gradle.kts`.
 | `io.netty.incubator:netty-incubator-codec-classes-quic` | 0.0.74.Final.e4mc.1 | Modern builds (`io/netty/incubator/codec/quic`) | https://github.com/vgskye/netty-incubator-codec-quic, commit `adb76feb04d014ad5fd00e5727b78ac5ada9e1fb` (Apache-2.0) | Apache-2.0 |
 | `folk.sisby:kaleido-config` | 0.3.3+1.3.2 (modern, nested jar); 0.3.1+1.3.1 (legacy, shaded) | Modern and legacy builds | https://github.com/sleepingdragoninn/kaleido-config | LGPL-3.0 |
 | MixinExtras (`io.github.llamalad7:mixinextras-forge`) | 0.5.4 | Forge builds (nested jar `META-INF/jars/mixinextras-forge-0.5.4.jar`) | https://github.com/LlamaLad7/MixinExtras | MIT |
-| Sponge Mixin (`org.spongepowered:mixin`) | 0.7.11-SNAPSHOT | Legacy 1.12.2, 1.6.4 and 1.4.7 Forge builds (shaded) | https://github.com/SpongePowered/Mixin | MIT |
+| Sponge Mixin (`org.spongepowered:mixin`) | 0.7.11-SNAPSHOT | Legacy 1.12.2, 1.7.10 LiteLoader, 1.6.4, 1.5.2, 1.4.7 and 1.3.2 Forge builds (shaded) | https://github.com/SpongePowered/Mixin | MIT |
 | tinylog (`org.tinylog:tinylog-api`, `tinylog-impl`) | 2.7.0 | Legacy builds (shaded) | https://github.com/tinylog-org/tinylog | Apache-2.0 |
 | `dev.dirs:directories` (directories-jvm) | 26 | Modern and legacy builds (relocated) | https://github.com/dirs-dev/directories-jvm | MPL-2.0 |
 | `com.google.code.gson:gson` | 2.2.4 | Legacy 1.4.7 and 1.6.4 builds (shaded `com/google/gson`) | https://github.com/google/gson | Apache-2.0 |
-| `org.apache.logging.log4j:log4j-core` and `log4j-api` | 2.3.2 | Legacy 1.4.7 and 1.6.4 Forge builds (shaded) | https://logging.apache.org/log4j/2.x/ | Apache-2.0 |
+| `org.apache.logging.log4j:log4j-core` and `log4j-api` | 2.3.2 | Legacy 1.6.4, 1.5.2, 1.4.7 and 1.3.2 Forge builds (shaded) | https://logging.apache.org/log4j/2.x/ | Apache-2.0 |
 | NightConfig (repackaged inside kaleido-config as `nightconfig`) | bundled with kaleido-config 0.3.3+1.3.2 (modern) and 0.3.1+1.3.1 (legacy) | Modern and legacy builds (shaded) | https://github.com/TheElectronWill/night-config | LGPL-3.0 |
 
 Fabric API, Simple Voice Chat API and Minecraft itself are compile-time or runtime dependencies and are not bundled in the e4all jars.

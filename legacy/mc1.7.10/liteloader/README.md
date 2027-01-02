@@ -1,0 +1,5 @@
+This module builds the e4all Legacy litemod for LiteLoader 1.7.10_04. Place the built `.litemod` file in the LiteLoader `mods` folder. The litemod bundles Mixin 0.7.11 and starts it with the `org.spongepowered.asm.launch.MixinTweaker` tweak class. It uses small compile-only stubs for the LiteLoader API; those stub classes are not packaged in the litemod.
+
+The litemod reads its config from `liteconfig/common/e4all-legacy/e4all-legacy.toml` (LiteLoader's common config folder). Mixin 0.7.11 cannot detect the client side on LiteLoader 1.7.10_04 because its `LiteLoaderTweaker` has no `getEnvironmentType` method. Mixin logs a side warning and skips mixins listed under `"client"`. For that reason this module packages its own `e4all_legacy.mixins.json`, which lists every mixin in the main list, instead of the common one.
+
+Tested in a Prism Launcher LiteLoader 1.7.10_04 client (3.2.2-beta): the mod loaded, the Open to LAN screen showed Online Mode and Tunnel Mode (Bore), the LAN world started on port 55981, chat showed the join address `127.0.0.1:20071`, a Bore tunnel was created on port 20071, and a TCP connection to the tunnel port succeeded. No guest joined.

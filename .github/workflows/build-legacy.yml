@@ -34,6 +34,7 @@ jobs:
             legacy/${{ matrix.family }}/ornithe/build/libs/*.jar
             legacy/${{ matrix.family }}/fabric/build/libs/*.jar
             legacy/${{ matrix.family }}/forge/build/libs/*.jar
+            legacy/${{ matrix.family }}/liteloader/build/libs/*.litemod
             legacy/${{ matrix.family }}/quilt/build/libs/*.jar
             legacy/${{ matrix.family }}/rift/build/libs/*.jar
             !legacy/${{ matrix.family }}/**/*-all.jar

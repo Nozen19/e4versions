@@ -48,7 +48,7 @@ public class E4mcModContainer extends DummyModContainer {
         metadata.logoFile = "assets/" + E4mcClient.MOD_ID + "/icon.png";
 
         String version = E4mcModContainer.class.getPackage().getImplementationVersion();
-        metadata.version = version != null ? version : "3.2.1-beta";
+        metadata.version = version != null ? version : "3.2.2-beta";
         return metadata;
     }
 

@@ -1,11 +1,11 @@
 # e4versions Legacy for Minecraft 1.3.2
 
-This legacy build targets **Minecraft 1.3.x** and provides an **Ornithe** artifact. Forge is not supported below 1.12.2.
+This legacy build targets **Minecraft 1.3.x** and provides **Forge** and **Ornithe** artifacts.
 
-Install the jar in the Ornithe instance `mods` folder, then open a singleplayer world to LAN. The build includes ViaProxy cross-version guests, the relay-free vanilla join tunnel (Playit.gg, Bore, Pinggy, Serveo or P2P) and a Tunnel Mode button on the Open to LAN screen.
+Place the Forge jar in the Forge `coremods` folder, or install the Ornithe jar in the Ornithe instance `mods` folder. Then open a singleplayer world to LAN. The build includes ViaProxy cross-version guests, the relay-free vanilla join tunnel (Playit.gg, Bore, Pinggy, Serveo or P2P) and a Tunnel Mode button on the Open to LAN screen. The Forge build is a coremod that bundles Mixin 0.7.11 and log4j 2.3.2 (shaded) and uses only the bundled ASM library; it does not bootstrap Mixin and needs no extra mod.
 
-Test status: the build passes Gradle; the game client was not run yet, so the LAN screen and tunnel are not verified in-game.
+Test status: the Forge 1.3.2 build passed a host test in a Prism Launcher client: the coremod loaded, the LAN world started, a Bore tunnel to a local Bore server was created on port 20076, and a TCP connection to the tunnel port succeeded. No guest joined. The Ornithe build passed Gradle only and was not run in-game, so its LAN screen and tunnel are not verified in-game.
 
-Build from this directory with `gradlew build` (Windows: `gradlew.bat build`). The jar is in `ornithe/build/libs/`.
+Build from this directory with `gradlew build` (Windows: `gradlew.bat build`). The jars are in `forge/build/libs/` and `ornithe/build/libs/`.
 
-The legacy platform adapters are adapted from [xhyrom/e4mc-retro](https://github.com/xhyrom/e4mc-retro). See this directory's `LICENSE.e4mc-retro` and `LICENSE.e4mc` files for license notices.
+The legacy platform adapters are adapted from [xhyrom/e4mc-retro](https://github.com/xhyrom/e4mc-retro). See this directory's license files for notices.

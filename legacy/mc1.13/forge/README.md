@@ -1,1 +1,3 @@
 This module builds the e4all Legacy mod for MinecraftForge 1.13.2. Place the built jar in the `mods` folder and install the Modern Mixins mod there as well. The jar does not bundle Mixin because Forge 1.13.2's ModLauncher 2.1.5 is too old to start Mixin alone.
+
+Tested in a Prism Launcher Forge 1.13.2 client with Modern Mixins (3.2.2-beta): the Mods screen showed `e4all Legacy 3.2.2-beta`, the Open to LAN screen showed Online Mode: ON and Tunnel Mode: Bore, the LAN world started, chat showed the join address, a Bore tunnel was created to a local Bore server, and a TCP connection to the tunnel port succeeded. No guest joined.

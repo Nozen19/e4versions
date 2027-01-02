@@ -88,8 +88,9 @@ jobs:
               *) echo "::error::Invalid Gradle task name: $task"; exit 1 ;;
             esac
           done
-          # Ornithe-only builds (1.3.2, 1.5.2, 1.8.8, 1.9, 1.9.4) go to Modrinth only.
-          # Forge 1.4.7, 1.6.4, 1.7.10, 1.8.9 and 1.12.2 go to both CurseForge and Modrinth.
+          # Ornithe-only builds (1.8.8, 1.9, 1.9.4) go to Modrinth only.
+          # Forge 1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10, 1.8.9 and 1.12.2 go to both CurseForge and Modrinth.
+          # LiteLoader 1.7.10 goes to both CurseForge and Modrinth.
           # 1.13+ builds go to CurseForge and Modrinth, except 1.13 Fabric which is CurseForge only
           # because Modrinth rejects the fabric loader for Minecraft 1.13.
           for family in $families; do

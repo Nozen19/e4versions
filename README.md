@@ -1,6 +1,6 @@
 <div align="center">
   <h1>e4versions</h1>
-  <p><b>The e4all cross-version fork that lets anyone join your LAN world from anywhere, including vanilla clients. Supports 1.4.7 to 1.16.5 legacy builds and modern versions, offline accounts, Simple Voice Chat, and more. No e4mc relays.</b></p>
+  <p><b>The e4all cross-version fork that lets anyone join your LAN world from anywhere, including vanilla clients. Supports 1.3.2 to 1.16.5 legacy builds and modern versions, offline accounts, Simple Voice Chat, and more. No e4mc relays.</b></p>
 
   <p align="center">
     <a href="https://modrinth.com/mod/e4versions">
@@ -33,7 +33,7 @@ e4versions is a fork of [Synquox/e4all](https://github.com/Synquox/e4all) that k
 - **Hosts:** Install this fork on a supported host build and open a LAN world. On first use, e4versions downloads ViaProxy 3.5.1 from the official GitHub release (SHA-256 verified) into `config/e4all/viaproxy/`. Set `autoDownloadViaProxy = false` in the config if you want to place `ViaProxy-3.5.1.jar` there yourself.
 - **Experimental Geyser (Bedrock) support:** On Fabric 1.20.5+ and NeoForge 1.20.5+ only, use the **Bedrock (Geyser)** button on the Open to LAN screen (or set `geyserEnabled = true`) to run SHA-256 verified Geyser Standalone 2.13.0 build 1359. The button is only shown on builds where Geyser is supported. The toggle was verified on the NeoForge 1.21.1 dev client; Fabric 1.20.5+ and the other NeoForge versions were compiled but not run in-game. It listens on port `geyserPort` (default 19132) and connects to the LAN/ViaProxy port. Bedrock players join the host's LAN IP on UDP port 19132; NetherNet WebRTC signaling also opens TCP on the same port, so forward both UDP and TCP if you use a manual port forward. This feature is experimental and off by default; `autoDownloadGeyser` controls the first-use download.
 - **Direct P2P:** The `v1_...` / short-code P2P path needs e4versions or e4all on both sides and does not use e4mc relays. The public e4all invite-code and signaling workers are enabled by default (`inviteCodeServiceUrl` and `signalingServiceUrl`), so e4versions and e4all users can join each other with long codes or short `XXXX-XXXX` codes. Blank or retired worker URLs in old configs are updated to these defaults. Game traffic still never goes through the workers, and `v1_...` codes work without any backend. The legacy 1.4.7 and 1.6.4 builds use the vanilla join tunnel only (their e4mc QUIC relay sessions were removed).
-- **Guests with the mod:** Install nothing. Use **Multiplayer -> Direct Connect** and enter the printed `host:port` address. Fork builds are available for Fabric/Forge/Quilt 1.14.4, 1.15.2 and 1.16.5; Fabric 1.14.2; Fabric and Forge 1.17.1; Fabric, Forge, Ornithe and Rift 1.13.2; Forge and Ornithe 1.4.7, 1.6.4, 1.7.10 (1.7.1-1.7.10), 1.8.9 and 1.12.2; Ornithe 1.3.2, 1.5.2, 1.8.8, 1.9 and 1.9.4; and NeoForge 1.20.2 - 1.20.4 and 1.20.5 - 26.4.1. Minecraft 1.3.2 and 1.5.2 have no Forge build, and LiteLoader is not supported.
+- **Guests with the mod:** Install nothing. Use **Multiplayer -> Direct Connect** and enter the printed `host:port` address. Fork builds are available for Fabric/Forge/Quilt 1.14.4, 1.15.2 and 1.16.5; Fabric 1.14.2; Fabric and Forge 1.17.1; Fabric, Forge, Ornithe and Rift 1.13.2; Forge and Ornithe 1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10 (1.7.1-1.7.10), 1.8.9 and 1.12.2; LiteLoader 1.7.10; Ornithe 1.8.8, 1.9 and 1.9.4; and NeoForge 1.20.2 - 1.20.4 and 1.20.5 - 26.4.1.
 - **Short codes for legacy P2P guests:** Minecraft 1.12.2 limits the Direct Connect address to 128 characters, but a long `v1_...` code is longer. When cross-version translation is on, the host automatically creates a short `XXXX-XXXX` invite code. Legacy guests that use e4versions should enter the short code.
 - **Protocol translation errors:** e4versions starts ViaProxy with `--ignore-protocol-translation-errors`. With ViaProxy 3.5.1, packets that fail translation are dropped instead of disconnecting the guest.
 - **Config:** `crossVersionTranslation` turns the feature on or off (default on), and `viaProxyMemoryMb` sets the proxy memory limit (default 512 MB). Vanilla join settings are `vanillaJoinEnabled` (default on), `vanillaTunnelMode` (`auto`), `boreServer` (`bore.pub`), `borePort` (`7835`), `pinggyServer` (`free.pinggy.io`), `pinggyPort` (`443`), `serveoServer` (`serveo.net`), `serveoPort` (`22`), `playitSecretKey`, `playitAgentPath` and `playitAutoDownload`. Geyser settings are `geyserEnabled` (default off), `geyserPort` (`19132`) and `autoDownloadGeyser`. `inviteCodeServiceUrl` and `signalingServiceUrl` default to the public e4all workers for e4all compatibility; set them to empty to disable backend workers. Use `/e4all status` to see the translation server state.
@@ -100,11 +100,12 @@ This table lists the supported builds in this fork.
 | **NeoForge** | 1.20.2 - 26.4.1 | Supported (1.20.2 - 1.20.4 via `neoforge-legacy`; NeoForge 1.20.2 and 1.21.1 tested in-game) |
 | **Forge** | 1.18.x - 26.4.1 | Supported (26.4 needs Forge 67.0.0+, 26.4.1 needs Forge 68.0.0+) |
 | **Legacy Ornithe** | 1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2, 1.13.2 | Supported (cross-version + vanilla join tunnel; the 1.6.4 build also needs Ornithe Standard Libraries) |
-| **Legacy Forge** | 1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.12.2, 1.13.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1 | Supported (cross-version + vanilla join tunnel; 1.4.7 is a coremod in `coremods`; 1.7.10 needs UniMixins; 1.13.2 needs Modern Mixins; 1.14.4 needs MixinBootstrap) |
+| **Legacy Forge** | 1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10, 1.8.9, 1.12.2, 1.13.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1 | Supported (cross-version + vanilla join tunnel; 1.3.2, 1.4.7 and 1.5.2 are coremods in `coremods`; 1.7.10 needs UniMixins; 1.13.2 needs Modern Mixins; 1.14.4 needs MixinBootstrap) |
 | **Legacy Fabric / Quilt** | 1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1 | Supported (cross-version + vanilla join tunnel; 1.14.2 is Fabric only) |
 | **Legacy Rift** | 1.13.2 | Supported (cross-version + vanilla join tunnel) |
+| **Legacy LiteLoader** | 1.7.10 | Supported (cross-version + vanilla join tunnel) |
 
-Each legacy jar is compiled against the base version of its family (for example 1.12.2) and its metadata declares every patch release in that series (1.3.x, 1.4.x, 1.5.x, 1.6.x, 1.7.x, 1.8.x, 1.9.x, 1.10.x, 1.11.x, 1.12.x, 1.13.x, 1.14.x, 1.15.x, 1.16.x, 1.17.x). Only the compiled base versions were tested in-game, and not all loaders: a vanilla Minecraft 1.8.9 guest (no mod) joined hosts on 1.7.10 Ornithe, 1.8.8 Ornithe, 1.8.9 Ornithe, 1.9 Ornithe, 1.9.4 Ornithe, 1.12.2 Forge and Ornithe, 1.13.2 Fabric and Ornithe, 1.14.2 Fabric, 1.14.4 Fabric, 1.15.2 Fabric, 1.16.5 Fabric and 1.17.1 Fabric and Forge through the vanilla join tunnel with ViaProxy. The 1.4.7 build opened a LAN world with the tunnel active in a Prism Launcher client (no guest join). The other loaders (Forge 1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.13.2, 1.14.4, 1.15.2 and 1.16.5; Rift 1.13.2; Quilt 1.14.4, 1.15.2 and 1.16.5; Ornithe 1.3.2, 1.5.2 and 1.6.4) passed their Gradle builds but were not run in-game and were not verified with a guest. Patch releases other than the compiled base version have not been run in-game. See [legacy/README.md](legacy/README.md) for the full list and known limits.
+Each legacy jar is compiled against the base version of its family (for example 1.12.2) and its metadata declares every patch release in that series (1.3.x, 1.4.x, 1.5.x, 1.6.x, 1.7.x, 1.8.x, 1.9.x, 1.10.x, 1.11.x, 1.12.x, 1.13.x, 1.14.x, 1.15.x, 1.16.x, 1.17.x). Only the compiled base versions were tested in-game, and not all loaders: a vanilla Minecraft 1.8.9 guest (no mod) joined hosts on 1.7.10 Ornithe, 1.8.8 Ornithe, 1.8.9 Ornithe, 1.9 Ornithe, 1.9.4 Ornithe, 1.12.2 Forge and Ornithe, 1.13.2 Fabric and Ornithe, 1.14.2 Fabric, 1.14.4 Fabric, 1.15.2 Fabric, 1.16.5 Fabric and 1.17.1 Fabric and Forge through the vanilla join tunnel with ViaProxy. The 1.4.7 Ornithe build opened a LAN world with the tunnel active in an earlier test. In the 3.2.2 host-only tests (Prism Launcher clients, local Bore server, no guest join), these builds loaded, started a LAN world and created a Bore tunnel: Forge 1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10 and 1.13.2; Rift 1.13.2; LiteLoader 1.7.10. A TCP connection to the tunnel port succeeded for Forge 1.3.2, 1.5.2, 1.6.4, 1.7.10 and 1.13.2, Rift 1.13.2 and LiteLoader 1.7.10 (not rechecked for Forge 1.4.7). The remaining loaders (Forge 1.8.9, 1.14.4, 1.15.2 and 1.16.5; Quilt 1.14.4, 1.15.2 and 1.16.5; Ornithe 1.3.2, 1.5.2 and 1.6.4) passed their Gradle builds but were not run in-game. No guest joined the new Forge, Rift or LiteLoader builds. Patch releases other than the compiled base version have not been run in-game. See [legacy/README.md](legacy/README.md) for the full list and known limits.
 
 ---
 
@@ -149,15 +150,15 @@ Each legacy family is a separate Gradle build. Run Gradle with JDK 21; it provis
 1. `cd` into the version folder, e.g. `legacy/mc1.12`.
 2. Run `./gradlew build` (or `gradlew.bat build` on Windows).
 
-Output jars are in `legacy/<mc version>/<loader>/build/libs/`. Publishable jars have no `-all`, `-dev` or `-sources` suffix.
+Output jars are in `legacy/<mc version>/<loader>/build/libs/` (the LiteLoader artifact is a `.litemod` file). Publishable jars have no `-all`, `-dev` or `-sources` suffix.
 
 | Folder | Versions | Loaders built |
 | :--- | :--- | :--- |
-| `legacy/mc1.3` | 1.3.2 | Ornithe |
+| `legacy/mc1.3` | 1.3.2 | Forge, Ornithe |
 | `legacy/mc1.4.7` | 1.4.7 | Forge, Ornithe |
-| `legacy/mc1.5` | 1.5.2 | Ornithe |
+| `legacy/mc1.5` | 1.5.2 | Forge, Ornithe |
 | `legacy/mc1.6.4` | 1.6.4 | Forge, Ornithe |
-| `legacy/mc1.7.10` | 1.7.1 - 1.7.10 | Forge, Ornithe |
+| `legacy/mc1.7.10` | 1.7.1 - 1.7.10 | Forge, LiteLoader, Ornithe |
 | `legacy/mc1.8` | 1.8.9 | Ornithe, Forge |
 | `legacy/mc1.8.8` | 1.8.8 | Ornithe |
 | `legacy/mc1.9` | 1.9 | Ornithe |
@@ -183,10 +184,10 @@ Both workflows can be started manually from the Actions tab ("Run workflow") and
 
 `.github/workflows/publish.yml` builds every variant and publishes it when you publish a GitHub Release, or when you run the **Publish to Modrinth and CurseForge** workflow manually from the Actions tab.
 
-- **Modrinth:** every build is published. This includes modern Fabric, Forge and NeoForge (1.20.2 - 1.20.4 and 1.20.5 - 26.4.1), legacy Ornithe (1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2, 1.13.2), legacy Forge (1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.12.2, 1.13.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1), legacy Rift (1.13.2), and legacy Fabric and Quilt (1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1; each family publishes only the loaders it builds).
-- **CurseForge:** Forge 1.4.7, 1.6.4, 1.7.10, 1.8.9, 1.12.2 and 1.13.2, Rift 1.13.2, NeoForge 1.20.2 - 26.4.1, and every build for 1.14 and newer are published. This includes legacy Fabric, Forge, Rift and Quilt (1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1; each family publishes only the loaders it builds) and modern Fabric, Forge and NeoForge. Ornithe builds are not sent to CurseForge because CurseForge does not recognize Ornithe.
+- **Modrinth:** every build is published. This includes modern Fabric, Forge and NeoForge (1.20.2 - 1.20.4 and 1.20.5 - 26.4.1), legacy Ornithe (1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.12.2, 1.13.2), legacy Forge (1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10, 1.8.9, 1.12.2, 1.13.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1), legacy LiteLoader (1.7.10), legacy Rift (1.13.2), and legacy Fabric and Quilt (1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1; each family publishes only the loaders it builds).
+- **CurseForge:** Forge 1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10, 1.8.9, 1.12.2 and 1.13.2, LiteLoader 1.7.10, Rift 1.13.2, NeoForge 1.20.2 - 26.4.1, and every build for 1.14 and newer are published. This includes legacy Fabric, Forge, Rift and Quilt (1.13.2, 1.14.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1; each family publishes only the loaders it builds) and modern Fabric, Forge and NeoForge. Ornithe builds are not sent to CurseForge because CurseForge does not recognize Ornithe.
 
-Each loader publishes one main jar to Modrinth and CurseForge; sources jars are built but no longer uploaded as extra release files.
+Each loader publishes one main jar to Modrinth and CurseForge; sources jars are built but no longer uploaded as extra release files. For 3.2.2-beta, the publish task graph was checked with a Gradle dry-run for the 1.3.2, 1.5.2 and 1.7.10 families only; no upload was made.
 
 Add these repository secrets in GitHub under **Settings -> Secrets and variables -> Actions**:
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.2-beta
+
+- Added a Forge 1.3.2 build (a coremod for the Forge `coremods` folder that bundles Mixin 0.7.11 and log4j 2.3.2).
+- Tested the Forge 1.3.2 build as a host in a Prism Launcher client: the coremod loaded, the LAN world started, a Bore tunnel was created to a local Bore server, and a TCP connection to the tunnel port succeeded. No guest joined.
+
 ## 3.1.2-beta
 
 - Added Ornithe support for Minecraft 1.3.x (1.3, 1.3.1, 1.3.2).

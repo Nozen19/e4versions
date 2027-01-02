@@ -16,6 +16,7 @@ import java.util.Map;
 @SuppressWarnings("unused")
 @IFMLLoadingPlugin.TransformerExclusions({
         "link.e4mc.core",
+        "link.e4mc.mixin",
         "link.e4mc.command",
         "link.e4mc.platform",
         "link.e4mc.session",
@@ -23,6 +24,7 @@ import java.util.Map;
         "link.e4mc.E4mcClient",
         "link.e4mc.Config",
         "link.e4mc.shadow",
+        "link.e4all",
         "dev.xhyrom",
         "org.tinylog",
         "folk.sisby",

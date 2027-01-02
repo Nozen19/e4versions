@@ -9,12 +9,14 @@ import java.util.Map;
 @SuppressWarnings("unused")
 @IFMLLoadingPlugin.TransformerExclusions({
         "link.e4mc.",
+        "link.e4all.",
         "dev.xhyrom.",
         "org.spongepowered.asm.",
         "org.tinylog.",
         "folk.sisby.",
         "com.electronwill.",
-        "com.google.gson."
+        "com.google.gson.",
+        "org.apache.logging.log4j."
 })
 public class E4mcClientForgeCore implements IFMLLoadingPlugin {
     public E4mcClientForgeCore() {}
@@ -33,12 +35,14 @@ public class E4mcClientForgeCore implements IFMLLoadingPlugin {
             Method method = RelaunchClassLoader.class.getDeclaredMethod("addTransformerExclusion", String.class);
             method.setAccessible(true);
             method.invoke(classLoader, "link.e4mc.");
+            method.invoke(classLoader, "link.e4all.");
             method.invoke(classLoader, "dev.xhyrom.");
             method.invoke(classLoader, "org.spongepowered.asm.");
             method.invoke(classLoader, "org.tinylog.");
             method.invoke(classLoader, "folk.sisby.");
             method.invoke(classLoader, "com.electronwill.");
             method.invoke(classLoader, "com.google.gson.");
+            method.invoke(classLoader, "org.apache.logging.log4j.");
         } catch (Throwable ignored) {
             // The @TransformerExclusions annotation still protects the coremod classes.
         }

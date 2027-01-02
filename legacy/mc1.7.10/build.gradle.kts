@@ -51,7 +51,7 @@ subprojects {
         inputs.property("version", modVersion)
         inputs.property("mod_id", modId)
 
-        filesMatching(listOf("mcmod.info", "fabric.mod.json", "${modId}.mixins.json")) {
+        filesMatching(listOf("mcmod.info", "fabric.mod.json", "litemod.json", "${modId}.mixins.json")) {
             expand(inputs.properties)
         }
     }
@@ -134,6 +134,12 @@ publishMods {
         minecraftVersions.addAll(versions)
     }
 
+    val mrLiteloaderOptions = modrinthOptions {
+        accessToken.set(modrinthToken)
+        projectId.set("AxShUC46")
+        minecraftVersions.add("1.7.10")
+    }
+
     curseforge("curseforgeForge") {
         from(cfOptions)
 
@@ -170,6 +176,38 @@ publishMods {
         requires("unimixins")
     }
 
+    curseforge("curseforgeLiteloader") {
+        from(cfOptions)
+
+        val proj = project(":liteloader")
+        val remapJarProvider = proj.provider {
+            proj.tasks.named<RemapJarTask>("remapJar")
+                .flatMap { it.asJar.archiveFile }
+        }.flatMap { it }
+
+        file.set(remapJarProvider)
+        version = "${modVersion}+${minecraftVersion}"
+        displayName = "e4versions Legacy LiteLoader ${modVersion}+${minecraftVersion}"
+
+        modLoaders.add("liteloader")
+    }
+
+    modrinth("modrinthLiteloader") {
+        from(mrLiteloaderOptions)
+
+        val proj = project(":liteloader")
+        val remapJarProvider = proj.provider {
+            proj.tasks.named<RemapJarTask>("remapJar")
+                .flatMap { it.asJar.archiveFile }
+        }.flatMap { it }
+
+        file.set(remapJarProvider)
+        version = "${modVersion}+${minecraftVersion}"
+        displayName = "e4versions Legacy LiteLoader ${modVersion}+${minecraftVersion}"
+
+        modLoaders.add("liteloader")
+    }
+
     modrinth("modrinthOrnithe") {
         from(mrOptions)
 
@@ -186,10 +224,10 @@ publishMods {
     }
 }
 
-val orderedPublishTaskNames = listOf("publishCurseforgeForge", "publishModrinthForge", "publishModrinthOrnithe")
+val orderedPublishTaskNames = listOf("publishCurseforgeForge", "publishModrinthForge", "publishModrinthOrnithe", "publishCurseforgeLiteloader", "publishModrinthLiteloader")
 tasks.register("publishAllOrdered") {
     group = "publishing"
-    description = "Publishes Minecraft ${minecraftVersion}: Forge to CurseForge and Modrinth, Ornithe to Modrinth (CurseForge does not support Ornithe)."
+    description = "Publishes Minecraft ${minecraftVersion}: Forge and LiteLoader to CurseForge and Modrinth, Ornithe to Modrinth (CurseForge does not support Ornithe)."
     dependsOn(orderedPublishTaskNames)
 }
 orderedPublishTaskNames.zipWithNext().forEach { (previous, next) ->
