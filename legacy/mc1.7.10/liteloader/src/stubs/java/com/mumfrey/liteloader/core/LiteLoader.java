@@ -6,7 +6,7 @@ public final class LiteLoader {
     private LiteLoader() {
     }
 
-    public static File getCommonConfigFolder() {
+    public static File getGameDirectory() {
         return null;
     }
 }

@@ -3,7 +3,7 @@
 ## 3.2.2-beta
 
 * Added a **Forge** build for Minecraft 1.3.2 (`legacy/mc1.3/forge`) and a **Forge** build for Minecraft 1.5.2 (`legacy/mc1.5/forge`). Both are coremods like the 1.4.7 Forge build: install the jar in the Forge `coremods` folder. They bundle Mixin 0.7.11 and log4j 2.3.2 (shaded) and use only the bundled ASM library; they do not bootstrap Mixin and need no extra mod.
-* Added a **LiteLoader** build for Minecraft 1.7.10 (`legacy/mc1.7.10/liteloader`). Install the `.litemod` in the LiteLoader `mods` folder. It bundles Mixin 0.7.11, starts it with `MixinTweaker`, needs no extra mod, and reads its config from `liteconfig/common/e4all-legacy/e4all-legacy.toml`.
+* Added a **LiteLoader** build for Minecraft 1.7.10 (`legacy/mc1.7.10/liteloader`). Install the `.litemod` in the LiteLoader `mods` folder. It bundles Mixin 0.7.11, starts it with `MixinTweaker`, needs no extra mod, and reads its config from `config/e4all-legacy/e4all-legacy.toml` like the other legacy builds. Mixin cannot detect the client side on LiteLoader 1.7.10_04, so the build generates a LiteLoader mixin config with all mixins in the main list.
 * The new Forge and LiteLoader builds are wired into the legacy build workflow and the publishing tasks. A Gradle dry-run of the publish tasks passed for 1.3.2, 1.5.2 and 1.7.10; no upload was done.
 * Live test status (Prism Launcher clients, compiled base versions only, local Bore server in place of `bore.pub`, no guest join):
   * Forge 1.3.2: the client loaded the coremod, started a LAN world on port 58636, created a Bore tunnel on port 20076, and a TCP connection to the tunnel port succeeded.
@@ -13,7 +13,7 @@
   * Forge 1.7.10: the client loaded the mod with UniMixins, applied `GuiShareToLanMixin`, started a LAN world on port 63947, showed the join address `127.0.0.1:20007` in chat, created a Bore tunnel on port 20007, and a TCP connection to the tunnel port succeeded.
   * Forge 1.13.2: the Mods screen showed `e4all Legacy 3.2.2-beta`, the Open to LAN screen showed **Online Mode: ON** and **Tunnel Mode: Bore**, the world started on port 57852, chat showed the join address `127.0.0.1:20007`, a Bore tunnel used port 20007, and a TCP connection succeeded.
   * Rift 1.13.2: the log showed `Loaded mod 'e4all_legacy'`, the Open to LAN screen showed **Online Mode: ON** and **Tunnel Mode: Bore**, the world started on port 57885, chat showed the join address `127.0.0.1:20070`, a Bore tunnel used port 20070, and a TCP connection succeeded.
-  * LiteLoader 1.7.10: the client loaded `e4all Legacy 3.2.2-beta` from the `.litemod`, the Open to LAN screen showed **Online Mode: ON** and **Tunnel Mode: Bore**, the world started on port 55981, chat showed the join address `127.0.0.1:20071`, a Bore tunnel used port 20071, and a TCP connection succeeded.
+  * LiteLoader 1.7.10: the client loaded `e4all Legacy 3.2.2-beta` from the `.litemod` and read its config from `config/e4all-legacy/e4all-legacy.toml`, so the Open to LAN screen showed **Online Mode: ON** and **Tunnel Mode: Bore**; the world started on port 55596, chat showed the join address `127.0.0.1:20051`, a Bore tunnel used port 20051, and a TCP connection succeeded.
 * Not tested in this release: a guest join through the tunnel, P2P joins, voice chat, patch releases other than the compiled base version, the public `bore.pub` server (it was not reachable from the test machine; a LiteLoader test with the default `bore.pub` server failed with `Bore tunnel failed`), and the publish upload itself.
 * Bumped all builds to 3.2.2-beta.
 

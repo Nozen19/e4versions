@@ -34,7 +34,7 @@ When `geyserEnabled` is true, e4versions downloads Geyser Standalone 2.13.0 buil
 
 ## P2P invite-code and signaling workers (enabled by default for e4all compatibility)
 
-To let e4versions users and e4all users join each other's worlds with short invite codes (`XXXX-XXXX`) and P2P signaling, e4versions uses the public e4all Cloudflare Workers by default: `https://e4all-invite-code-worker.e4all.workers.dev` and `https://e4all-signaling-v2.e4all.workers.dev`. Game traffic never goes through these workers; game connections stay peer-to-peer. Long connection codes (`v1_...`) work without any backend, and the legacy 1.4.7 and 1.6.4 builds have no P2P sessions and do not contact these workers.
+To let e4versions users and e4all users join each other's worlds with short invite codes (`XXXX-XXXX`) and P2P signaling, e4versions uses the public e4all Cloudflare Workers by default: `https://e4all-invite-code-worker.e4all.workers.dev` and `https://e4all-signaling-v2.e4all.workers.dev`. Game traffic never goes through these workers; game connections stay peer-to-peer. Long connection codes (`v1_...`) work without any backend, and the legacy 1.3.2, 1.4.7, 1.5.2 and 1.6.4 builds have no P2P sessions and do not contact these workers.
 
 If you configure your own worker URLs, the invite-code worker is used only when you create or resolve short invite codes (`XXXX-XXXX`). It temporarily stores the invite code, connection code or candidates, optional server metadata, a delete token, and an expiry time. Your own signaling worker handles temporary session IDs, peer IDs, and connection candidates while peers set up a direct connection. Set `inviteCodeServiceUrl` or `signalingServiceUrl` to empty to disable that backend.
 

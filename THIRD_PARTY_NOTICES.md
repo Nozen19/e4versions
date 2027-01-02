@@ -67,7 +67,7 @@ The dependency versions are in `legacy/mc*/neth/build.gradle.kts`.
 | Sponge Mixin (`org.spongepowered:mixin`) | 0.7.11-SNAPSHOT | Legacy 1.12.2, 1.7.10 LiteLoader, 1.6.4, 1.5.2, 1.4.7 and 1.3.2 Forge builds (shaded) | https://github.com/SpongePowered/Mixin | MIT |
 | tinylog (`org.tinylog:tinylog-api`, `tinylog-impl`) | 2.7.0 | Legacy builds (shaded) | https://github.com/tinylog-org/tinylog | Apache-2.0 |
 | `dev.dirs:directories` (directories-jvm) | 26 | Modern and legacy builds (relocated) | https://github.com/dirs-dev/directories-jvm | MPL-2.0 |
-| `com.google.code.gson:gson` | 2.2.4 | Legacy 1.4.7 and 1.6.4 builds (shaded `com/google/gson`) | https://github.com/google/gson | Apache-2.0 |
+| `com.google.code.gson:gson` | 2.2.4 | Legacy 1.3.2, 1.4.7, 1.5.2 and 1.6.4 builds (shaded `com/google/gson`) | https://github.com/google/gson | Apache-2.0 |
 | `org.apache.logging.log4j:log4j-core` and `log4j-api` | 2.3.2 | Legacy 1.6.4, 1.5.2, 1.4.7 and 1.3.2 Forge builds (shaded) | https://logging.apache.org/log4j/2.x/ | Apache-2.0 |
 | NightConfig (repackaged inside kaleido-config as `nightconfig`) | bundled with kaleido-config 0.3.3+1.3.2 (modern) and 0.3.1+1.3.1 (legacy) | Modern and legacy builds (shaded) | https://github.com/TheElectronWill/night-config | LGPL-3.0 |
 
@@ -79,7 +79,7 @@ Fabric API, Simple Voice Chat API and Minecraft itself are compile-time or runti
 - **Bore** (`bore.pub`, port 7835) - optional TCP tunnel for vanilla clients after Playit.gg. e4versions uses the Bore TCP protocol directly with no bundled Bore binary and no account. Modern builds can use a self-hosted server through `boreServer` and `borePort`. Bore is open source (https://github.com/ekzhang/bore, MIT); `bore.pub` is a free public server and its availability is not guaranteed.
 - **Pinggy** (`free.pinggy.io`) - optional TCP tunnel for vanilla clients after Bore. e4versions starts the system OpenSSH `ssh` client with a remote port forward to Pinggy; no Pinggy binary or account is bundled, and no e4mc/e4all relay is used. The free tunnel expires after 60 minutes and e4versions reconnects automatically. Pinggy is a third-party service with its own terms (https://pinggy.io).
 - **Serveo** (`serveo.net`, port 22) - optional TCP tunnel for vanilla clients after Pinggy. e4versions starts the system OpenSSH `ssh` client with a remote port forward to Serveo; no Serveo binary or account is bundled. Serveo public TCP requires a free Serveo account with your SSH public key added in the Serveo console (anonymous access is limited to HTTP tunnels). Serveo is a third-party service with its own terms (https://serveo.net).
-- **Public e4all workers** (`e4all-invite-code-worker.e4all.workers.dev` and `e4all-signaling-v2.e4all.workers.dev`) - Cloudflare Workers for short invite codes and P2P signaling between e4versions and e4all users. They are used by default (except on the 1.4.7 and 1.6.4 builds, which have no P2P session) and never carry game traffic. Configurable or disableable through `inviteCodeServiceUrl` and `signalingServiceUrl`.
+- **Public e4all workers** (`e4all-invite-code-worker.e4all.workers.dev` and `e4all-signaling-v2.e4all.workers.dev`) - Cloudflare Workers for short invite codes and P2P signaling between e4versions and e4all users. They are used by default (except on the 1.3.2, 1.4.7, 1.5.2 and 1.6.4 builds, which have no P2P session) and never carry game traffic. Configurable or disableable through `inviteCodeServiceUrl` and `signalingServiceUrl`.
 
 ## Downloaded at runtime (not bundled)
 

@@ -1,3 +1,5 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
 import org.gradle.kotlin.dsl.named
 import xyz.wagyourtail.unimined.api.minecraft.task.RemapJarTask
 
@@ -51,12 +53,37 @@ sourceSets.main {
 
 // Mixin 0.7.11 cannot detect the client side on LiteLoader 1.7.10_04, because its LiteLoaderTweaker
 // has no getEnvironmentType method. Mixin skips mixins listed under "client" when the side is unknown.
-// Use this module's copy of the config, which lists every mixin in the main list, instead of the common one.
-tasks.processResources {
-    exclude {
-        it.path == "e4all_legacy.mixins.json" &&
-            it.file.invariantSeparatorsPath.contains("/common/src/main/resources/")
+// Generate the LiteLoader mixin config from the common one, moving the "client" mixins into the main list.
+val mixinConfigName = "${modId}.mixins.json"
+val generateMixinConfig by tasks.registering {
+    val commonConfig = project(":common").layout.projectDirectory.file("src/main/resources/$mixinConfigName")
+    val outputDir = layout.buildDirectory.dir("generated/liteloaderMixinConfig")
+    inputs.file(commonConfig)
+    outputs.dir(outputDir)
+    doLast {
+        @Suppress("UNCHECKED_CAST")
+        val config = JsonSlurper().parse(commonConfig.asFile) as MutableMap<String, Any?>
+        val mixins = (config["mixins"] as? List<*>)?.filterIsInstance<String>().orEmpty().toMutableList()
+        mixins.addAll((config.remove("client") as? List<*>)?.filterIsInstance<String>().orEmpty())
+        config["mixins"] = mixins
+        val out = outputDir.get().file(mixinConfigName).asFile
+        out.parentFile.mkdirs()
+        out.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(config)))
     }
+}
+
+sourceSets.main {
+    resources {
+        // Use only this module's resources plus the common resources without the common mixin config.
+        setSrcDirs(listOf("src/main/resources"))
+    }
+}
+
+tasks.processResources {
+    from(project(":common").sourceSets["main"].resources) {
+        exclude(mixinConfigName)
+    }
+    from(generateMixinConfig)
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -79,7 +106,6 @@ tasks.named<RemapJarTask>("remapJar") {
     }
     mixinRemap {
         enableBaseMixin()
-        enableMixinExtra()
     }
 }
 

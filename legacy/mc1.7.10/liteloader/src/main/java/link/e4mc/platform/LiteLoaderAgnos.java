@@ -3,6 +3,7 @@ package link.e4mc.platform;
 import com.mumfrey.liteloader.core.LiteLoader;
 import link.e4mc.platform.services.Agnos;
 
+import java.io.File;
 import java.nio.file.Path;
 
 public class LiteLoaderAgnos implements Agnos {
@@ -13,6 +14,6 @@ public class LiteLoaderAgnos implements Agnos {
 
     @Override
     public Path configDir() {
-        return LiteLoader.getCommonConfigFolder().toPath();
+        return new File(LiteLoader.getGameDirectory(), "config").toPath();
     }
 }
